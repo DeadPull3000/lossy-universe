@@ -457,7 +457,8 @@ class FrozenRun(Study):
             scorer = Scorer(model, self.config)
             benchmark(self.release, samples, {key: self.recipes[key] for key in CONDITIONS}, self.config, out,
                       scorer.timed_scores,
-                      lambda values: rank(values, [row["object_id"] for row in samples]))
+                      lambda values: rank(values, [row["object_id"] for row in samples]),
+                      accelerator=scorer.backend)
 
         return self._produce("benchmark", build, inputs=self.reference(model))
 

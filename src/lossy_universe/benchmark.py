@@ -45,8 +45,9 @@ def process_peak_rss_bytes():
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * units
 
 
-def benchmark(source, samples, recipes, config, out, score_batch=None, rank_all=None):
+def benchmark(source, samples, recipes, config, out, score_batch=None, rank_all=None, *, accelerator=None):
     rows, summaries = [], {}
+    device = config.device if score_batch is not None else "cpu"
     conditions = list(recipes)
     payload_root = out / "stored"
     payload_root.mkdir()
@@ -105,10 +106,16 @@ def benchmark(source, samples, recipes, config, out, score_batch=None, rank_all=
         profiles = ("codec", "immediate", "stored", "batched") if score_batch else ("codec",)
         for profile in profiles:
             results = {condition: [] for condition in conditions}
+            accelerator_peaks = defaultdict(list)
             for repeat in range(-1, config.benchmark_repeats):
                 order = conditions[repeat % len(conditions):] + conditions[:repeat % len(conditions)]
                 for condition in order:
+                    measure_memory = accelerator is not None and profile != "codec" and repeat >= 0
+                    if measure_memory:
+                        accelerator.reset_peak_memory_stats(device)
                     result = run(profile, condition, repeat)
+                    if measure_memory:
+                        accelerator_peaks[condition].append(int(accelerator.max_memory_allocated(device)))
                     if repeat >= 0:
                         results[condition].append(result)
             latency = {condition: int(np.median([ns for ns, _ in values])) for condition, values in results.items()}
@@ -126,6 +133,9 @@ def benchmark(source, samples, recipes, config, out, score_batch=None, rank_all=
                     entry["break_even_mbps"] = 8 * bytes_saved / (1e6 * extra_time) if extra_time > 0 and bytes_saved > 0 else None
                 if profile == "stored":
                     entry["one_time_write_and_encode_ns"] = encode_once[condition]
+                if condition in accelerator_peaks:
+                    entry["accelerator_peak_allocated_bytes"] = max(accelerator_peaks[condition])
+                    entry["accelerator_peak_allocated_bytes_by_repeat"] = accelerator_peaks[condition]
                 summaries[profile][condition] = entry
     totals = defaultdict(list)
     for row in rows:
@@ -140,5 +150,13 @@ def benchmark(source, samples, recipes, config, out, score_batch=None, rank_all=
         "threads_torch": config.threads, "stored_encoding": "one-time generation outside replay",
         "source_storage": "native RGB mmap" if str(source).endswith(".npy") else "HDF5",
         "sample_ids": [row["object_id"] for row in samples],
-        "memory": {"process_peak_rss_bytes": process_peak_rss_bytes(), "scope": "process lifetime"},
+        "scoring_device": device if score_batch is not None else None,
+        "scoring_accelerator_name": accelerator.get_device_name(device) if accelerator is not None else None,
+        "memory": {
+            "process_peak_rss_bytes": process_peak_rss_bytes(), "scope": "process lifetime",
+            "accelerator_scope": (
+                "peak tensor allocation in each measured scoring pass, including resident model tensors"
+                if accelerator is not None else None
+            ),
+        },
     })
