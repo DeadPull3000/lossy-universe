@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -134,8 +135,10 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     config = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    # Git can export the same script with different platform line endings.
+    script_sha256 = sha256(Path(__file__).read_text(encoding="utf-8").encode("utf-8")).hexdigest()
     inputs = {"config": config, "ranks_sha256": digest(args.ranks), "summary_sha256": digest(args.summary),
-              "script_sha256": digest(__file__), "numpy_version": np.__version__}
+              "script_sha256": script_sha256, "numpy_version": np.__version__}
     result, members = replay(args.ranks, read_json(args.summary), config)
     args.output.mkdir(parents=True, exist_ok=True)
     with (args.output / "queue_membership.csv").open("w", encoding="utf-8", newline="") as stream:
