@@ -126,3 +126,11 @@ On the Core Ultra 5 125H workstation with OpenVINO 2026.4.0, the medians for all
 | 32 | 0.25 | 0.18 | 1.27 | 1.23 | 11.34 |
 
 The NPU reduced whole-pass medians by about 5% and 3%, with overlapping observed pass times at both batch sizes. The CPU scoring step dominated the NPU pass. Both scoring methods matched all 50 review candidates and every alarm flag across all measured passes at both batch sizes. One of 128 familiar-class predictions changed, and the largest absolute kNN score difference was about 0.00063. The receipt records the raw timings and decision comparisons for each pass.
+
+## Exploratory JPEG 15 queue replay
+
+The replay uses the frozen primary-pool rank table and atlas summary. It validates the two observed endpoints, swaps scores by candidate group and then reranks at the same budget. Each run saves the four top-50 queues for every seed and a JSON receipt with paired intervals. Run it on CPU from either the extracted course archive or the repository by substituting the corresponding committed artifact paths.
+
+~~~powershell
+& $pythonExe ./scripts/replay_queue.py --ranks evidence/evaluation/ranks.parquet --summary atlas/summary.json --output artifacts/demo-replay
+~~~

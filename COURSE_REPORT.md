@@ -28,6 +28,20 @@ H1 specified a loss of at least five percentage points at JPEG 15. Its estimated
 
 H2 asks whether the absolute seed-mean recall change exceeds the absolute seed-mean familiar macro F1 change. At JPEG 15 the familiar macro F1 fell by 12.26 points. The H2 statistic was −11.11 points, with a 95% interval from −13.31 to −7.76. The JPEG 95 and 55 intervals spanned zero. These are descriptive comparisons across rates.
 
+### Exploratory JPEG 15 queue replay
+
+On the same primary pool, four queues used original scores, JPEG 15 scores for familiar candidates only, JPEG 15 scores for withheld candidates only, or JPEG 15 scores for both. Each queue ranked all 2,327 objects again at the same budget of 50.
+
+| Fitting seed | Original | Familiar JPEG scores | Withheld JPEG scores | Both JPEG scores |
+| ---: | ---: | ---: | ---: | ---: |
+| 17 | 3 | 3 | 5 | 5 |
+| 43 | 3 | 0 | 9 | 3 |
+| 101 | 8 | 1 | 9 | 2 |
+
+The familiar-score substitution lowered mean recall by 2.87 percentage points, with a paired 95% interval from −4.89 to −0.86. The withheld-score substitution raised it by 2.59 points, with an interval from −0.57 to 5.17. The interaction was −0.86 points, with an interval from −2.87 to 1.72. Together the three terms give a change of −1.15 points, matching the frozen result with the sign expressed as gain. Seed 43 kept the same withheld hit count even though all three original withheld hits were replaced and only five of the 50 candidates stayed in its queue.
+
+These substitutions use evaluation labels to diagnose rank competition on an already inspected pool. Each interval uses the same 2,000 paired class-stratified draws as the frozen comparison. The result describes how scores competed on these queues and cannot give a deployed detector access to candidate labels.
+
 ## Local processing and modelled transfer
 
 The benchmark used the same 256 primary-pool candidates and the seed 17 model for every encoding. It ran five measured passes after warmup on Intel Arc with four Torch CPU threads. The native RGB memory map avoided repeatedly inflating the release’s gzip chunks, which each spanned 553 images. Stored replay read equivalent per-item payload files from a warmed cache.
