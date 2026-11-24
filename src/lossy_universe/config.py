@@ -38,6 +38,7 @@ class Config:
     neighbours: int
     quality_grid: tuple[int, ...]
     rate_gap: float
+    memory_format: str = "contiguous"
 
     def __post_init__(self):
         if self.profile not in {"core", "development", "synthetic"}:
@@ -51,6 +52,8 @@ class Config:
             raise ValueError("Galaxy10 profiles require native shape and a release MD5")
         if self.device not in {"cpu", "cuda"}:
             raise ValueError("device must be cpu or cuda")
+        if self.memory_format not in {"contiguous", "channels_last"}:
+            raise ValueError("memory_format must be contiguous or channels_last")
         for name in (
             "embedding_dim", "epochs", "patience", "batch_size", "threads", "bootstrap_draws",
             "benchmark_max", "benchmark_repeats", "neighbours", "primary_percentage", "primary_budget",

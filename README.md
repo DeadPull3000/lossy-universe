@@ -35,6 +35,8 @@ The verified release stores gzip chunks that span 553 images. Audit reads these 
 
 Review the counts, per-class splits, `familiar_contact.png` and JPEG size sweep before fitting all seeds. The optional proxy run is `python -m lossy_universe rehearse --config configs/development.yaml --study artifacts/development`. Preflight times one sampled epoch with up to 16 objects per class and split. Its checkpoint is ineligible for freeze and its wall-time projections are approximate.
 
+The workstation CPU profile is `configs/core-cpu.yaml`. It uses eight threads and channels-last tensor storage for the convolution path. The profile pins the layout across fitting, scoring, and timing. Use `train --preflight-only` with the chosen profile to estimate fitting and validation separately on the target machine. [PyTorch channels-last format](https://docs.pytorch.org/tutorials/intermediate/memory_format_tutorial.html)
+
 ## Frozen run
 
 Train the intended seeds after the development gate. Use the intended architecture and settings in each training invocation.

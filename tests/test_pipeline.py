@@ -138,7 +138,7 @@ def test_training_resumes_with_identical_weights_after_epoch(tmp_path, monkeypat
 
 
 def test_smoke_and_independent_lossless_control(tmp_path):
-    config = load(CONFIG)
+    config = replace(load(CONFIG), memory_format="channels_last")
     report = smoke(config, tmp_path)
     assert smoke(config, tmp_path) == report
     summary = read_json(report / "summary.json")

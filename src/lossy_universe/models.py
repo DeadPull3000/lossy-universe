@@ -19,7 +19,7 @@ from .data import FAMILIAR, PixelStore
 
 
 class FamiliarCNN(nn.Module):
-    def __init__(self, widths, embedding_dim, num_classes):
+    def __init__(self, widths, embedding_dim, num_classes, memory_format="contiguous"):
         super().__init__()
         blocks = []
         channels = 3
@@ -30,6 +30,8 @@ class FamiliarCNN(nn.Module):
         self.blocks = nn.Sequential(*blocks)
         self.embedding = nn.Linear(channels, embedding_dim)
         self.head = nn.Linear(embedding_dim, num_classes)
+        self.input_layout = torch.channels_last if memory_format == "channels_last" else torch.contiguous_format
+        self.to(memory_format=self.input_layout)
 
     def forward(self, batch):
         features = self.embedding(self.blocks(batch).mean(dim=(2, 3)))
@@ -55,11 +57,11 @@ def fit_normalisation(pixels, train):
     return mean.tolist(), std.tolist()
 
 
-def to_tensor(images, mean, std):
+def to_tensor(images, mean, std, memory_format=torch.contiguous_format):
     batch = np.stack(images).astype(np.float32) / 255
     batch -= np.asarray(mean, dtype=np.float32)
     batch /= np.asarray(std, dtype=np.float32)
-    return torch.from_numpy(np.ascontiguousarray(batch.transpose(0, 3, 1, 2)))
+    return torch.from_numpy(batch).permute(0, 3, 1, 2).contiguous(memory_format=memory_format)
 
 
 def configure_device(config):
@@ -74,7 +76,7 @@ def configure_device(config):
 
 def predict(model, arrays, mean, std, device):
     with torch.inference_mode():
-        logits, features = model(to_tensor(arrays, mean, std).to(device))
+        logits, features = model(to_tensor(arrays, mean, std, model.input_layout).to(device))
     return checked_arrays(logits, features)
 
 
@@ -124,7 +126,7 @@ def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight
             return selected
 
         train, validation = sample(train), sample(validation)
-    model = FamiliarCNN(config.widths, config.embedding_dim, len(labels)).to(device)
+    model = FamiliarCNN(config.widths, config.embedding_dim, len(labels), config.memory_format).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.001, weight_decay=0.01)
     criterion = nn.CrossEntropyLoss()
     label_indices = list(range(len(labels)))
@@ -161,7 +163,8 @@ def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight
                 read_started = perf_counter()
                 arrays = [pixels.read_rgb(row["source_row"]) for row in batch]
                 io_seconds += perf_counter() - read_started
-                inputs = to_tensor([np.rot90(rgb, int(rotation.integers(4))) for rgb in arrays], mean, std).to(device)
+                inputs = to_tensor([np.rot90(rgb, int(rotation.integers(4))) for rgb in arrays],
+                                   mean, std, model.input_layout).to(device)
                 targets = torch.tensor([classes[row["class_id"]] for row in batch], device=device)
                 optimizer.zero_grad(set_to_none=True)
                 logits, _ = model(inputs)
@@ -169,14 +172,19 @@ def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight
                 loss.backward()
                 optimizer.step()
                 total_loss += float(loss.item()) * len(batch)
+            validation_started = perf_counter()
             model.eval()
             predicted = []
             for batch in batches(validation, config.batch_size):
                 logits, _ = predict(model, [pixels.read_rgb(row["source_row"]) for row in batch], mean, std, device)
                 predicted.extend(logits.argmax(axis=1).tolist())
             score = float(f1_score(target, predicted, labels=label_indices, average="macro", zero_division=0))
-            epochs.append({"epoch": epoch, "validation_macro_f1": score, "training_loss": total_loss / len(train),
-                           "seconds": perf_counter() - started, "io_seconds": io_seconds})
+            finished = perf_counter()
+            epochs.append({
+                "epoch": epoch, "validation_macro_f1": score, "training_loss": total_loss / len(train),
+                "seconds": finished - started, "io_seconds": io_seconds,
+                "fit_seconds": validation_started - started, "validation_seconds": finished - validation_started,
+            })
             if score > best_f1:
                 best_f1, best_epoch, weights = score, epoch, deepcopy(model.state_dict())
                 confusion = confusion_matrix(target, predicted, labels=label_indices).tolist()
@@ -226,24 +234,28 @@ def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight
         "validation_macro_f1": best_f1, "majority_macro_f1": majority_f1, "confusion": confusion,
         "thresholds": thresholds, "validation": len(validation), "train": len(train),
         "batch_size": config.batch_size, "widths": config.widths,
-        "embedding_dim": config.embedding_dim, "preflight": preflight,
+        "embedding_dim": config.embedding_dim, "preflight": preflight, "memory_format": config.memory_format,
         "training_seconds": sum(row["seconds"] for row in epochs), "bank_seconds": bank_seconds,
         "checkpoint_sha256": digest(out / "checkpoint.pt"), "bank_sha256": digest(out / "bank.npy"),
         "bank_ids_sha256": digest(out / "bank_ids.json"),
         "zero_norm_bank_features": int(np.count_nonzero(np.linalg.norm(bank, axis=1) < 1e-12)),
     })
     if preflight:
-        scale = (full_train + full_validation) / (len(train) + len(validation))
-        estimate = epochs[0]["seconds"] * scale
+        sampled = epochs[0]
+        estimate = sampled["fit_seconds"] * full_train / len(train) + (
+            sampled["validation_seconds"] * full_validation / len(validation)
+        )
         save_json(out / "resource_forecast.json", {
-            "method": "sampled single-epoch linear throughput estimate",
+            "method": "sampled single-epoch estimate scaled separately by fitting and validation counts",
             "sample_train": len(train), "sample_validation": len(validation), "full_train": full_train,
-            "full_validation": full_validation, "sample_epoch_seconds": epochs[0]["seconds"],
+            "full_validation": full_validation, "sample_epoch_seconds": sampled["seconds"],
+            "sample_fit_seconds": sampled["fit_seconds"], "sample_validation_seconds": sampled["validation_seconds"],
             "estimated_epoch_seconds": estimate, "bank_and_validation_feature_seconds": bank_seconds,
             "checkpoint_target_seconds_at_cap": estimate * intended.epochs * len(intended.seeds),
             "forecast_epochs_per_seed": {"initial_review": min(intended.patience + 1, intended.epochs),
                                          "cap": intended.epochs},
             "disk_free_bytes": shutil.disk_usage(Path(source).parent).free, "device": config.device, "threads": config.threads,
+            "memory_format": config.memory_format,
             "process_peak_rss_bytes": process_peak_rss_bytes(),
             "device_peak_allocated_bytes": torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None,
         })

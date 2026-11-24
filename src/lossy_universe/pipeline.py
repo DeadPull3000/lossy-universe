@@ -170,12 +170,13 @@ class Study:
             info = read_json(directory / "model.json")
             training_receipt = verify(directory)
             inputs = training_receipt["inputs"]
-            compared = ("widths", "embedding_dim", "epochs", "patience", "batch_size", "neighbours", "device", "threads")
+            compared = ("widths", "embedding_dim", "epochs", "patience", "batch_size", "neighbours", "device", "threads",
+                        "memory_format")
             expected = config.resolved()
             if (
                 inputs["split"] != split or info["seed"] != seed or info["preflight"]
                 or training_receipt["environment"] != self.store.env or inputs["fitting_contract"] != _fitting_contract()
-                or any(fingerprint(inputs["config"][key]) != fingerprint(expected[key]) for key in compared)
+                or any(fingerprint(inputs["config"].get(key)) != fingerprint(expected[key]) for key in compared)
             ):
                 raise ValueError(f"Seed {seed} checkpoint doesn't match the requested protocol")
             bank_ids = read_json(directory / "bank_ids.json")
@@ -236,7 +237,8 @@ class Scorer:
         self.info = read_json(directory / "model.json")
         self.config = config
         self.device = configure_device(config)
-        self.model = FamiliarCNN(self.info["widths"], self.info["embedding_dim"], len(self.info["labels"])).to(self.device)
+        self.model = FamiliarCNN(self.info["widths"], self.info["embedding_dim"], len(self.info["labels"]),
+                                 self.info.get("memory_format", "contiguous")).to(self.device)
         self.model.load_state_dict(torch.load(directory / "checkpoint.pt", weights_only=True, map_location=self.device))
         self.model.eval()
         self.bank = np.load(directory / "bank.npy", allow_pickle=False)
@@ -257,7 +259,8 @@ class Scorer:
         } for i in range(len(logits))]
 
     def timed_scores(self, images, measure):
-        inputs = measure("preprocess", lambda: to_tensor(images, self.info["means"], self.info["std"]))
+        inputs = measure("preprocess", lambda: to_tensor(
+            images, self.info["means"], self.info["std"], self.model.input_layout))
 
         def synchronized(operation):
             result = operation()

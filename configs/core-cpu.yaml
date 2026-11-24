@@ -1,0 +1,3 @@
+extends: core.yaml
+threads: 8
+memory_format: channels_last
