@@ -1,0 +1,15 @@
+extends: core.yaml
+profile: synthetic
+size: 32
+release_md5: null
+widths: [4, 8, 16, 32]
+embedding_dim: 16
+seeds: [17]
+epochs: 1
+batch_size: 7
+bootstrap_draws: 64
+benchmark_max: 8
+percentage: [20]
+primary_percentage: 20
+budgets: [2, 4]
+primary_budget: 2

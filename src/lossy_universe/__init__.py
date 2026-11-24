@@ -1,0 +1,1 @@
+"""Paired galaxy review benchmark."""

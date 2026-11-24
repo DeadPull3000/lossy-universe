@@ -1,0 +1,3 @@
+extends: core.yaml
+profile: development
+seeds: [17]

@@ -1,0 +1,67 @@
+# Lossy Universe
+
+Compare the recall of withheld Galaxy10 DECaLS morphologies in a fixed review queue across paired RGB encodings, then measure the payload and local compute costs. The [implementation plan](Lossy_Universe_Implementation_Plan.md) gives the study design and acceptance gates.
+
+## Environment and offline smoke test
+
+From the repository root in PowerShell:
+
+~~~powershell
+uv sync --locked --extra cpu --python 3.11
+$pythonExe = Join-Path $PWD '.venv\Scripts\python.exe'
+& $pythonExe -m pytest -q
+& $pythonExe -m lossy_universe smoke --config configs/smoke.yaml
+~~~
+
+Once installed, both commands work offline. Smoke generates a deterministic HDF5 fixture and prints the committed report directory. Open `index.html` in that directory. The expected fixture has 136 canonical objects, one duplicate view and 20 candidates in the smoke pool. PNG pixels, logits, ranks and alarms are checked against original. The independently specified six-object test verifies the expected queue metrics.
+
+Use `--output-root artifacts/smoke-check` for a fresh smoke run. The default output root reuses verified stage receipts. Receipts record the code, dependency and native codec versions and the hashes of inputs and outputs.
+
+## Galaxy10 development pilot
+
+~~~powershell
+$release = & .\scripts\fetch_data.ps1
+$study = 'artifacts/development'
+& $pythonExe -m lossy_universe audit --config configs/core.yaml --data $release --study $study
+& $pythonExe -m lossy_universe split --config configs/core.yaml --study $study
+& $pythonExe -m lossy_universe pilot-codec --config configs/development.yaml --study $study
+& $pythonExe -m lossy_universe benchmark --config configs/development.yaml --study $study --profile codec
+& $pythonExe -m lossy_universe train --config configs/core.yaml --study $study --seed 17 --preflight-only
+~~~
+
+The [pinned release](https://zenodo.org/records/10845026) is `Galaxy10_DECals_NoDuplicated.h5`. Acquisition verifies the published MD5. Audit records SHA-256 and reads the actual schema. Identical arrays form groups. Coordinate candidates within 1 arcsecond are held out of the eligible set until a recorded identity disposition. The optional `audit --decisions` input is a JSON array of objects with `first_id`, `second_id`, `disposition` and `reason`. Supported dispositions are `merge`, `distinct` and `quarantine`. Re-run the split and codec pilot after changing accepted dispositions.
+
+The verified release stores gzip chunks that span 553 images. Audit reads these blocks sequentially and writes a byte-preserving memory-mapped RGB cache of about 3.5 GB. This avoids repeatedly inflating the same large blocks for shuffled training reads. The cache carries a receipt, and the benchmark records the source storage it measures. Budget disk for both the HDF5 file and its cache.
+
+Review the counts, per-class splits, `familiar_contact.png` and JPEG size sweep before fitting all seeds. The optional proxy run is `python -m lossy_universe rehearse --config configs/development.yaml --study artifacts/development`. Preflight times one sampled epoch with up to 16 objects per class and split. Its checkpoint is ineligible for freeze and its wall-time projections are approximate.
+
+## Frozen run
+
+Train the intended seeds after the development gate. Use the intended architecture and settings in each training invocation.
+
+~~~powershell
+foreach ($seed in 17,43,101) {
+    & $pythonExe -m lossy_universe train --config configs/core.yaml --study $study --seed $seed
+    if ($LASTEXITCODE -ne 0) { throw "Training failed for seed $seed" }
+}
+$protocol = & $pythonExe -m lossy_universe freeze --config configs/core.yaml --study $study
+if ($LASTEXITCODE -ne 0) { throw "Protocol freeze failed" }
+$conditions = 'original','png','jpeg_mild','jpeg_medium','jpeg_strong'
+foreach ($condition in $conditions) {
+    & $pythonExe -m lossy_universe encode --protocol $protocol --condition $condition --resume
+    if ($LASTEXITCODE -ne 0) { throw "Encoding failed for $condition" }
+}
+foreach ($seed in 17,43,101) {
+    foreach ($condition in $conditions) {
+        & $pythonExe -m lossy_universe score --protocol $protocol --condition $condition --seed $seed --resume
+        if ($LASTEXITCODE -ne 0) { throw "Scoring failed for $condition, seed $seed" }
+    }
+}
+& $pythonExe -m lossy_universe evaluate --protocol $protocol --check-only
+& $pythonExe -m lossy_universe evaluate --protocol $protocol
+& $pythonExe -m lossy_universe benchmark --protocol $protocol
+& $pythonExe -m lossy_universe report --protocol $protocol
+& $pythonExe -m lossy_universe report --protocol $protocol --verify-case 0
+~~~
+
+Freeze requires a majority-beating familiar checkpoint per core seed and a compatible validation-only rate sweep. The scorer receives an ordered object union and an image-only lookup. The evaluator reads pool membership and labels after the complete score matrix and controls pass. Keep the audited source at its recorded path for this workstation run. Each analysis table and atlas card can be found through its committed manifest and study digest.

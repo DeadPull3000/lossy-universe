@@ -1,0 +1,28 @@
+profile: core
+dtype: uint8
+size: 256
+release_md5: a920094d5e470e3705f4691c0d6dff54
+widths: [16, 32, 64, 128]
+embedding_dim: 128
+seeds: [17, 43, 101]
+epochs: 40
+patience: 7
+batch_size: 32
+device: cpu
+threads: 1
+split_seed: 311
+pool_seed: 1205
+pilot_seed: 729
+bootstrap_seed: 8401
+bootstrap_draws: 2000
+benchmark_seed: 821
+benchmark_max: 256
+benchmark_repeats: 5
+atlas_seed: 151
+percentage: [1, 5, 10]
+primary_percentage: 5
+budgets: [25, 50, 100]
+primary_budget: 50
+neighbours: 10
+quality_grid: [15, 25, 35, 45, 55, 65, 75, 85, 90, 95]
+rate_gap: 0.10
