@@ -4,7 +4,9 @@ import os
 from pathlib import Path
 import random
 import shutil
+import sys
 from time import perf_counter
+from uuid import uuid4
 
 import numpy as np
 from sklearn.metrics import confusion_matrix, f1_score
@@ -83,7 +85,16 @@ def checked_arrays(logits, features):
     return logits, features
 
 
-def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight=False):
+def save_epoch(path, state):
+    temporary = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
+    try:
+        torch.save(state, temporary)
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight=False, progress=None):
     from .detection import alarm_threshold, neighbours, normalise, softmax_score
 
     intended = config
@@ -122,8 +133,26 @@ def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight
     majority_f1 = float(f1_score(target, [majority] * len(target), labels=label_indices, average="macro", zero_division=0))
     epochs, best_f1, best_epoch = [], -1, 0
     with PixelStore(source) as pixels:
-        mean, std = fit_normalisation(pixels, train)
-        for epoch in range(1, config.epochs + 1):
+        if progress is not None and progress.exists():
+            state = torch.load(progress, weights_only=True, map_location="cpu")
+            model.load_state_dict(state["model"])
+            optimizer.load_state_dict(state["optimizer"])
+            epochs, best_f1, best_epoch = state["epochs"], state["best_f1"], state["best_epoch"]
+            confusion, weights = state["confusion"], state["best_weights"]
+            mean, std = state["mean"], state["std"]
+            order.bit_generator.state = state["shuffle"]
+            rotation.bit_generator.state = state["rotation"]
+            torch.set_rng_state(state["torch_rng"])
+            if device.type == "cuda":
+                torch.cuda.set_rng_state_all(state["cuda_rng"])
+            print(f"Seed {seed} resumed after epoch {epochs[-1]['epoch']}", file=sys.stderr, flush=True)
+        else:
+            mean, std = fit_normalisation(pixels, train)
+
+        start_epoch = epochs[-1]["epoch"] + 1 if epochs else 1
+        if epochs and epochs[-1]["epoch"] - best_epoch >= config.patience:
+            start_epoch = config.epochs + 1
+        for epoch in range(start_epoch, config.epochs + 1):
             started = perf_counter()
             model.train()
             total_loss, io_seconds = 0.0, 0.0
@@ -151,6 +180,17 @@ def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight
             if score > best_f1:
                 best_f1, best_epoch, weights = score, epoch, deepcopy(model.state_dict())
                 confusion = confusion_matrix(target, predicted, labels=label_indices).tolist()
+            if progress is not None:
+                save_epoch(progress, {
+                    "model": model.state_dict(), "optimizer": optimizer.state_dict(),
+                    "epochs": epochs, "best_f1": best_f1, "best_epoch": best_epoch,
+                    "confusion": confusion, "best_weights": weights, "mean": mean, "std": std,
+                    "shuffle": order.bit_generator.state, "rotation": rotation.bit_generator.state,
+                    "torch_rng": torch.get_rng_state(),
+                    "cuda_rng": torch.cuda.get_rng_state_all() if device.type == "cuda" else [],
+                })
+            print(f"Seed {seed} epoch {epoch}/{config.epochs} · familiar validation macro F1 {score:.4f}",
+                  file=sys.stderr, flush=True)
             if epoch - best_epoch >= config.patience:
                 break
         model.load_state_dict(weights)

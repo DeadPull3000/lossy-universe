@@ -9,7 +9,7 @@ description = "Paired galaxy review and image compression benchmark"
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "numpy", "h5py", "Pillow", "PyYAML", "scipy", "scikit-image",
-    "scikit-learn", "pyarrow", "matplotlib",
+    "scikit-learn", "pyarrow", "matplotlib", "filelock",
 ]
 
 [project.optional-dependencies]

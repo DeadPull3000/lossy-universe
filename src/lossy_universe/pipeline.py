@@ -5,6 +5,7 @@ from uuid import uuid4
 
 import numpy as np
 import torch
+from filelock import FileLock, Timeout
 
 from .artifacts import Store, digest, fingerprint, read_json, read_table, save_json, verify, write_table
 from .benchmark import benchmark
@@ -100,9 +101,24 @@ class Study:
     def train(self, config, seed, preflight=False):
         source, rows, split = self._familiar()
         key = f"{'preflight' if preflight else 'train'}-{seed}"
-        return self._run("train", {"split": split, "seed": seed, "preflight": preflight, "config": config.resolved(),
-                                   "fitting_contract": _fitting_contract()},
-                         lambda out: fit_model(source, rows, config, seed, out, preflight=preflight), index=key)
+        inputs = {"split": split, "seed": seed, "preflight": preflight, "config": config.resolved(),
+                  "fitting_contract": _fitting_contract()}
+
+        def build(out):
+            if preflight:
+                fit_model(source, rows, config, seed, out, preflight=True)
+                return
+            checkpoint_dir = self.root / "training-checkpoints"
+            checkpoint_dir.mkdir(exist_ok=True)
+            checkpoint_id = fingerprint({"inputs": inputs, "environment": self.store.env})
+            progress = checkpoint_dir / f"{checkpoint_id}.pt"
+            try:
+                with FileLock(str(progress) + ".lock", timeout=0):
+                    fit_model(source, rows, config, seed, out, progress=progress)
+            except Timeout as error:
+                raise ValueError(f"Another worker is fitting seed {seed} with this configuration") from error
+
+        return self._run("train", inputs, build, index=key)
 
     def rehearse(self, config):
         source, rows, split = self._familiar()

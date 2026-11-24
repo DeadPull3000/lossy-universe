@@ -4,11 +4,13 @@ from pathlib import Path
 import h5py
 import numpy as np
 import pytest
+import torch
 
 from lossy_universe.artifacts import Store, read_json, read_table, verify
 from lossy_universe.config import load
 from lossy_universe.data import PixelStore, allocate_strata, audit_release, build_pools, resolve_groups, write_fixture
-from lossy_universe.pipeline import FrozenRun, smoke
+from lossy_universe import models
+from lossy_universe.pipeline import FrozenRun, Study, smoke
 
 
 CONFIG = Path(__file__).parents[1] / "configs" / "smoke.yaml"
@@ -90,6 +92,49 @@ def test_interrupted_commit_recovery_and_tampering(tmp_path):
     (result / "value").write_bytes(b"changed")
     with pytest.raises(ValueError, match="modified"):
         verify(result)
+
+
+def test_training_resumes_with_identical_weights_after_epoch(tmp_path, monkeypatch):
+    config = replace(load(CONFIG), epochs=3)
+    fixture = tmp_path / "fixture.h5"
+    write_fixture(fixture, config.size)
+    study = Study(tmp_path / "study", "synthetic")
+    study.audit(config, fixture)
+    study.split(config)
+    source, rows, _ = study._familiar()
+    expected = tmp_path / "uninterrupted"
+    expected.mkdir()
+    models.fit_model(source, rows, config, 17, expected)
+
+    save_epoch = models.save_epoch
+
+    def interrupt_after_save(path, state):
+        save_epoch(path, state)
+        raise InterruptedError("simulated shutdown after epoch 1")
+
+    with monkeypatch.context() as interrupted:
+        interrupted.setattr(models, "save_epoch", interrupt_after_save)
+        with pytest.raises(InterruptedError):
+            study.train(config, 17)
+    with pytest.raises(ValueError, match="Missing upstream"):
+        study.path("train-17")
+
+    resumed = study.train(config, 17)
+    for file in ("model.json", "training.parquet"):
+        assert (resumed / file).exists()
+    expected_weights, actual_weights = (
+        torch.load(directory / "checkpoint.pt", weights_only=True) for directory in (expected, resumed)
+    )
+    assert all(torch.equal(weights, actual_weights[key]) for key, weights in expected_weights.items())
+    np.testing.assert_array_equal(np.load(resumed / "bank.npy"), np.load(expected / "bank.npy"))
+    fields = ("epoch", "validation_macro_f1", "training_loss")
+    for directory in (expected, resumed):
+        epochs = read_table(directory / "training.parquet", ("epoch",))
+        assert len(epochs) == 3
+        if directory == expected:
+            expected_metrics = [[epoch[field] for field in fields] for epoch in epochs]
+        else:
+            assert [[epoch[field] for field in fields] for epoch in epochs] == expected_metrics
 
 
 def test_smoke_and_independent_lossless_control(tmp_path):

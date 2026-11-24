@@ -39,6 +39,8 @@ Review the counts, per-class splits, `familiar_contact.png` and JPEG size sweep 
 
 Train the intended seeds after the development gate. Use the intended architecture and settings in each training invocation.
 
+Training saves a recovery checkpoint after each validated epoch. Repeat the same command after interruption to restore its optimizer, best weights, and random states. Recovery checkpoints are bound to the split, fitting code, seed, resolved profile, and environment. The model is eligible for freeze once the training stage publishes its completed receipt.
+
 ~~~powershell
 foreach ($seed in 17,43,101) {
     & $pythonExe -m lossy_universe train --config configs/core.yaml --study $study --seed $seed
