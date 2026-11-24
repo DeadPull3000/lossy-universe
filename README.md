@@ -134,3 +134,11 @@ The replay uses the frozen primary-pool rank table and atlas summary. It validat
 ~~~powershell
 & $pythonExe ./scripts/replay_queue.py --ranks evidence/evaluation/ranks.parquet --summary atlas/summary.json --output artifacts/demo-replay
 ~~~
+
+## Course handoff package
+
+From the source repository, package the committed study after generating the queue replay and independent recount. The archive includes the [demo walkthrough](DEMO.md) and source tables for all five atlas charts. The packaging command verifies the frozen stage digests and the atlas links.
+
+~~~powershell
+& ./.venv/Scripts/python.exe ./scripts/package_course_handoff.py --study artifacts/development --queue-replay artifacts/course-handoff/queue-replay --recount artifacts/course-handoff/independent_queue_recount.json --output artifacts/course-handoff/Lossy_Universe_Course_Submission.zip
+~~~
