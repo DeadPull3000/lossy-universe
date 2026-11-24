@@ -156,7 +156,10 @@ def test_smoke_and_independent_lossless_control(tmp_path):
     protocol = next((tmp_path / "freeze").glob("*/protocol.json"))
     run = FrozenRun(protocol)
     assert len(run.union) == 20 and all("class_id" not in row and "pool" not in row for row in run.union)
-    assert run.evaluate(check_only=True)["score_partitions"] == 5
+    checked = run.evaluate(check_only=True)
+    assert checked["score_partitions"] == 5 and checked["embedding_checks"] == 4
+    embedding_checks = read_table(run.path(run._index("evaluate")) / "embedding_checks.parquet", ("seed", "condition"))
+    assert all(row["checked_count"] == 20 for row in embedding_checks)
     _, strong = run._encoding("jpeg_strong")
     assert any(row["mse"] > 0 for row in strong.values())
     assert np.isfinite([row["ssim"] for row in strong.values()]).all()

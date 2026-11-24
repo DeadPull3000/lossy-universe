@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 
 from lossy_universe.benchmark import model_link
-from lossy_universe.detection import alarm_threshold, neighbours, rank
-from lossy_universe.evaluation import occurrence_hits, paired_intervals, queue_counts, random_reference
+from lossy_universe.detection import alarm_threshold, neighbours, normalise, rank
+from lossy_universe.evaluation import check_embedding_bound, occurrence_hits, paired_intervals, queue_counts, random_reference
 
 
 def test_known_queue_answers():
@@ -45,6 +45,22 @@ def test_threshold_ties_and_reference_exactness():
         np.testing.assert_allclose(distances[i], brute[i, order])
     with pytest.raises(ValueError, match="Invalid reference"):
         neighbours(query, bank, ["a"] * len(bank), 3)
+
+
+def test_kth_distance_shift_is_bounded_by_embedding_movement():
+    original = np.array([[1., 0.], [0., 1.]])
+    reconstructed = np.array([[2., 0.], [-.25, 1.]])
+    bank = normalise([[0., 1.], [1., 0.], [-1., 0.]])
+    bank_ids = ["a", "b", "c"]
+    first = neighbours(normalise(original), bank, bank_ids, 2)[0][:, -1]
+    second = neighbours(normalise(reconstructed), bank, bank_ids, 2)[0][:, -1]
+    check = check_embedding_bound(original, reconstructed, first, second, ["query-1", "query-2"])
+    assert check["checked_count"] == 2
+    assert check["max_bound_excess"] == 0.
+    assert check["max_embedding_movement"] > 0
+    second[0] += .1
+    with pytest.raises(ValueError, match="embedding movement for query-1"):
+        check_embedding_bound(original, reconstructed, first, second, ["query-1", "query-2"])
 
 
 def test_bootstrap_occurrences_and_zero_loss():

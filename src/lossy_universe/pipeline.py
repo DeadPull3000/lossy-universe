@@ -13,7 +13,7 @@ from .codecs import encode, encode_condition, load_encoded, pilot_codec
 from .config import CONDITIONS, Config
 from .data import FAMILIAR, PixelStore, audit_release, build_pools, source_stamp, split_release, write_fixture
 from .detection import neighbours, normalise, rank, softmax_score
-from .evaluation import evaluate, random_reference
+from .evaluation import check_embedding_bound, evaluate, random_reference
 from .models import FamiliarCNN, accelerator_backend, batches, checked_arrays, configure_device, fit_model, predict, to_tensor
 
 
@@ -381,7 +381,7 @@ class FrozenRun(Study):
 
     def validate_scores(self):
         directories, encodings, references = {}, {}, []
-        scores = {}
+        scores, original_features, embedding_checks = {}, {}, []
         for condition in CONDITIONS:
             directories[condition], encodings[condition] = self._encoding(condition)
             references.append(self.reference(directories[condition]))
@@ -398,21 +398,37 @@ class FrozenRun(Study):
                     or encodings[condition][key]["sample_id"] != row["sample_id"] for key, row in rows.items()
                 ):
                     raise ValueError(f"Incomplete or mismatched scores for {condition}/{seed}")
+                features = np.load(directory / "embeddings.npy", allow_pickle=False)
+                if features.shape != (len(self.ids), self.config.embedding_dim) or any(
+                    rows[key]["embedding_row"] != index for index, key in enumerate(self.ids)
+                ) or not np.isfinite(features).all():
+                    raise ValueError(f"Invalid embedding matrix or row binding for {condition}/{seed}")
+                if condition == "original":
+                    original_features[seed] = features
+                    continue
+                original = scores[seed, "original"]
+                if condition == "png":
+                    self._control(original, rows, original_features[seed], features, seed)
+                try:
+                    bounds = check_embedding_bound(
+                        original_features[seed], features, [original[key]["knn"] for key in self.ids],
+                        [rows[key]["knn"] for key in self.ids], self.ids,
+                    )
+                except ValueError as error:
+                    raise ValueError(f"Seed {seed}, {condition}: {error}") from error
+                embedding_checks.append({"seed": seed, "condition": condition} | bounds)
         if any(not row["exact_match"] for row in encodings["png"].values()):
             raise ValueError("PNG pixel control failed")
         sample_ids = {row["object_id"]: row["sample_id"] for row in self.union}
         if any(row["sample_id"] != sample_ids[key] for condition in encodings.values() for key, row in condition.items()):
             raise ValueError("Object and sample IDs no longer match the frozen union")
-        for seed in self.config.seeds:
-            encoded = [np.load(self.path(self._index("score", condition, seed)) / "embeddings.npy", allow_pickle=False)
-                       for condition in ("original", "png")]
-            self._control(scores[seed, "original"], scores[seed, "png"], *encoded, seed)
-        return directories, encodings, scores, references
+        return directories, encodings, scores, references, embedding_checks
 
     def evaluate(self, check_only=False):
-        _, encodings, scores, references = self.validate_scores()
+        _, encodings, scores, references, embedding_checks = self.validate_scores()
         if check_only:
-            return {"study_id": self.study_id, "validated_objects": len(self.ids), "score_partitions": len(scores)}
+            return {"study_id": self.study_id, "validated_objects": len(self.ids), "score_partitions": len(scores),
+                    "embedding_checks": len(embedding_checks)}
         custody = self._verified_table("pool.parquet", "custody_sha256", ("pool", "object_id"))
         union = {row["object_id"]: row["sample_id"] for row in self.union}
         if {row["object_id"] for row in custody} != set(union) or any(
@@ -428,6 +444,7 @@ class FrozenRun(Study):
             write_table(out / "metrics.parquet", metrics, ("pool", "seed", "condition", "method", "k"))
             write_table(out / "ranks.parquet", ranks, ("pool", "seed", "condition", "method", "object_id"))
             write_table(out / "diagnostics.parquet", movement, ("pool", "seed", "condition", "method", "group"))
+            write_table(out / "embedding_checks.parquet", embedding_checks, ("seed", "condition"))
             save_json(out / "summary.json", summary)
 
         return self._produce("evaluate", build, inputs=references)
@@ -449,7 +466,7 @@ class FrozenRun(Study):
 
         evaluation = self.path(self._index("evaluate"))
         timing = self.path(self._index("benchmark"))
-        directories, encodings, scores, references = self.validate_scores()
+        directories, encodings, scores, references, _ = self.validate_scores()
         metrics = read_table(evaluation / "metrics.parquet", ("pool", "seed", "condition", "method", "k"))
         ranks = read_table(evaluation / "ranks.parquet", ("pool", "seed", "condition", "method", "object_id"))
 
@@ -467,7 +484,7 @@ class FrozenRun(Study):
             raise ValueError(f"Case index must be in [0, {len(cases)})")
         case = cases[index]
         key, seed, condition = case["object_id"], case["seed"], case["condition"]
-        directories, encodings, scores, receipts = self.validate_scores()
+        directories, encodings, scores, receipts, _ = self.validate_scores()
         custody = self._verified_table("pool.parquet", "custody_sha256", ("pool", "object_id"))
         members = [row["object_id"] for row in custody if row["pool"] == case["pool"]]
         size = self.config.batch_size

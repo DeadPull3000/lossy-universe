@@ -4,7 +4,33 @@ import numpy as np
 from scipy.stats import hypergeom, spearmanr
 
 from .data import FAMILIAR
-from .detection import rank
+from .detection import normalise, rank
+
+
+# The scorer accumulates squared distances in float64. The tolerance allows
+# roundoff when a near-zero squared distance is converted back to a distance.
+DISTANCE_BOUND_ATOL = 1e-6
+
+
+def check_embedding_bound(original, reconstructed, original_scores, reconstructed_scores, ids):
+    """Check the kth-distance bound for paired inputs to a fixed reference bank."""
+    movement = np.linalg.norm(normalise(reconstructed) - normalise(original), axis=1)
+    score_shift = np.abs(np.asarray(reconstructed_scores, dtype=np.float64) - original_scores)
+    excess = score_shift - movement
+    failures = np.flatnonzero(excess > DISTANCE_BOUND_ATOL)
+    if len(failures):
+        index = failures[0]
+        raise ValueError(
+            f"kNN score shift exceeds embedding movement for {ids[index]} "
+            f"({score_shift[index]:.8g} vs {movement[index]:.8g}, atol={DISTANCE_BOUND_ATOL:g})"
+        )
+    return {
+        "checked_count": len(ids),
+        "max_embedding_movement": float(movement.max()),
+        "max_score_shift": float(score_shift.max()),
+        "max_bound_excess": max(0., float(excess.max())),
+        "absolute_tolerance": DISTANCE_BOUND_ATOL,
+    }
 
 
 def queue_counts(order, labels, k):
