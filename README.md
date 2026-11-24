@@ -104,3 +104,25 @@ $pythonExe = Join-Path $PWD 'artifacts/xpu-probe/venv/Scripts/python.exe'
 ~~~
 
 Open the printed atlas path in a browser. The atlas directory includes the machine-readable summary and case files. The evaluation and benchmark indexes in `artifacts/development/index` reference the corresponding per-object Parquet tables and timing receipt.
+
+## Intel AI Boost inference pilot
+
+Use the same frozen protocol path and locked XPU environment from the preceding section. The pilot installs a pinned copy of OpenVINO in an ignored folder and explicitly requests NPU execution. It uses 16 familiar validation cutouts per class and the seed 17 checkpoint, normalization and training bank from the frozen protocol. Separate static graphs at batch sizes 1 and 32 support the Meteor Lake NPU and match the Arc workload at both sizes. [OpenVINO NPU device support](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)
+
+~~~powershell
+uv pip install --target artifacts/npu-pilot/runtime --no-deps --python $pythonExe openvino==2026.4.0 openvino-telemetry==2025.2.0
+if ($LASTEXITCODE -ne 0) { throw 'OpenVINO installation failed' }
+$env:PYTHONPATH = Join-Path $PWD 'artifacts/npu-pilot/runtime'
+& $pythonExe ./scripts/benchmark_npu.py --protocol $protocol --output artifacts/npu-pilot/benchmark.json
+~~~
+
+One warmup precedes five measured passes per device, with the device order alternating. Whole-pass time starts at cached RGB reads and ends with both CPU-ranked queues. The receipt separates CNN time, including input and output transfer, from preprocessing and exact CPU scoring. NPU conversion and compilation are recorded separately. Logit and embedding error, prediction flips, top-50 overlap and alarm flips show whether the two inference paths lead to the same decisions on this sample. The pilot uses original RGB inputs and makes no claim about withheld-class recall or encoder costs.
+
+On the Core Ultra 5 125H workstation with OpenVINO 2026.4.0, the medians for all 128 cutouts were as follows.
+
+| Batch size | Arc CNN (s) | NPU CNN (s) | Arc whole pass (s) | NPU whole pass (s) | NPU conversion and compile (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 2.82 | 0.78 | 6.14 | 5.84 | 2.26 |
+| 32 | 0.25 | 0.18 | 1.27 | 1.23 | 11.34 |
+
+The NPU reduced whole-pass medians by about 5% and 3%, with overlapping observed pass times at both batch sizes. The CPU scoring step dominated the NPU pass. Both scoring methods matched all 50 review candidates and every alarm flag across all measured passes at both batch sizes. One of 128 familiar-class predictions changed, and the largest absolute kNN score difference was about 0.00063. The receipt records the raw timings and decision comparisons for each pass.
