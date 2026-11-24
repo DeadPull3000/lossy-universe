@@ -37,6 +37,16 @@ Review the counts, per-class splits, `familiar_contact.png` and JPEG size sweep 
 
 The workstation CPU profile is `configs/core-cpu.yaml`. It uses eight threads and channels-last tensor storage for the convolution path. The profile pins the layout across fitting, scoring, and timing. Use `train --preflight-only` with the chosen profile to estimate fitting and validation separately on the target machine. [PyTorch channels-last format](https://docs.pytorch.org/tutorials/intermediate/memory_format_tutorial.html)
 
+The optional `configs/core-xpu.yaml` profile runs on a supported Intel GPU. Keep its PyTorch wheel isolated from the CPU environment and run the validation sweep and training from the same locked build. The runtime verifies device availability and uses deterministic algorithms. [PyTorch Intel GPU support](https://docs.pytorch.org/docs/2.15/notes/get_start_xpu.html)
+
+~~~powershell
+$env:UV_PROJECT_ENVIRONMENT = 'artifacts/xpu-probe/venv'
+uv sync --locked --extra xpu --python 3.11
+$pythonExe = Join-Path $PWD 'artifacts/xpu-probe/venv/Scripts/python.exe'
+& $pythonExe -m lossy_universe pilot-codec --config configs/core-xpu.yaml --study $study
+& $pythonExe -m lossy_universe train --config configs/core-xpu.yaml --study $study --seed 17 --preflight-only
+~~~
+
 ## Frozen run
 
 Train the intended seeds after the development gate. Use the intended architecture and settings in each training invocation.

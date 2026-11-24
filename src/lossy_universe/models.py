@@ -64,14 +64,20 @@ def to_tensor(images, mean, std, memory_format=torch.contiguous_format):
     return torch.from_numpy(batch).permute(0, 3, 1, 2).contiguous(memory_format=memory_format)
 
 
+def accelerator_backend(device):
+    return getattr(torch, device.type) if device.type != "cpu" else None
+
+
 def configure_device(config):
     torch.set_num_threads(config.threads)
     torch.use_deterministic_algorithms(True)
     if config.device == "cuda":
         os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
-        if not torch.cuda.is_available():
-            raise ValueError("CUDA requested but unavailable")
-    return torch.device(config.device)
+    device = torch.device(config.device)
+    backend = accelerator_backend(device)
+    if backend is not None and not backend.is_available():
+        raise ValueError(f"{config.device.upper()} requested but unavailable in this PyTorch build")
+    return device
 
 
 def predict(model, arrays, mean, std, device):
@@ -106,6 +112,9 @@ def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight
     np.random.seed(seed)
     torch.manual_seed(seed)
     device = configure_device(config)
+    backend = accelerator_backend(device)
+    if backend is not None:
+        backend.reset_peak_memory_stats(device)
     order = np.random.default_rng(np.random.SeedSequence([seed, 0]))
     rotation = np.random.default_rng(np.random.SeedSequence([seed, 1]))
     classes = {label: index for index, label in enumerate(labels)}
@@ -145,8 +154,8 @@ def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight
             order.bit_generator.state = state["shuffle"]
             rotation.bit_generator.state = state["rotation"]
             torch.set_rng_state(state["torch_rng"])
-            if device.type == "cuda":
-                torch.cuda.set_rng_state_all(state["cuda_rng"])
+            if backend is not None:
+                backend.set_rng_state_all(state["accelerator_rng"])
             print(f"Seed {seed} resumed after epoch {epochs[-1]['epoch']}", file=sys.stderr, flush=True)
         else:
             mean, std = fit_normalisation(pixels, train)
@@ -195,7 +204,7 @@ def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight
                     "confusion": confusion, "best_weights": weights, "mean": mean, "std": std,
                     "shuffle": order.bit_generator.state, "rotation": rotation.bit_generator.state,
                     "torch_rng": torch.get_rng_state(),
-                    "cuda_rng": torch.cuda.get_rng_state_all() if device.type == "cuda" else [],
+                    "accelerator_rng": backend.get_rng_state_all() if backend is not None else [],
                 })
             print(f"Seed {seed} epoch {epoch}/{config.epochs} · familiar validation macro F1 {score:.4f}",
                   file=sys.stderr, flush=True)
@@ -235,6 +244,7 @@ def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight
         "thresholds": thresholds, "validation": len(validation), "train": len(train),
         "batch_size": config.batch_size, "widths": config.widths,
         "embedding_dim": config.embedding_dim, "preflight": preflight, "memory_format": config.memory_format,
+        "device_name": backend.get_device_name(device) if backend is not None else "CPU",
         "training_seconds": sum(row["seconds"] for row in epochs), "bank_seconds": bank_seconds,
         "checkpoint_sha256": digest(out / "checkpoint.pt"), "bank_sha256": digest(out / "bank.npy"),
         "bank_ids_sha256": digest(out / "bank_ids.json"),
@@ -257,5 +267,5 @@ def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight
             "disk_free_bytes": shutil.disk_usage(Path(source).parent).free, "device": config.device, "threads": config.threads,
             "memory_format": config.memory_format,
             "process_peak_rss_bytes": process_peak_rss_bytes(),
-            "device_peak_allocated_bytes": torch.cuda.max_memory_allocated(device) if device.type == "cuda" else None,
+            "device_peak_allocated_bytes": backend.max_memory_allocated(device) if backend is not None else None,
         })

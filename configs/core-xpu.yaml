@@ -1,0 +1,4 @@
+extends: core.yaml
+device: xpu
+threads: 4
+memory_format: channels_last

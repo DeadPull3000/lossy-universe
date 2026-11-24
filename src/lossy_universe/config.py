@@ -50,8 +50,8 @@ class Config:
                 raise ValueError("Synthetic mode requires CPU and a generated release")
         elif self.size != 256 or not re.fullmatch(r"[a-f0-9]{32}", self.release_md5 or ""):
             raise ValueError("Galaxy10 profiles require native shape and a release MD5")
-        if self.device not in {"cpu", "cuda"}:
-            raise ValueError("device must be cpu or cuda")
+        if self.device not in {"cpu", "cuda", "xpu"}:
+            raise ValueError("device must be cpu, cuda or xpu")
         if self.memory_format not in {"contiguous", "channels_last"}:
             raise ValueError("memory_format must be contiguous or channels_last")
         for name in (

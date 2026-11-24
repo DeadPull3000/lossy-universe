@@ -14,7 +14,7 @@ from .config import CONDITIONS, Config
 from .data import FAMILIAR, PixelStore, audit_release, build_pools, source_stamp, split_release, write_fixture
 from .detection import neighbours, normalise, rank, softmax_score
 from .evaluation import evaluate, random_reference
-from .models import FamiliarCNN, batches, checked_arrays, configure_device, fit_model, predict, to_tensor
+from .models import FamiliarCNN, accelerator_backend, batches, checked_arrays, configure_device, fit_model, predict, to_tensor
 
 
 def _keyed(path):
@@ -237,6 +237,7 @@ class Scorer:
         self.info = read_json(directory / "model.json")
         self.config = config
         self.device = configure_device(config)
+        self.backend = accelerator_backend(self.device)
         self.model = FamiliarCNN(self.info["widths"], self.info["embedding_dim"], len(self.info["labels"]),
                                  self.info.get("memory_format", "contiguous")).to(self.device)
         self.model.load_state_dict(torch.load(directory / "checkpoint.pt", weights_only=True, map_location=self.device))
@@ -264,8 +265,8 @@ class Scorer:
 
         def synchronized(operation):
             result = operation()
-            if self.device.type == "cuda":
-                torch.cuda.synchronize(self.device)
+            if self.backend is not None:
+                self.backend.synchronize(self.device)
             return result
 
         inputs = measure("device_transfer", lambda: synchronized(lambda: inputs.to(self.device)))
