@@ -105,6 +105,14 @@ $pythonExe = Join-Path $PWD 'artifacts/xpu-probe/venv/Scripts/python.exe'
 
 Open the printed atlas path in a browser. The atlas directory includes the machine-readable summary and case files. The evaluation and benchmark indexes in `artifacts/development/index` reference the corresponding per-object Parquet tables and timing receipt.
 
+To reproduce both full score partitions for one seed, use the same locked XPU environment and an output directory outside the frozen study.
+
+~~~powershell
+& $pythonExe ./scripts/verify_full_pair.py --protocol $protocol --output artifacts/full-pair-verification --seed 17
+~~~
+
+This runs the original scorer on verified source arrays and stored JPEG 15 payloads. The receipt checks full-union neighbour identities, ranks, alarms and predictions and recounts the primary top-50 queues against the published tables. It also records numeric tolerances and byte-exact matches. The seed 17 run reproduced both Parquet and NumPy outputs byte for byte over 2,457 objects per encoding.
+
 ## Intel AI Boost inference pilot
 
 Use the same frozen protocol path and locked XPU environment from the preceding section. The pilot installs a pinned copy of OpenVINO in an ignored folder and explicitly requests NPU execution. It uses 16 familiar validation cutouts per class and the seed 17 checkpoint, normalization and training bank from the frozen protocol. Separate static graphs at batch sizes 1 and 32 support the Meteor Lake NPU and match the Arc workload at both sizes. [OpenVINO NPU device support](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)
@@ -140,5 +148,5 @@ The replay uses the frozen primary-pool rank table and atlas summary. It validat
 From the source repository, package the committed study after generating the queue replay and independent recount. The archive includes the [demo walkthrough](DEMO.md) and source tables for all five atlas charts. The packaging command verifies the frozen stage digests and the atlas links.
 
 ~~~powershell
-& ./.venv/Scripts/python.exe ./scripts/package_course_handoff.py --study artifacts/development --queue-replay artifacts/course-handoff/queue-replay --recount artifacts/course-handoff/independent_queue_recount.json --output artifacts/course-handoff/Lossy_Universe_Course_Submission.zip
+& ./.venv/Scripts/python.exe ./scripts/package_course_handoff.py --study artifacts/development --queue-replay artifacts/course-handoff/queue-replay --recount artifacts/course-handoff/independent_queue_recount.json --full-pair artifacts/full-pair-verification/full_pair_verification.json --output artifacts/course-handoff/Lossy_Universe_Course_Submission.zip
 ~~~

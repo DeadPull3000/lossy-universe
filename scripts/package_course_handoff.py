@@ -141,7 +141,7 @@ class AtlasLinks(HTMLParser):
                 self.anchors.add(unquote(url.fragment))
 
 
-def package(root, replay, recount, output):
+def package(root, replay, recount, output, full_pair=None):
     p = stage_files(root, "freeze", ("protocol.json",))["protocol.json"]
     protocol = read_json(p)
     study_id = protocol.pop("study_id")
@@ -170,6 +170,12 @@ def package(root, replay, recount, output):
         or (case_data["study_id"], case_data["status"], case_data["condition"])
         != (study_id, "verified", "jpeg_strong")):
         raise ValueError("Handoff evidence differs from the frozen study")
+    if full_pair is not None:
+        pair = read_json(full_pair)
+        if (pair["study_id"], pair["status"]) != (study_id, "verified") or set(pair["partitions"]) != {
+            "original", "jpeg_strong",
+        }:
+            raise ValueError("Full-pair evidence differs from the frozen study")
     figures = figure_sources(summary, protocol["config"], evaluation["ranks.parquet"], encodings)
     html = link_atlas(atlas["index.html"].read_text(encoding="utf-8"), figures, case_data)
     source = subprocess.run(["git", "archive", "--format=zip", "HEAD"], check=True, capture_output=True).stdout
@@ -194,6 +200,8 @@ def package(root, replay, recount, output):
             bundle.write(benchmark["benchmark.json"], "evidence/benchmark.json")
             bundle.write(benchmark["timings.parquet"], "evidence/timings.parquet")
             bundle.write(case, "evidence/jpeg_quality_15_replay.json")
+            if full_pair is not None:
+                bundle.write(full_pair, "evidence/full_pair_verification.json")
             bundle.write(recount, "evidence/independent_queue_recount.json")
             bundle.write(replay_json, "evidence/queue-replay/queue_replay.json")
             bundle.write(members_csv, "evidence/queue-replay/queue_membership.csv")
@@ -219,8 +227,9 @@ def main():
     parser.add_argument("--queue-replay", type=Path, required=True)
     parser.add_argument("--recount", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--full-pair", type=Path)
     args = parser.parse_args()
-    package(args.study.resolve(), args.queue_replay, args.recount, args.output)
+    package(args.study.resolve(), args.queue_replay, args.recount, args.output, args.full_pair)
 
 
 if __name__ == "__main__":
