@@ -160,6 +160,21 @@ The replay uses the frozen primary-pool rank table and atlas summary. It validat
 & $pythonExe ./scripts/replay_queue.py --ranks evidence/evaluation/ranks.parquet --summary atlas/summary.json --output artifacts/demo-replay
 ~~~
 
+## Follow-up holdout feasibility
+
+The frozen union used every familiar test object in the Galaxy10 split. It left 958 disturbed and 1,730 merging galaxies unscored. The other familiar objects belonged to training or validation. A follow-up with the same two withheld classes and fresh negatives therefore needs a newly qualified pool.
+
+The GZD-8 volunteer core catalogue is a candidate source. The audit uses the pinned 6.4 MB file and screens catalogue positions against all 17,675 audited Galaxy10 coordinates. It removes every candidate within one arcsecond of a Galaxy10 row or another catalogue object. [Galaxy Zoo DESI GZD-8 catalogue](https://zenodo.org/records/8360385)
+
+~~~powershell
+$catalog = 'artifacts/holdout-followup/gz_desi_gzd8_volunteer_core_catalog.parquet'
+& ./.venv/Scripts/python.exe ./scripts/audit_followup_holdout.py --study artifacts/development --external-catalog $catalog --output artifacts/holdout-followup/inventory.json
+~~~
+
+Of 54,716 catalogue objects, 20 matched a Galaxy10 position. Requiring at least 20 responses to the merger question and at least 80% agreement yielded 153 merger candidates, three major-disturbance candidates and 27,928 candidates whose consensus answer was neither a merger nor a disturbance. That last count measures agreement on one question. Familiar negatives also need an audited mapping to the eight trained morphologies.
+
+The original pool had 58 withheld examples per class. This screen supplies enough merger candidates but falls short for major disturbance. Before an independent two-class comparison, qualify additional disturbed examples and familiar controls with consistent cutouts and volunteer label rules. Then freeze the new pool and compare original-image retrieval with random review before interpreting any JPEG preservation result.
+
 ## Course handoff package
 
 From the source repository, package the committed study after generating the queue replay and independent recount. The archive includes the [demo walkthrough](DEMO.md) and source tables for all five atlas charts. The packaging command verifies the frozen stage digests and the atlas links.
