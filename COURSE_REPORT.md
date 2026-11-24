@@ -1,0 +1,50 @@
+# Galaxy10 image compression and review queue performance
+
+JPEG quality 15 reduced the mean payload from 143.9 kB with PNG to 4.0 kB. On the primary Galaxy10 review queue, mean Recall@50 fell from 4.02% to 2.87%. The paired 95% interval for the loss was −2.01 to 4.02 percentage points, below the prespecified five-point threshold. The original detector exceeded the study’s random-review threshold for only one of three fitting seeds, so the result says little about how a stronger detector would tolerate compression.
+
+## Data and controlled comparison
+
+The pinned Galaxy10 DECaLS release contains 17,675 audited, canonical 256 × 256 RGB cutouts. The audit found zero unresolved positional pairs within the configured 1 arcsecond review radius. The downloaded file matched the published MD5 `a920094d5e470e3705f4691c0d6dff54`. Its audited SHA-256 is `a75906f8e3eae0150e3c9de48c7dd74faae3a823130e0030d27d6866a8ffbed4`. These results apply to the release’s display RGB cutouts and morphology labels. [Galaxy10 DECaLS release](https://zenodo.org/records/10845026)
+
+The CNN learned the eight familiar classes on original images. Disturbed and merging galaxies served as withheld classes. Each model ranked candidates by their mean distance to ten nearest familiar training embeddings from its own fixed reference bank. The three fits used seeds 17, 43 and 101 on Intel Arc through PyTorch XPU. The selected epochs were 39, 29 and 32, with familiar validation macro F1 of 79.79%, 74.03% and 78.97%, respectively. Holding each fitted model and bank fixed made the encoding the only input change within each seed and object.
+
+The validation-only size sweep selected three JPEG qualities, 95, 55 and 15, with fixed 4:4:4 chroma sampling. The experiment scored the same 2,457-object union for each encoding and seed. Original RGB supplied the scientific baseline, while independently encoded and decoded PNG provided a lossless control. All 15 score partitions and 12 embedding movement checks passed. The PNG control matched pixels, queue ranks and alarm flags for all three seeds before withheld labels were used for evaluation.
+
+## Retrieval and classification
+
+The primary pool contained 2,327 candidates, including 116 withheld objects, with a budget of 50 reviews. Recall@50 divides the withheld hits in those 50 reviews by 116. Random review expects 2.49 hits, equivalent to 2.15% recall, with a 97.5th percentile of six hits. The original detector surfaced 3, 3 and 8 withheld objects in seed order. Any detector can recover at most 50 of the 116 withheld objects at this budget, for a recall ceiling of 43.10%.
+
+| Encoding | Mean payload (kB) | Savings vs. PNG | Hits for seeds 17, 43, 101 | Mean Recall@50 | Recall loss (pp) | Paired 95% interval (pp) |
+| --- | ---: | ---: | --- | ---: | ---: | ---: |
+| Original RGB | 196.6 | — | 3, 3, 8 | 4.02% | — | — |
+| PNG | 143.9 | — | 3, 3, 8 | 4.02% | 0.00 | — |
+| JPEG 95 | 56.2 | 61.0% | 3, 3, 8 | 4.02% | 0.00 | −0.86 to 0.57 |
+| JPEG 55 | 13.6 | 90.6% | 3, 3, 4 | 2.87% | 1.15 | −0.57 to 2.87 |
+| JPEG 15 | 4.0 | 97.2% | 5, 3, 2 | 2.87% | 1.15 | −2.01 to 4.02 |
+
+Positive loss means original recall exceeded encoded recall. Each interval uses 2,000 paired, class-stratified object resamples and a fresh top-50 cutoff in each draw. They are pointwise intervals conditional on these objects, class counts and fitted seeds. Payload size uses decimal kB and actual encoded bytes, with raw RGB counted as three bytes per pixel.
+
+H1 specified a loss of at least five percentage points at JPEG 15. Its estimated loss was 1.15 points and its interval’s upper endpoint was 4.02 points. The aggregate meets the stated tolerance for this pool. Seed 101 alone lost six hits, equivalent to 5.17 points, while seed 17 gained two. Alongside the weak baseline, this variation limits a preservation claim.
+
+H2 asks whether the absolute seed-mean recall change exceeds the absolute seed-mean familiar macro F1 change. At JPEG 15 the familiar macro F1 fell by 12.26 points. The H2 statistic was −11.11 points, with a 95% interval from −13.31 to −7.76. The JPEG 95 and 55 intervals spanned zero. These are descriptive comparisons across rates.
+
+## Local processing and modelled transfer
+
+The benchmark used the same 256 primary-pool candidates and the seed 17 model for every encoding. It ran five measured passes after warmup on Intel Arc with four Torch CPU threads. The native RGB memory map avoided repeatedly inflating the release’s gzip chunks, which each spanned 553 images. Stored replay read equivalent per-item payload files from a warmed cache.
+
+| Encoding | Immediate serial median (s) | Stored serial median (s) | Batched median (s) | Immediate serial at 10 Mbps (modelled s) |
+| --- | ---: | ---: | ---: | ---: |
+| Raw RGB | 15.05 | 14.31 | 2.67 | 55.32 |
+| PNG | 21.48 | 16.07 | 9.24 | 50.90 |
+| JPEG 55 | 16.28 | 15.25 | 2.98 | 19.03 |
+| JPEG 15 | 16.53 | 14.54 | 3.05 | 17.33 |
+
+Each local total covers the whole 256-object pass and queue build. The immediate profile includes encoding. The transfer column adds payload bits divided by the assumed link rate to the measured local median. It describes serial transfer at one link rate. Measured peak tensor allocation was approximately 9.6 MB in serial scoring and 294.1 MB in batched scoring, including the resident model. The 1.56 GB process RSS peak covers the benchmark process lifetime.
+
+## Reproduction
+
+Frozen study ID `78c3b67c1071f29f81bb114fa66f14a854eda3f31475f261461a78ce231852d0`. The study ran on Windows with CPython 3.11.15 and PyTorch 2.15.0+XPU at Git revision `5914c19`. The protocol pins the source fingerprint, selected recipes, pool and score inputs, exact checkpoints and reference banks. The project README gives the offline smoke workflow, full run commands and steps for finding the existing report and replaying cases. [Reproduction instructions](README.md)
+
+Use the atlas for the achieved rate curves, paired intervals, rank movements and individual cutouts. Its `summary.json` records the primary rows, pool summaries and timing measurements. The evaluation artifact provides per-object ranks, subgroup and cutoff diagnostics, metrics at all review budgets and embedding checks in Parquet.
+
+Atlas case 21 reproduced the JPEG 15 payload digest and the score of a seed 17 example that fell from rank 47 to 360. Its receipt verifies the displayed ranks and the three-seed recall contrast. A separate recount directly sorted the stored scores and matched every rank in the 15 primary-pool queues, including exact original and PNG queue parity.

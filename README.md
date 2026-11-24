@@ -2,6 +2,8 @@
 
 Compare the recall of withheld Galaxy10 DECaLS morphologies in a fixed review queue across paired RGB encodings, then measure the payload and local compute costs. The [implementation plan](Lossy_Universe_Implementation_Plan.md) gives the study design and acceptance gates.
 
+The [course report](COURSE_REPORT.md) presents the completed frozen experiment and its limitations.
+
 ## Environment and offline smoke test
 
 From the repository root in PowerShell:
@@ -84,3 +86,21 @@ foreach ($seed in 17,43,101) {
 Freeze requires a majority-beating familiar checkpoint per core seed and a compatible validation-only rate sweep. The scorer receives an ordered object union and an image-only lookup. The evaluator reads pool membership and labels after the complete score matrix and controls pass. Keep the audited source at its recorded path for this workstation run. Each analysis table and atlas card can be found through its committed manifest and study digest.
 
 The case replay verifies the encoded payload, scores, and displayed ranks. It also recounts the selected contrast's primary review queue across the frozen seeds and checks the reported recall loss.
+
+## Inspect the completed study
+
+Run these commands from the original study workspace with its locked XPU environment and artifact tree. Case 0 covers JPEG 55, and case 21 covers the JPEG 15 hypothesis comparison.
+
+~~~powershell
+$study = 'artifacts/development'
+$studyId = '78c3b67c1071f29f81bb114fa66f14a854eda3f31475f261461a78ce231852d0'
+$freeze = Get-Content -LiteralPath "$study/index/freeze.json" -Raw | ConvertFrom-Json
+$report = Get-Content -LiteralPath "$study/index/report-$studyId.json" -Raw | ConvertFrom-Json
+$protocol = Join-Path (Join-Path $study $freeze.directory) 'protocol.json'
+$atlas = Join-Path (Join-Path $study $report.directory) 'index.html'
+Get-Item -LiteralPath $atlas
+$pythonExe = Join-Path $PWD 'artifacts/xpu-probe/venv/Scripts/python.exe'
+& $pythonExe -m lossy_universe report --protocol $protocol --verify-case 21
+~~~
+
+Open the printed atlas path in a browser. The atlas directory includes the machine-readable summary and case files. The evaluation and benchmark indexes in `artifacts/development/index` reference the corresponding per-object Parquet tables and timing receipt.
