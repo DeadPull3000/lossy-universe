@@ -175,6 +175,33 @@ Of 54,716 catalogue objects, 20 matched a Galaxy10 position. Requiring at least 
 
 The original pool had 58 withheld examples per class. This screen supplies enough merger candidates but falls short for major disturbance. Before an independent two-class comparison, qualify additional disturbed examples and familiar controls with consistent cutouts and volunteer label rules. Then freeze the new pool and compare original-image retrieval with random review before interpreting any JPEG preservation result.
 
+### Map volunteer labels to Galaxy10
+
+The Galaxy10 compiler’s GZD-5 rules accept either a majority major-disturbance vote or a stronger minor-disturbance vote with little merger support. Familiar classes each have their own vote requirements. Applying these published predicates gives a closer match to the frozen study’s classes than the single-question, 80% agreement screen above. The catalogue audit removes sky matches within one arcsecond of any Galaxy10 object or another object in the same catalogue. It also removes ambiguous assignments and applies each release’s size or artefact warning. These are metadata screens. The original compiler also checked cutout size and bad pixels. [Galaxy10 compilation notebook](https://github.com/henrysky/Galaxy10/blob/master/Compile-Galaxy10-DES.ipynb) · [GZD-5 volunteer release](https://zenodo.org/records/4573248) · [GZD-8 volunteer release](https://zenodo.org/records/8360385)
+
+| Catalogue | Galaxy10 positional matches excluded | Disturbed candidates | Merging candidates | Familiar candidates | Vote label matches on unambiguous overlaps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GZD-5 | 4,105 | 58 | 96 | 702 | 4,099 of 4,099 |
+| GZD-8 | 20 | 237 | 424 | 5,115 | 9 of 9 |
+
+All ten vote masks also matched a separate interpretation of the authors’ notebook across the 253,286 GZD-5 rows. GZD-8 offers the larger reserve and covers all eight familiar morphologies in one campaign. Tight and loose unbarred spirals are the two familiar strata below the original quotas.
+
+### Plan a GZD-8 external comparison
+
+The DR8 image pilot retrieved two cutouts per class. All 20 decoded as 512 × 512 RGB JPEGs with nonuniform 256 × 256 center crops. It checked the fetch and image format. The full image quality pass must account for field coverage, foreground or sensor artefacts and the Galaxy10 compiler’s crop or resize treatment for large galaxies. All pilot objects are excluded from the proposed evaluation. [DR8 cutout documentation](https://www.legacysurvey.org/dr8/description/#obtaining-images-and-raw-data)
+
+The acquisition plan keeps the original total of 2,327 candidates, including 58 disturbed and 58 merging galaxies, and the review budget of 50. It starts with the original familiar quotas and caps each at 90% of available candidates. It redistributes shortfalls according to the original class proportions, subject to those caps. Within each class, a fixed seed determines the acquisition and replacement order. The proposed tight and loose unbarred spiral counts are 136 and 57. The resulting class mix and survey campaign define a separate external comparison.
+
+~~~powershell
+$followup = 'artifacts/holdout-followup'
+$cpuPython = './.venv/Scripts/python.exe'
+& $cpuPython ./scripts/audit_volunteer_pool.py --study artifacts/development --catalog "$followup/gz_desi_gzd8_volunteer_core_catalog.parquet" --output "$followup/gzd8-rules"
+& $cpuPython ./scripts/pilot_volunteer_cutouts.py --audit "$followup/gzd8-rules/catalog_audit.json" --output "$followup/gzd8-cutout-pilot" --per-class 2
+& $cpuPython ./scripts/plan_volunteer_holdout.py --audit "$followup/gzd8-rules/catalog_audit.json" --pilot "$followup/gzd8-cutout-pilot/cutout_pilot.json" --output "$followup/gzd8-pool-plan"
+~~~
+
+The plan and ordered candidate table are ready for image qualification. Record all acceptances and exclusions before freezing membership. Define any candidate detector using Galaxy10 training and validation only, then score the external pool without labels. Compare original-image retrieval with the frozen detector and random review before measuring each method’s JPEG sensitivity.
+
 ## Course handoff package
 
 From the source repository, package the committed study after generating the queue replay and independent recount. The archive includes the [demo walkthrough](DEMO.md) and source tables for all five atlas charts. The packaging command verifies the frozen stage digests and the atlas links.
