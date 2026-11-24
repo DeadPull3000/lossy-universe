@@ -55,6 +55,8 @@ The benchmark used the same 256 primary-pool candidates and the seed 17 model fo
 
 Each local total covers the whole 256-object pass and queue build. The immediate profile includes encoding. The transfer column adds payload bits divided by the assumed link rate to the measured local median. It describes serial transfer at one link rate. Measured peak tensor allocation was approximately 9.6 MB in serial scoring and 294.1 MB in batched scoring, including the resident model. The 1.56 GB process RSS peak covers the benchmark process lifetime.
 
+An exact-search follow-up prepared the bank once and partially selected the nearest candidates in each distance tile. It preserved every saved neighbour ID and distance across 36,855 scored embeddings. In five passes over 256 native RGB cutouts with the same Arc model, the median time from pixel reads through ranking fell from 10.45 s to 5.15 s for batch size 1 and from 2.75 s to 2.11 s for batch size 32. This workload isolates scoring from image encoding and transfer. [Exact-search benchmark instructions](README.md#exact-nearest-neighbour-search-pilot)
+
 ## Reproduction
 
 Frozen study ID `78c3b67c1071f29f81bb114fa66f14a854eda3f31475f261461a78ce231852d0`. The study ran on Windows with CPython 3.11.15 and PyTorch 2.15.0+XPU at Git revision `5914c19`. The protocol pins the source fingerprint, selected recipes, pool and score inputs, exact checkpoints and reference banks. The project README gives the offline smoke workflow, full run commands and steps for finding the existing report and replaying cases. [Reproduction instructions](README.md)

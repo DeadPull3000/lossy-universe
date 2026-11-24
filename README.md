@@ -135,6 +135,23 @@ On the Core Ultra 5 125H workstation with OpenVINO 2026.4.0, the medians for all
 
 The NPU reduced whole-pass medians by about 5% and 3%, with overlapping observed pass times at both batch sizes. The CPU scoring step dominated the NPU pass. Both scoring methods matched all 50 review candidates and every alarm flag across all measured passes at both batch sizes. One of 128 familiar-class predictions changed, and the largest absolute kNN score difference was about 0.00063. The receipt records the raw timings and decision comparisons for each pass.
 
+## Exact nearest-neighbour search pilot
+
+The original search sorts each full candidate tile. The pilot prepares the normalized reference bank once, selects the closest candidates in each tile and sorts only the candidates retained for merging. It evaluates the same float64 distances for every bank vector. At a tied selection boundary it retains the lowest reference IDs, preserving the frozen tie rule.
+
+~~~powershell
+& $pythonExe ./scripts/benchmark_exact_search.py --protocol $protocol --output artifacts/exact-search/benchmark.json
+~~~
+
+The verification matched every distance, neighbour identity, rank and alarm on all 15 frozen score partitions. Timing used the 256 frozen benchmark cutouts, the seed 17 Arc model, 10,318 references, four OpenBLAS threads, one warmup and five measured passes per method. Both timed paths read native RGB through queue construction. The one-time optimized bank preparation took 13.4 ms.
+
+| Batch size | Original CPU scoring (s) | Optimized CPU scoring (s) | Original whole pass (s) | Optimized whole pass (s) |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 5.21 | 0.82 | 10.45 | 5.15 |
+| 32 | 1.42 | 0.73 | 2.75 | 2.11 |
+
+CPU scoring includes feature normalization, exact search and score assembly. Whole-pass medians improved by 2.03× and 1.30× on this workstation. The pilot uses a separate entry point and binds its receipt to the frozen study ID.
+
 ## Exploratory JPEG 15 queue replay
 
 The replay uses the frozen primary-pool rank table and atlas summary. It validates the two observed endpoints, swaps scores by candidate group and then reranks at the same budget. Each run saves the four top-50 queues for every seed and a JSON receipt with paired intervals. Run it on CPU from either the extracted course archive or the repository by substituting the corresponding committed artifact paths.
