@@ -33,6 +33,38 @@ def check_embedding_bound(original, reconstructed, original_scores, reconstructe
     }
 
 
+def replay_primary_contrast(members, scores, summary, config, condition):
+    pool = f"p{config.primary_percentage:02d}"
+    k = config.primary_budget
+    ids = [row["object_id"] for row in members]
+    hidden = {row["object_id"] for row in members if row["class_id"] in (0, 1)}
+    if not hidden or not 0 < k <= len(ids):
+        raise ValueError("Invalid primary pool or review budget")
+    reported = {(row["seed"], row["condition"]): row for row in summary["primary"]
+                if row["pool"] == pool and row["method"] == "knn" and row["k"] == k}
+
+    counts = []
+    for seed in config.seeds:
+        hits = {}
+        for variant in ("original", condition):
+            values = scores[seed, variant]
+            queue = rank([values[key]["knn"] for key in ids], ids)[:k]
+            hits[variant] = sum(ids[index] in hidden for index in queue)
+            recorded = reported.get((seed, variant))
+            if recorded is None or (recorded["hidden"], recorded["hidden_hits"], recorded["recall"]) != (
+                len(hidden), hits[variant], hits[variant] / len(hidden)
+            ):
+                raise ValueError(f"Primary recall differs from the report for seed {seed}, {variant}")
+        counts.append({"seed": seed, "original_hits": hits["original"], "encoded_hits": hits[condition]})
+
+    delta = sum(row["original_hits"] - row["encoded_hits"] for row in counts)
+    loss = delta / (len(counts) * len(hidden))
+    expected = summary["pool_results"][pool]["contrasts"][condition]["loss"]
+    if not np.isclose(loss, expected, atol=1e-12, rtol=0):
+        raise ValueError(f"Primary recall loss differs from the report for {condition}")
+    return {"pool": pool, "k": k, "condition": condition, "hidden": len(hidden), "loss": loss, "counts": counts}
+
+
 def queue_counts(order, labels, k):
     if not 0 < k <= len(order) or len(order) != len(labels):
         raise ValueError("Invalid review budget or queue shape")

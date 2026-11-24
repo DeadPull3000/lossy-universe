@@ -169,7 +169,10 @@ def test_smoke_and_independent_lossless_control(tmp_path):
     assert (report / "recall_vs_bytes.png").exists()
     assert len(read_json(report / "case_index.json")) > 0
     reproduced = run.verify_case(0)
-    assert read_json(reproduced / "reproduction.json")["status"] == "verified"
+    replay = read_json(reproduced / "reproduction.json")
+    assert replay["status"] == "verified"
+    assert replay["primary_contrast"]["hidden"] == 4
+    assert replay["primary_contrast"]["loss"] == summary["pool_results"]["p20"]["contrasts"][replay["condition"]]["loss"]
 
     scores = run.path(run._index("score", "jpeg_mild", 17))
     rows = read_table(scores / "scores.parquet", ("object_id",))

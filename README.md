@@ -82,3 +82,5 @@ foreach ($seed in 17,43,101) {
 ~~~
 
 Freeze requires a majority-beating familiar checkpoint per core seed and a compatible validation-only rate sweep. The scorer receives an ordered object union and an image-only lookup. The evaluator reads pool membership and labels after the complete score matrix and controls pass. Keep the audited source at its recorded path for this workstation run. Each analysis table and atlas card can be found through its committed manifest and study digest.
+
+The case replay verifies the encoded payload, scores, and displayed ranks. It also recounts the selected contrast's primary review queue across the frozen seeds and checks the reported recall loss.

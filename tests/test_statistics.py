@@ -1,9 +1,13 @@
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
 from lossy_universe.benchmark import model_link
 from lossy_universe.detection import alarm_threshold, neighbours, normalise, rank
-from lossy_universe.evaluation import check_embedding_bound, occurrence_hits, paired_intervals, queue_counts, random_reference
+from lossy_universe.evaluation import (
+    check_embedding_bound, occurrence_hits, paired_intervals, queue_counts, random_reference, replay_primary_contrast,
+)
 
 
 def test_known_queue_answers():
@@ -61,6 +65,32 @@ def test_kth_distance_shift_is_bounded_by_embedding_movement():
     second[0] += .1
     with pytest.raises(ValueError, match="embedding movement for query-1"):
         check_embedding_bound(original, reconstructed, first, second, ["query-1", "query-2"])
+
+
+def test_replay_recounts_signed_primary_contrast_across_seeds():
+    ids = ("a", "b", "c", "d")
+    members = [{"object_id": key, "class_id": label} for label, key in enumerate(ids)]
+    config = SimpleNamespace(primary_percentage=5, primary_budget=2, seeds=(17, 43))
+    scores = {}
+    primary = []
+    for seed, variant, order, expected_hits in (
+        (17, "original", "abcd", 2), (17, "jpeg_strong", "acbd", 1),
+        (43, "original", "bdca", 1), (43, "jpeg_strong", "dbac", 1),
+    ):
+        scores[seed, variant] = {key: {"knn": 4 - index} for index, key in enumerate(order)}
+        primary.append({"seed": seed, "condition": variant, "pool": "p05", "k": 2, "method": "knn",
+                        "hidden": 2, "hidden_hits": expected_hits, "recall": expected_hits / 2})
+    report = {"primary": primary, "pool_results": {"p05": {"contrasts": {"jpeg_strong": {"loss": .25}}}}}
+
+    replay = replay_primary_contrast(members, scores, report, config, "jpeg_strong")
+    assert replay["loss"] == .25
+    assert replay["counts"] == [
+        {"seed": 17, "original_hits": 2, "encoded_hits": 1},
+        {"seed": 43, "original_hits": 1, "encoded_hits": 1},
+    ]
+    report["pool_results"]["p05"]["contrasts"]["jpeg_strong"]["loss"] *= -1
+    with pytest.raises(ValueError, match="Primary recall loss differs"):
+        replay_primary_contrast(members, scores, report, config, "jpeg_strong")
 
 
 def test_bootstrap_occurrences_and_zero_loss():

@@ -13,7 +13,7 @@ from .codecs import encode, encode_condition, load_encoded, pilot_codec
 from .config import CONDITIONS, Config
 from .data import FAMILIAR, PixelStore, audit_release, build_pools, source_stamp, split_release, write_fixture
 from .detection import neighbours, normalise, rank, softmax_score
-from .evaluation import check_embedding_bound, evaluate, random_reference
+from .evaluation import check_embedding_bound, evaluate, random_reference, replay_primary_contrast
 from .models import FamiliarCNN, accelerator_backend, batches, checked_arrays, configure_device, fit_model, predict, to_tensor
 
 
@@ -487,7 +487,8 @@ class FrozenRun(Study):
         key, seed, condition = case["object_id"], case["seed"], case["condition"]
         directories, encodings, scores, receipts, _ = self.validate_scores()
         custody = self._verified_table("pool.parquet", "custody_sha256", ("pool", "object_id"))
-        members = [row["object_id"] for row in custody if row["pool"] == case["pool"]]
+        pool_rows = [row for row in custody if row["pool"] == case["pool"]]
+        members = [row["object_id"] for row in pool_rows]
         size = self.config.batch_size
         position = self.ids.index(key)
         start = position // size * size
@@ -516,7 +517,10 @@ class FrozenRun(Study):
                 raise ValueError("Case ranks differ from committed scores")
             if encodings[condition][key]["sha256"] != case["payload_sha256"]:
                 raise ValueError("Case payload digest differs from atlas index")
-            save_json(out / "reproduction.json", case | {"status": "verified", "replayed_ranks": regenerated})
+            primary = replay_primary_contrast(pool_rows, scores, read_json(report / "summary.json"), self.config, condition)
+            save_json(out / "reproduction.json", case | {
+                "status": "verified", "replayed_ranks": regenerated, "primary_contrast": primary,
+            })
 
         return self._produce("reproduce", build, index, inputs=[self.reference(report), *receipts])
 
