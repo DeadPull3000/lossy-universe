@@ -49,16 +49,19 @@ $pythonExe = Join-Path $PWD 'artifacts/xpu-probe/venv/Scripts/python.exe'
 
 ## Frozen run
 
-Train the intended seeds after the development gate. Use the intended architecture and settings in each training invocation.
+Train the intended seeds after the development gate. Set `$trainingConfig` to the profile used for preflight and use it for both fitting and freeze.
 
 Training saves a recovery checkpoint after each validated epoch. Repeat the same command after interruption to restore its optimizer, best weights, and random states. Recovery checkpoints are bound to the split, fitting code, seed, resolved profile, and environment. The model is eligible for freeze once the training stage publishes its completed receipt.
 
+Use `train --through-epoch N` to run up to a validated epoch boundary with the original fitting schedule. It prints a paused receipt and the checkpoint digest when additional epochs remain. Repeat with a larger N or omit the flag to finish the same seed and publish its fitted model.
+
 ~~~powershell
+$trainingConfig = 'configs/core.yaml'
 foreach ($seed in 17,43,101) {
-    & $pythonExe -m lossy_universe train --config configs/core.yaml --study $study --seed $seed
+    & $pythonExe -m lossy_universe train --config $trainingConfig --study $study --seed $seed
     if ($LASTEXITCODE -ne 0) { throw "Training failed for seed $seed" }
 }
-$protocol = & $pythonExe -m lossy_universe freeze --config configs/core.yaml --study $study
+$protocol = & $pythonExe -m lossy_universe freeze --config $trainingConfig --study $study
 if ($LASTEXITCODE -ne 0) { throw "Protocol freeze failed" }
 $conditions = 'original','png','jpeg_mild','jpeg_medium','jpeg_strong'
 foreach ($condition in $conditions) {

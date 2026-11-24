@@ -98,7 +98,9 @@ class Study:
         return self._run("pilot-codec", {"split": split, "config": config.resolved()},
                          lambda out: pilot_codec(source, rows, config, out))
 
-    def train(self, config, seed, preflight=False):
+    def train(self, config, seed, preflight=False, *, through_epoch=None):
+        if through_epoch is not None and (preflight or not 1 <= through_epoch <= config.epochs):
+            raise ValueError("through_epoch must fall within the fitting schedule and cannot be used in preflight")
         source, rows, split = self._familiar()
         key = f"{'preflight' if preflight else 'train'}-{seed}"
         inputs = {"split": split, "seed": seed, "preflight": preflight, "config": config.resolved(),
@@ -114,7 +116,7 @@ class Study:
             progress = checkpoint_dir / f"{checkpoint_id}.pt"
             try:
                 with FileLock(str(progress) + ".lock", timeout=0):
-                    fit_model(source, rows, config, seed, out, progress=progress)
+                    fit_model(source, rows, config, seed, out, progress=progress, through_epoch=through_epoch)
             except Timeout as error:
                 raise ValueError(f"Another worker is fitting seed {seed} with this configuration") from error
 

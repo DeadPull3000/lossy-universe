@@ -111,6 +111,13 @@ def publish_directory(staging, final, run_id):
             sleep(retry_delay)
 
 
+class StagePaused(Exception):
+    def __init__(self, progress):
+        super().__init__("Requested epoch boundary reached")
+        self.progress = progress
+        self.receipt = None
+
+
 class Store:
     def __init__(self, root, provenance):
         self.root = Path(root).resolve()
@@ -147,6 +154,13 @@ class Store:
                 "started": started, "ended": _now(),
             })
             publish_directory(staging, final, run_id)
+        except StagePaused as pause:
+            pause.receipt = parent / f"{run_id}.{attempt}.paused.json"
+            save_json(pause.receipt, identity | {
+                "run_id": run_id, "status": "paused", "progress": pause.progress,
+                "started": started, "ended": _now(),
+            })
+            raise
         except BaseException as error:
             save_json(parent / f"{run_id}.{attempt}.failed.json", identity | {
                 "run_id": run_id, "status": "failed", "error": str(error),

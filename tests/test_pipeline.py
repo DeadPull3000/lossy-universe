@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import torch
 
-from lossy_universe.artifacts import Store, read_json, read_table, verify
+from lossy_universe.artifacts import StagePaused, Store, read_json, read_table, verify
 from lossy_universe.config import load
 from lossy_universe.data import PixelStore, allocate_strata, audit_release, build_pools, resolve_groups, write_fixture
 from lossy_universe import models
@@ -116,6 +116,14 @@ def test_training_resumes_with_identical_weights_after_epoch(tmp_path, monkeypat
         interrupted.setattr(models, "save_epoch", interrupt_after_save)
         with pytest.raises(InterruptedError):
             study.train(config, 17)
+    with pytest.raises(ValueError, match="Missing upstream"):
+        study.path("train-17")
+
+    with pytest.raises(StagePaused) as paused:
+        study.train(config, 17, through_epoch=2)
+    pause_receipt = read_json(paused.value.receipt)
+    assert pause_receipt["status"] == "paused"
+    assert pause_receipt["progress"]["completed_epoch"]["epoch"] == 2
     with pytest.raises(ValueError, match="Missing upstream"):
         study.path("train-17")
 

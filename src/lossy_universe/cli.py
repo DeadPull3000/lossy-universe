@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import sys
 
+from .artifacts import StagePaused
 from .config import CONDITIONS, load
 from .pipeline import FrozenRun, Study, smoke
 
@@ -26,7 +27,10 @@ def parser():
             run.add_argument("--split", type=Path)
         if name == "train":
             run.add_argument("--seed", type=int, required=True)
-            run.add_argument("--preflight-only", action="store_true")
+            budget = run.add_mutually_exclusive_group()
+            budget.add_argument("--preflight-only", action="store_true")
+            budget.add_argument("--through-epoch", type=int, metavar="EPOCH",
+                                help="Save the validated checkpoint at this epoch boundary")
     for name in ("encode", "score", "evaluate", "benchmark", "report"):
         run = commands.add_parser(name)
         run.add_argument("--protocol", type=Path, required=name != "benchmark")
@@ -88,7 +92,7 @@ def dispatch(args):
     if command == "train":
         if args.seed < 0:
             raise ValueError("--seed must be nonnegative")
-        return study.train(config, args.seed, args.preflight_only)
+        return study.train(config, args.seed, args.preflight_only, through_epoch=args.through_epoch)
     if command == "rehearse":
         return study.rehearse(config)
     if command == "freeze":
@@ -102,6 +106,8 @@ def main(argv=None):
     args = parser().parse_args(argv)
     try:
         result = dispatch(args)
+    except StagePaused as pause:
+        result = {"status": "paused", "receipt": str(pause.receipt)} | pause.progress
     except (OSError, KeyError, ValueError, RuntimeError, TypeError) as error:
         print(f"{args.command}: {error}", file=sys.stderr)
         return 1

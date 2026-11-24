@@ -13,7 +13,7 @@ from sklearn.metrics import confusion_matrix, f1_score
 import torch
 from torch import nn
 
-from .artifacts import digest, save_json, write_table
+from .artifacts import StagePaused, digest, save_json, write_table
 from .benchmark import process_peak_rss_bytes
 from .data import FAMILIAR, PixelStore
 
@@ -102,9 +102,11 @@ def save_epoch(path, state):
         temporary.unlink(missing_ok=True)
 
 
-def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight=False, progress=None):
+def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight=False, progress=None, through_epoch=None):
     from .detection import alarm_threshold, neighbours, normalise, softmax_score
 
+    if through_epoch is not None and progress is None:
+        raise ValueError("An epoch boundary requires a recovery checkpoint path")
     intended = config
     if preflight:
         config = replace(config, epochs=1)
@@ -163,7 +165,8 @@ def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight
         start_epoch = epochs[-1]["epoch"] + 1 if epochs else 1
         if epochs and epochs[-1]["epoch"] - best_epoch >= config.patience:
             start_epoch = config.epochs + 1
-        for epoch in range(start_epoch, config.epochs + 1):
+        end_epoch = config.epochs if through_epoch is None else through_epoch
+        for epoch in range(start_epoch, end_epoch + 1):
             started = perf_counter()
             model.train()
             total_loss, io_seconds = 0.0, 0.0
@@ -206,10 +209,17 @@ def fit_model(source, familiar, config, seed, out, *, labels=FAMILIAR, preflight
                     "torch_rng": torch.get_rng_state(),
                     "accelerator_rng": backend.get_rng_state_all() if backend is not None else [],
                 })
-            print(f"Seed {seed} epoch {epoch}/{config.epochs} · familiar validation macro F1 {score:.4f}",
+            print(f"Seed {seed} epoch {epoch}/{config.epochs}. Familiar validation macro F1 {score:.4f}",
                   file=sys.stderr, flush=True)
             if epoch - best_epoch >= config.patience:
                 break
+        last = epochs[-1]
+        if last["epoch"] < config.epochs and last["epoch"] - best_epoch < config.patience:
+            raise StagePaused({
+                "seed": seed, "checkpoint": str(progress), "checkpoint_sha256": digest(progress),
+                "completed_epoch": last, "best_epoch": best_epoch, "best_macro_f1": best_f1,
+                "majority_macro_f1": majority_f1, "train": len(train), "validation": len(validation),
+            })
         model.load_state_dict(weights)
         model.eval()
         bank, validation_logits, validation_features = [], [], []
