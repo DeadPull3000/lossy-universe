@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import platform
 import sys
+from time import sleep
 from uuid import uuid4
 
 from PIL import features
@@ -97,6 +98,19 @@ def verify(directory):
     return receipt
 
 
+def publish_directory(staging, final, run_id):
+    for retry_delay in (0.1, 0.2, 0.4, 0.8, 1.6, None):
+        try:
+            staging.rename(final)
+            return
+        except OSError as error:
+            if final.is_dir() and verify(final)["run_id"] == run_id:
+                return
+            if retry_delay is None or getattr(error, "winerror", None) not in {5, 32, 33}:
+                raise
+            sleep(retry_delay)
+
+
 class Store:
     def __init__(self, root, provenance):
         self.root = Path(root).resolve()
@@ -132,11 +146,7 @@ class Store:
                 "run_id": run_id, "status": "complete", "outputs": outputs,
                 "started": started, "ended": _now(),
             })
-            try:
-                staging.rename(final)
-            except OSError:
-                if not final.is_dir() or verify(final)["run_id"] != run_id:
-                    raise
+            publish_directory(staging, final, run_id)
         except BaseException as error:
             save_json(parent / f"{run_id}.{attempt}.failed.json", identity | {
                 "run_id": run_id, "status": "failed", "error": str(error),
