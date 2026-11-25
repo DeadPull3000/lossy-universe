@@ -92,7 +92,8 @@ def package(base, evidence, output, revision):
                 if not files:
                     raise ValueError(f"No supplemental {group} to package")
                 for path in files:
-                    bundle.write(path, f"evidence/followup/{path.relative_to(evidence).as_posix()}")
+                    name = f"evidence/followup/{path.relative_to(evidence).as_posix()}"
+                    bundle.writestr(name, path.read_bytes())
             bundle.writestr("PACKAGE.md", "# Lossy Universe course submission\n\n"
                             "Start with the [follow-up report](FOLLOWUP_REVIEW.md), then open the "
                             "[atlas](atlas/index.html) and [evidence index](evidence/index.json). "
