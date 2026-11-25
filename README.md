@@ -244,6 +244,20 @@ Set `$externalResults` to the JSON path printed by the external evaluator. Set `
 
 The JPEG 55 plus 200 PNG policy used 16.56% of the full PNG payload and achieved 5.46% mean Recall@50, against 5.75% for PNG and 4.02% for JPEG 55 alone. Its gain over JPEG 55 remained uncertain. JPEG 95 preserved every withheld hit in the pooled-kNN original queues. [Rate and refetch results](COURSE_REPORT.md#exploratory-rate-and-lossless-refetch-results)
 
+### Measure preview policies over a controlled TCP link
+
+The transport benchmark follows the same 256 cutouts, seed, six review slots and 22 refetches as the local timing run. It uses one temporary IPv4 loopback TCP connection per pass. On each request, the sender encodes the complete group, transmits length-prefixed image payloads, and the receiver decodes and ranks the group after receiving it. The refetch policy adds a second request carrying the selected IDs and a second inference pass. The workload matches payload bytes and final queue identities against the local receipt.
+
+The link profile applies symmetric application-byte pacing and half the configured RTT in each direction. Rates of 25, 100 and 1,000 Mbps share a 30 ms RTT, and the fourth scenario raises the 1,000 Mbps RTT to 150 ms. Those settings isolate bandwidth and propagation effects. Each profile has one warmup and three measured passes. Measured bytes include request headers, object IDs, response lengths and image data. TCP/IP overhead, connection setup and real WAN variation are outside the experiment.
+
+~~~powershell
+& $pythonExe ./scripts/benchmark_preview_transport.py --baseline $protocol --transfer $externalResults --local-timing $previewTiming --output "$followup/gzd8-preview-transport"
+~~~
+
+Set `$previewTiming` to the JSON path printed by the local timing command. The output includes all measured passes and the additive prediction from local time, paced application bytes and the configured RTT.
+
+Refetch was faster than JPEG 95 at 25 and 100 Mbps, and slower at 1,000 Mbps. Across the four links and four policies, the observed medians exceeded the additive prediction by 0.51 to 1.78 s. The matched receipt verifies all 48 measured queues and their request, framing and encoded-image byte counts. [Measured transfer results](COURSE_REPORT.md#controlled-tcp-transfer)
+
 ## Course handoff package
 
 From the source repository, package the committed study after generating the queue replay and independent recount. The archive includes the [demo walkthrough](DEMO.md) and source tables for all five atlas charts. The packaging command verifies the frozen stage digests and the atlas links.
@@ -255,3 +269,5 @@ From the source repository, package the committed study after generating the que
 Pass `--volunteer-transfer` followed by the external protocol, results and independent recount JSON paths to include the separate external study evidence.
 
 Pass `--preview-policy` and optionally `--preview-timing` with their JSON paths to include the exploratory preview chart, per-seed tables and measured timing receipt.
+
+Pass `--preview-transport` with the TCP timing JSON alongside its matching `--preview-timing` receipt to include the controlled link measurements.

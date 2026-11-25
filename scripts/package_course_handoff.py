@@ -142,7 +142,7 @@ class AtlasLinks(HTMLParser):
 
 
 def package(root, replay, recount, output, full_pair=None, volunteer_transfer=None, preview_policy=None,
-            preview_timing=None):
+            preview_timing=None, preview_transport=None):
     p = stage_files(root, "freeze", ("protocol.json",))["protocol.json"]
     protocol = read_json(p)
     study_id = protocol.pop("study_id")
@@ -199,6 +199,14 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
             or receipt["inputs"]["policy_sha256"] != digest(preview_policy)
             or receipt["outputs"]["preview_timing.json"] != digest(preview_timing)):
             raise ValueError("Package preview timing with the policy it measures")
+    if preview_transport is not None:
+        transport = read_json(preview_transport)
+        receipt = verify(preview_transport.parent)
+        if (preview_timing is None or transport["study_id"] != timing["study_id"]
+            or transport["sample_ids"] != timing["sample_ids"]
+            or receipt["inputs"]["local_timing_sha256"] != digest(preview_timing)
+            or receipt["outputs"]["preview_transport.json"] != digest(preview_transport)):
+            raise ValueError("Package transport timing with its matched local timing receipt")
     figures = figure_sources(summary, protocol["config"], evaluation["ranks.parquet"], encodings)
     html = link_atlas(atlas["index.html"].read_text(encoding="utf-8"), figures, case_data)
     source = subprocess.run(["git", "archive", "--format=zip", "HEAD"], check=True, capture_output=True).stdout
@@ -235,6 +243,8 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
                     bundle.write(preview_policy.parent / name, f"evidence/preview-policy/{name}")
             if preview_timing is not None:
                 bundle.write(preview_timing, "evidence/preview-policy/preview_timing.json")
+            if preview_transport is not None:
+                bundle.write(preview_transport, "evidence/preview-policy/preview_transport.json")
             bundle.write(recount, "evidence/independent_queue_recount.json")
             bundle.write(replay_json, "evidence/queue-replay/queue_replay.json")
             bundle.write(members_csv, "evidence/queue-replay/queue_membership.csv")
@@ -264,9 +274,10 @@ def main():
     parser.add_argument("--volunteer-transfer", type=Path, nargs=3, metavar=("PROTOCOL", "RESULTS", "RECOUNT"))
     parser.add_argument("--preview-policy", type=Path)
     parser.add_argument("--preview-timing", type=Path)
+    parser.add_argument("--preview-transport", type=Path)
     args = parser.parse_args()
     package(args.study.resolve(), args.queue_replay, args.recount, args.output, args.full_pair, args.volunteer_transfer,
-            args.preview_policy, args.preview_timing)
+            args.preview_policy, args.preview_timing, args.preview_transport)
 
 
 if __name__ == "__main__":

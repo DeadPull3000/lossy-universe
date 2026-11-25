@@ -73,6 +73,21 @@ The worked two-pass policy restored a majority of seeds above the chance thresho
 
 On a separate 256-cutout timing sample, the seed 17 Arc pipeline took a median 1.39 s with JPEG 55 alone, 1.55 s with JPEG 95, 1.76 s with JPEG 55 followed by 22 PNG fetches, and 4.49 s with PNG for all. Each total includes source reads, actual encoding and decoding, inference and ranking. The 22 fetches and six review slots approximate the full-pool fractions. Network transfer and request latency are outside these measurements.
 
+### Controlled TCP transfer
+
+The same sample also ran over a persistent IPv4 loopback TCP connection with paced application bytes and a configured RTT. Each pass encodes and sends a complete response before the receiver decodes and scores it. A refetch issues a second request after preview ranking. The median times are from three measured passes per link and policy, after one warmup.
+
+| Link setting | PNG for all | JPEG 95 | JPEG 55 | JPEG 55 + PNG refetch |
+| --- | ---: | ---: | ---: | ---: |
+| 25 Mbps, 30 ms RTT | 17.81 s | 6.29 s | 2.96 s | 4.46 s |
+| 100 Mbps, 30 ms RTT | 9.19 s | 3.20 s | 2.16 s | 2.95 s |
+| 1,000 Mbps, 30 ms RTT | 6.48 s | 2.24 s | 1.99 s | 2.51 s |
+| 1,000 Mbps, 150 ms RTT | 6.65 s | 2.41 s | 2.12 s | 2.71 s |
+
+Refetch was faster than JPEG 95 at 25 and 100 Mbps and slower at 1,000 Mbps. It sent 6.10 MB of application data versus 12.77 MB for JPEG 95 on this sample. One-request policies added 9,219 application bytes for IDs and framing. Refetch added 10,014. Every pass matched the earlier local queue and encoded-image byte count.
+
+Observed medians exceeded the additive prediction from local time, configured RTT and application bytes by 0.51 to 1.78 s. The local benchmark interleaves codec and scoring work by batch. The TCP benchmark groups sender encoding and receiver decoding and scoring into separate phases. The difference therefore measures the cost of the whole execution path and cannot isolate socket overhead. The experiment uses one host and excludes connection setup and TCP/IP headers. [Transport method](README.md#measure-preview-policies-over-a-controlled-tcp-link)
+
 ## Local processing and modelled transfer
 
 The benchmark used the same 256 primary-pool candidates and the seed 17 model for every encoding. It ran five measured passes after warmup on Intel Arc with four Torch CPU threads. The native RGB memory map avoided repeatedly inflating the release’s gzip chunks, which each spanned 553 images. Stored replay read equivalent per-item payload files from a warmed cache.
