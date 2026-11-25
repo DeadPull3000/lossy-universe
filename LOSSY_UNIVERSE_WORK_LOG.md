@@ -206,7 +206,15 @@ After environment setup, these checks run offline. Full real-image regeneration 
 
 The project measures additional compression of display RGB cutouts and controlled review queues. The paired bounds condition on the constructed morphology strata and the three fitted seeds. One host supplied the controlled transport data. A production throughput or tail-latency comparison would require separate endpoints and the intended concurrency. Calibrated FITS photometry, more codecs, faint-feature injection and compression-aware retraining are documented extensions with their own entry criteria. [Research closeout and extension scope](Lossy_Universe_Implementation_Plan.md#research-closeout)
 
-## Complete Conventional Commit history
+## Research completed after the original archive
+
+The follow-up review verified that JPEG 95 retained all 31 original withheld hit occurrences across the three GZD-5 MSP queues. It traced the cohort amendment and compared the same saved scores at matched review fractions. The paired MSP advantage over pooled kNN at 50 reviews was 1.33 hits with an interval from −1.67 to 4.00. The added report and archive were verified through source revision `8ed7dd8`. [Follow-up review](FOLLOWUP_REVIEW.md)
+
+The GZD-5 MSP systems experiment timed direct PNG and JPEG 95 delivery on the same 400-object workload. On serial encode-on-request over 100 Mbps loopback, JPEG 95 was faster in all 12 measured pairs by 11.32 seconds at the median. The replay independently matched 12,000 scores and 30 queues, including startup. [Systems report](MSP_SYSTEMS_REPORT.md)
+
+The fresh GZD-8 replication reused the frozen models and decision gates on 400 unused qualified objects. Original MSP found 6, 7 and 7 withheld galaxies in 50 reviews, with a 3.00-hit lower bound over shape. The eight-hit floor was missed and the conditional JPEG branch closed. The combined results distinguish a passing GZD-5 operating point, a matched GZD-5 systems benefit, and weaker MSP utility on a fresh GZD-8 population. [Replication report](GZD8_REPLICATION_REPORT.md)
+
+## Conventional Commits through the original archive
 
 These are the 58 research commits from the initial implementation plan through the source revision included in the verified final archive. This work log was prepared after that snapshot.
 

@@ -416,3 +416,29 @@ $followupArchive = 'artifacts/course-handoff/Lossy_Universe_Followup_Submission.
 ```
 
 The independent replay checks staged timing, measured application bytes, saved prospective scores and exact top-50 membership and order. A full measurement rerun requires the frozen model and pixel artifacts. [MSP systems report](MSP_SYSTEMS_REPORT.md)
+
+### Run the fresh GZD-8 replication
+
+Use the locked CPU environment and the pinned GZD-8 core and extended volunteer files. The earlier GZD-8 cohort receipt directory, amended GZD-5 plan, GZD-5 verdict and terminal SQLite journal bind the prior-use exclusions. The fresh allocation uses these records before opening any new model scores. The replication uses a separate output root. [Direct volunteer release](https://zenodo.org/records/8360385) · [Locked protocol](configs/extensions/gzd8-fresh-replication.yaml)
+
+```powershell
+$replication = 'artifacts/replication'
+& $cpuPython ./scripts/plan_gzd8_replication.py --study artifacts/development --core $gzd8Core --extended $gzd8Extended --prior-cohort $priorGzd8Cohort --prior-gzd5-plan $priorGzd5Plan --prior-gzd5-verdict $priorGzd5Verdict --prior-gzd5-journal $priorGzd5Journal --output "$replication/evaluation"
+& $cpuPython ./scripts/acquire_prospective_utility.py --study artifacts/development --plan $replicationPlan --cohort $priorGzd8Cohort --exclude-qualification $priorGzd5Journal --output "$replication/acquisition" --workers 6 --max-attempts 950
+```
+
+Set `$replicationPlan` and `$replicationCohort` to the paths printed by the two commands. If qualification pauses on a transient request, rerun with the same plan and journal arguments. Scoring uses the locked XPU environment. The final command records the closed branch when the original gate misses.
+
+```powershell
+& $pythonExe ./scripts/score_prospective_utility.py --baseline $protocol --plan $replicationPlan --cohort $replicationCohort --output "$replication/evaluation"
+& $cpuPython ./scripts/evaluate_prospective_utility.py --plan $replicationPlan --cohort $replicationCohort --scores $replicationScores --output "$replication/evaluation"
+& $pythonExe ./scripts/run_prospective_policy.py --baseline $protocol --plan $replicationPlan --cohort $replicationCohort --scores $replicationScores --verdict $replicationVerdict --output "$replication/evaluation"
+```
+
+The score and verdict stages print the paths for `$replicationScores` and `$replicationVerdict`. Package the committed report and source after all three stages complete.
+
+```powershell
+& $cpuPython ./scripts/package_gzd8_replication.py --runs "$replication/evaluation" --frozen (Split-Path $replicationCohort) --journal "$replication/acquisition/progress.sqlite" --output artifacts/course-handoff/Lossy_Universe_GZD8_Replication.zip
+```
+
+The archive includes the receipts, candidate-level evidence, and offline verification script. [Replication report](GZD8_REPLICATION_REPORT.md)

@@ -171,6 +171,8 @@ The independent workload fixes 400 candidates, ten disturbed and ten merging obj
 
 The original utility rule stays at eight hits in at least two seeds and a positive one-sided 95% lower bound for seed-mean MSP gain over shape. Only a pass opens the fixed JPEG 95 comparison. Its rule stays at eight hits in at least two seeds and a one-sided upper loss bound of at most one hit. Use 4,000 class-stratified paired draws, report counts and overlap by morphology, and keep the 400-object GZD-5 result scoped to its original cohort. [Locked replication configuration](configs/extensions/gzd8-fresh-replication.yaml)
 
+The fresh replication completed with all ten strata from 441 terminal DR8 decisions. MSP found 6, 7 and 7 withheld objects. It cleared the paired gain requirement with a 3.00-hit lower bound over shape, and none of the three seeds reached the eight-hit floor. The locked stop closed the JPEG branch with zero compressed score partitions. Pooled kNN's 7, 9 and 9 hits are an exploratory comparative result on this opened cohort. The final archive verifies the frozen membership, score commit order and stop decision. [Fresh replication report](GZD8_REPLICATION_REPORT.md)
+
 ## Historical implementation plan
 
 The following sections preserve the original build sequence and pre-execution decision criteria. Planned interfaces, dates and pilot assumptions describe the original proposal. Use the README and receipts for the as-built interfaces and evidence.
