@@ -1,6 +1,6 @@
 # Galaxy10 image compression and review queue performance
 
-On Galaxy10, the original pooled detector averaged **4.67 withheld galaxies per 50 reviews**, versus **2.49** expected from uniform review. Only one of three fitted seeds exceeded the frozen random reference range. On the separately assembled GZD-8 cohort, JPEG 15 reduced mean Recall@50 from **5.75% to 1.15%** while saving **97.47%** of PNG payload. Exact CPU search was the strongest measured systems optimization. It roughly halved the batch-1 whole pass and preserved the saved search and ranking results. A practical screening policy still needs useful original-image retrieval on fresh objects and a prospective compression comparison.
+On Galaxy10, the original pooled detector averaged **4.67 withheld galaxies per 50 reviews**, versus **2.49** expected from uniform review. Only one of three fitted seeds exceeded the frozen random reference range. On the separately assembled GZD-8 cohort, JPEG 15 reduced mean Recall@50 from **5.75% to 1.15%** while saving **97.47%** of PNG payload. On a prospective 400-object GZD-5 cohort, maximum-softmax unfamiliarity passed the original-image utility gate and JPEG 95 passed the paired preservation gate with **64.42%** fewer image bytes than PNG. Prepared exact search more than halved the batch-1 whole-pass median with identical frozen results. The paired 100 Mbps transport run left the faster policy unresolved.
 
 ## Data and controlled comparison
 
@@ -151,6 +151,19 @@ The sender prepared the next batch while sending the current one. The receiver r
 
 Streaming reduced JPEG 95 median latency by 10% to 32%. At 100 Mbps, refetch was faster with buffering and JPEG 95 was faster with streaming. At 25 Mbps the streamed refetch retained its latency advantage. The refetch improvement at gigabit rates was small relative to run-to-run variation. For example, the serial refetch runs at 1,000 Mbps and 30 ms RTT ranged from 1.55 s to 2.97 s. The fastest pass sped up both sender read and encode and receiver decode and scoring while the paced write time stayed similar. All passes are retained in the receipt. [Streaming benchmark method](README.md#stream-the-two-shortlisted-transport-policies)
 
+### Paired online request traces at 100 Mbps
+
+We repeated the 100 Mbps, 30 ms comparison on the same 256 GZD-8 cutouts with the seed 17 scorer, 22 lossless refetches and six review slots. Eight rotated pairs per mode limit run-order imbalance. The four startup passes are reported separately and the operating system file cache was unmanaged. Each pass used a new loopback connection. The timed window excludes connection setup and TCP/IP headers.
+
+| Mode | JPEG 95 median | Refetch median | Median paired difference | Range of paired differences |
+| --- | ---: | ---: | ---: | ---: |
+| Serial | 7.05 s | 6.82 s | +0.35 s | −1.50 to +3.99 s |
+| Streamed | 7.05 s | 6.74 s | −0.15 s | −4.10 to +2.00 s |
+
+Paired differences subtract the refetch time from the JPEG 95 time within each repeat. Refetch was faster in five of eight serial pairs and four of eight streamed pairs. The signs of the paired medians follow the earlier crossover, while the standalone streamed medians favour refetch and individual pairs favour each policy. The observed spread leaves the latency ordering unresolved at this link setting.
+
+All 32 measured passes and four startup passes matched the archived final queues, request counts and byte totals. JPEG 95 used 12,771,475 application bytes in one request. Refetch used 6,103,923 across two. The trace replay sorts first-pass scores to recover every requested PNG ID and verifies that the second request started after shortlist ranking completed. Stage work can overlap, so the whole-pass timer supplies the latency comparison. This is a single-host application-paced workload. [Trace benchmark and replay](README.md#verify-the-final-research-evidence)
+
 ## Original-image development rehearsal
 
 We withheld loose unbarred spirals from a separate development fit. These are a familiar Galaxy10 class in the frozen benchmark and serve as a proxy for unfamiliarity here. The three compact CNNs trained on the same capped seven-class sample and used disjoint validation objects for checkpoint selection. The shape and size baselines used those same training IDs. The candidates came from the other validation half and the withheld proxy class. This kept the sealed Galaxy10 and GZD-8 scoring objects outside the development comparison. [Rehearsal and reproduction](README.md#rehearse-original-image-detector-utility)
@@ -188,6 +201,12 @@ The final ledger contains 732 terminal image decisions, including 326 CCD-edge r
 
 MSP cleared the eight-hit floor in all three seeds. Its estimated gain over shape was 6.33 hits, with a one-sided 95% lower bound of 2.33 hits. The original-image gate passed and unlocked the sole JPEG 95 comparison. The paired draws condition on the 400 qualified objects' class counts and the three frozen fits. Each cohort retains its own estimates.
 
+### Prospective JPEG 95 policy
+
+On the same 400 candidates, PNG reproduced the original pixels and served as the lossless payload reference. The same frozen fits ranked the JPEG 95 decodes using MSP. Both encodings retrieved **11, 11 and 9** withheld galaxies at seeds 17, 43 and 101. They shared 49, 48 and 49 of the 50 queue members, respectively. The mean observed loss was zero hits, and the one-sided 95% paired upper bound was **0.33 hits**, below the locked one-hit ceiling. All three compressed queues cleared the eight-hit floor.
+
+JPEG 95 used **20,507,618 bytes** across the cohort, compared with **57,632,430 bytes** for PNG, a **64.42%** saving. The evidence supports JPEG 95 for this 50-review workload at 5% withheld prevalence. One hit represents five recall percentage points with 20 withheld objects. The paired uncertainty conditions on the same qualified cohort composition and fitted models. The new study changes the candidate mix, review fraction and primary detector relative to the earlier studies, so it does not identify which change accounts for the stronger yield. [Scoring and verification](README.md#run-the-fresh-gzd-5-original-image-test)
+
 ## Local processing and modelled transfer
 
 The benchmark used the same 256 primary-pool candidates and the seed 17 model for every encoding. It ran five measured passes after warmup on Intel Arc with four Torch CPU threads. The native RGB memory map avoided repeatedly inflating the release’s gzip chunks, which each spanned 553 images. Stored replay read equivalent per-item payload files from a warmed cache.
@@ -224,4 +243,4 @@ Atlas case 21 reproduced the JPEG 15 payload digest and the score of a seed 17 e
 
 A local rerun from the frozen checkpoint regenerated both seed 17 score partitions over all 2,457 union objects per encoding. The original and JPEG 15 score tables and embedding arrays matched their published files byte for byte. The primary top-50 queue again contained three and five withheld objects, respectively. The rerun used the verified original arrays and committed JPEG payloads. The course archive includes the full-pair verification receipt.
 
-The revised archive indexes every packaged member by SHA-256 and ties each primary claim to a data file and selector. The training, freeze, scoring and evaluation timeline records the stage IDs, UTC times, runtime and output digests. A clean extraction can replay the historical queue from packaged ranks after installing dependencies. Compare scores under a separate, declared numeric tolerance across runtime builds and check IDs, ranks and flags for exact semantic agreement. The byte-exact claim above is scoped to the pinned source and runtime. [Archive verification and offline replay](DEMO.md#verify-and-inspect-the-archive)
+The final archive indexes packaged evidence by SHA-256 and ties each primary claim to a data file and selector. The timeline records the historical training, freeze, scoring and evaluation stage IDs, UTC times, runtime and output digests. A clean extraction can replay the historical queue, independently recalculate the prospective retrieval and compression decisions, and reconstruct the online PNG requests from the recorded scores. Compare scores under a separately declared numeric tolerance across runtime builds and check IDs, ranks and flags for exact semantic agreement. The byte-exact claim above is scoped to the pinned source and runtime. [Archive verification and offline replay](DEMO.md#verify-and-inspect-the-archive)

@@ -4,9 +4,9 @@
 
 ## Current scope and decision
 
-The frozen Galaxy10 benchmark, GZD-8 transfer comparison, and systems pilots are complete. This revision uses the supplied `Lossy_Universe_Critical_Review_and_Revision_Plan.md` and checks its open questions against the local source and receipts. Further compression-policy research depends on a useful original-image detector on fresh objects. [Project handoff](PROJECT_HANDOFF.md) · [Course report](COURSE_REPORT.md) · [Historical course archive](artifacts/course-handoff/Lossy_Universe_Course_Submission.zip)
+The course research is complete through the prospective GZD-5 comparison and the paired 100 Mbps transport study. This revision addresses the supplied `Lossy_Universe_Critical_Review_and_Revision_Plan.md` against the local source and receipts. The prospective detector cleared the original-image utility gate, the single locked compression comparison passed, and the transport result was inconclusive. [Project handoff](PROJECT_HANDOFF.md) · [Course report](COURSE_REPORT.md) · [Final archive](artifacts/course-handoff/Lossy_Universe_Final_Submission.zip)
 
-Keep the original protocol and all historical results under their existing IDs. Put new reports or experiments in separate, receipt-backed stages that name the exact source runs and the analysis revision. Any work selected with knowledge of the Galaxy10 and GZD-8 evaluation results is exploratory on those pools. The order below governs upcoming work. The historical plan at the end records the original design and rationale.
+Keep the original protocol and all historical results under their existing IDs. Put new reports or experiments in separate, receipt-backed stages that name the exact source runs and the analysis revision. Any work selected with knowledge of the Galaxy10 and GZD-8 evaluation results is exploratory on those pools. The phases below record the revision decisions, dependencies and exit evidence. The historical plan records the original design and rationale.
 
 ## Facts that govern the revision
 
@@ -32,7 +32,7 @@ Rates in this plan use percentage points for differences. Historical recall loss
 | R5. Original-detector utility | P1 · develop after metric contracts are fixed, require R2 logic for fresh cohort | Development comparison, locked prospective design, and fresh original-image utility verdict |
 | R6. Exact search hardening | P1 · independent of new cohort acquisition | Matched correctness, throughput and memory evidence with a reference mode |
 | R7. Prospective JPEG policy | P2 · R5 original utility must pass | Fresh JPEG 95 versus PNG evaluation with a prespecified loss budget |
-| R8. Deployment timing | P2 · R6 plus a named systems or deployment question | Paired online execution traces and workload-specific latency conclusions |
+| R8. Controlled transport timing | P2 · R6 plus a named systems question | Paired online execution traces and workload-specific latency conclusions |
 
 R1 through R3 are the course-submission priority. R4 and R6 can proceed on existing inputs. A miss at R5 is a reportable outcome and stops the prospective compression-policy claim. Preserve the frozen experiments and report the measured systems gains in either case.
 
@@ -85,7 +85,7 @@ R4 reproduced all 24 archived alarm comparisons and filled the missing fit using
 
 **Exit evidence.** The prospective record contains the declared detector and comparator, evidence supporting both numerical gates, the independently frozen cohort, and per-seed hit counts against the random and simple references. Compression-aware retraining is a follow-up only after useful original retrieval and repeatable compressed loss. If warranted, cross training and query encodings at the same capacity and seeds and include a matched-bank-only arm.
 
-The development rehearsal compared the two CNN scores, shape and size-only controls on shared queues. At 5% proxy prevalence and 50 reviews, the CNNs averaged 4.33 and 4.67 hits, and no seed exceeded the six-hit random upper endpoint. The prospective phase remains open. The audited GZD-8 reserve has four empty familiar strata and cannot reproduce the prior mixture on fresh objects. [Development results and capacity evidence](COURSE_REPORT.md#original-image-development-rehearsal)
+The development rehearsal compared the two CNN scores, shape and size-only controls on shared queues. At 5% proxy prevalence and 50 reviews, the CNNs averaged 4.33 and 4.67 hits, and no seed exceeded the six-hit random upper endpoint. The audited GZD-8 reserve had four empty familiar strata and could not reproduce the prior mixture on fresh objects. That capacity audit motivated using a separate volunteer release. [Development results and capacity evidence](COURSE_REPORT.md#original-image-development-rehearsal)
 
 The prospective follow-up uses the separate GZD-5 volunteer release and a smaller, declared mixture. It targets 520 cutouts with 13 disturbed, 13 merging and 494 familiar objects spanning all eight familiar strata. The familiar quotas follow the old Galaxy10 proportions subject to a 75% metadata cap in each stratum. This preserves the 5% prevalence and keeps acquisition reserves. The 50 slots now cover a larger fraction of candidates, so this is a new population and workload. Position checks cover the Galaxy10 release and all recorded prior GZD-8 candidates that were inspected, frozen or used as pilots. Image qualification uses the same DR8 recipe and excludes previously used source and model-pixel hashes. Replace failed cutouts only within the locked stratum, using its declared order. Stop if that stratum is exhausted. [Prospective design](configs/extensions/r5-prospective-gzd5.yaml) · [GZD-5 release](https://zenodo.org/records/4573248) · [DR8 cutouts](https://www.legacysurvey.org/dr8/description/#obtaining-images-and-raw-data)
 
@@ -113,13 +113,27 @@ Lead with direct **JPEG 95 versus PNG for all**. It retained every original pool
 
 **Exit evidence.** Paired counts and payloads reconcile to the locked membership and shortlist, with PNG parity, and the result is reported against both absolute yield and tolerated loss. A miss supports a benchmark limit. A pass supports the tested rate and workload. The earlier GZD-8 curves remain exploratory. [Existing rate and refetch evidence](COURSE_REPORT.md#exploratory-rate-and-lossless-refetch-results)
 
+R7 passed both locked gates. JPEG 95 preserved the original counts of 11, 11 and 9 in the paired 50-slot queues, while one, two and one queue positions changed membership. Its one-sided 95% upper bound of 0.33 lost hits was within the one-hit limit. It used 35.58% of PNG payload. The paired test compares aggregate review yield at the GZD-5 operating point. The GZD-8 rate grid measured a different population and detector. [Prospective policy result](COURSE_REPORT.md#prospective-jpeg-95-policy)
+
 ### R8. Extend timing only for a concrete deployment question
 
 The existing loopback experiment computes refetch membership online. At 100 Mbps the reported median was **0.18 s** faster for refetch in serial mode and **0.66 s** faster for JPEG 95 in streaming mode. To investigate that result, pair run order and repeats across policies on the same objects, storage, batch size, search backend and link profile. Distinguish fixed request replay from online execution in the evidence. Record the actual first-pass request IDs, shortlist barrier, stage and end-to-end times, link rate, RTT, bytes and request counts, connection setup and protocol overhead coverage, and warm and cold cache profiles. Show overlapping stage intervals and use wall-clock time for the whole pass. Report run-level differences and spread. The three existing repeats per cell describe central timings and variation. Tail-service claims require more runs. Require two real endpoints under intended concurrency and workload before a deployment claim.
 
 **Exit evidence.** Online IDs replay from the first-pass scores, byte and queue checks pass, and the timing comparisons either reproduce the ordering for each declared link or report it as unresolved. Keep the 256-object timing workload and full-cohort retrieval results distinct. [Matched streaming results](COURSE_REPORT.md#matched-streaming-follow-up)
 
-For this research round, target the previously observed 100 Mbps and 30 ms crossover with eight paired repeats, rotating the four policy and execution-mode combinations. Retain the four startup passes separately with the OS cache unmanaged. Reconstruct each PNG request offline from the saved first-pass scores and check both the request barrier and final queue. This resolves the controlled loopback question. Performance on two separate endpoints remains a deployment question. [Paired trace benchmark](scripts/trace_preview_transport.py)
+R8 targeted the earlier 100 Mbps and 30 ms crossover with eight paired repeats and a rotating order. All 32 measured passes and four startup passes reconciled. The JPEG 95 minus refetch median paired differences were +0.35 s in serial mode and −0.15 s with streaming, with both ranges crossing zero. The standalone streamed medians favoured refetch. The disagreement and spread leave the latency ordering unresolved. Startup passes characterize this run with an unmanaged OS cache. A deployment conclusion requires measurement on two real endpoints at the intended concurrency and workload. [Timing result](COURSE_REPORT.md#paired-online-request-traces-at-100-mbps) · [Paired trace benchmark](scripts/trace_preview_transport.py)
+
+### Research closeout
+
+| Phases | Final evidence |
+| --- | --- |
+| R1–R3 | Revised claims, reconciled external cohort, independent queue and paired-interval checks, and a source-indexed archive. |
+| R4 | Complete bank and alarm calibration matrix, with threshold results scoped to the calibration encoding. |
+| R5 and R7 | Useful original-image MSP ranking and a passing JPEG 95 comparison on the amended 400-object GZD-5 workload. |
+| R6 | Independent exact-search oracle, exact agreement on 36,855 frozen rows, and repeated timing and memory measurements. |
+| R8 | Reconciled online refetch and payload evidence, with the latency ordering unresolved at 100 Mbps. |
+
+The 520-object qualification failure showed that catalogue reserves alone could not guarantee the required image-qualified strata. Freezing the reduced pool before scoring kept the operating gates independent of model output, at the cost of a higher review fraction and fewer withheld examples. The paired comparisons and the archive replay use that amended workload explicitly. [Evidence verification](DEMO.md#verify-and-inspect-the-archive)
 
 ### Deferred extensions
 

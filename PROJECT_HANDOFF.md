@@ -1,8 +1,8 @@
 # Lossy Universe project handoff
 
-**Project snapshot · 25 November 2026 · evidence through commit `a655eb8`**
+**Final project handoff · 25 November 2026**
 
-Lossy Universe is a machine learning systems benchmark for ranking Galaxy10 cutouts for human review after image compression. The project measures how many withheld morphologies reach a fixed review queue, what those images cost to store and transfer, and which parts of the scoring system dominate runtime. The core benchmark, external transfer study, hardware and transport experiments, visual atlas, and course archive are complete. The attached architecture brief informed the design. The seven-phase plan records the design choices and acceptance gates, while this handoff records the work completed. [Implementation plan](Lossy_Universe_Implementation_Plan.md) · [Course report](COURSE_REPORT.md) · [Submission archive](artifacts/course-handoff/Lossy_Universe_Course_Submission.zip)
+Lossy Universe is a machine learning systems benchmark for ranking galaxy cutouts for human review after image compression. It measures how many withheld morphologies reach a fixed review queue, what those images cost to store and transfer, and which parts of the scoring system dominate runtime. The research runs from the frozen Galaxy10 benchmark through the prospective GZD-5 comparison and matched online transport trace. The architecture brief and critical review informed the implementation and revision phases. [Implementation plan](Lossy_Universe_Implementation_Plan.md) · [Course report](COURSE_REPORT.md) · [Final submission archive](artifacts/course-handoff/Lossy_Universe_Final_Submission.zip)
 
 ## What the system identifies
 
@@ -36,7 +36,7 @@ The audited Galaxy10 DECaLS release contained **17,675** canonical 256 × 256 RG
 | JPEG 55 | 13.6 kB | 90.6% | 3, 3, 4 | 2.87% |
 | JPEG 15 | 4.0 kB | 97.2% | 5, 3, 2 | 2.87% |
 
-JPEG 15 reduced mean Recall@50 by **1.15 percentage points**, with a paired 95% interval of **−2.01 to 4.02 points**. The upper bound was below the prespecified five-point tolerance on this pool. Original RGB cleared the six-hit random-review threshold in one of three seeds, which limits the preservation claim. At JPEG 15, the familiar-class macro F1 drop was **12.26 points**, larger than the absolute change in retrieval recall. All **15** score partitions and **12** embedding movement checks passed, and PNG matched original pixels, queue ranks, and alarm flags across seeds. [Core results and hypotheses](COURSE_REPORT.md#retrieval-and-classification)
+JPEG 15 reduced mean Recall@50 by **1.15 percentage points**, with a paired 95% interval of **−2.01 to 4.02 points**. The upper bound was below the prespecified five-point tolerance on this pool. Original RGB exceeded the frozen zero-to-six-hit random-review range in one of three seeds, which limits the preservation claim. At JPEG 15, the familiar-class macro F1 drop was **12.26 points**, larger than the absolute change in retrieval recall. All **15** score partitions and **12** embedding movement checks passed, and PNG matched original pixels, queue ranks, and alarm flags across seeds. [Core results and hypotheses](COURSE_REPORT.md#retrieval-and-classification)
 
 The four-way JPEG 15 replay substituted scores for familiar and withheld candidates independently to diagnose competition for review slots. Familiar-only substitution lowered recall by **2.87 points** on average. Withheld-only substitution raised it by **2.59 points**, and the interaction was **−0.86 points**. In seed 43, the original and JPEG queues each found three withheld objects and all three identities changed. The replay uses known labels for diagnosis after scoring. [Queue replay](COURSE_REPORT.md#exploratory-jpeg-15-queue-replay)
 
@@ -61,6 +61,10 @@ The follow-up re-embedded the same **10,318 familiar training objects** at JPEG 
 | GZD-8 | 1.15% | 2.59% | +1.44 points (−0.86 to +3.45) |
 
 The gain intervals include zero. The matched GZD-8 queues retrieved **1, 4, and 4** withheld objects, all below the six-hit chance threshold. On that pool, matching and recalibration together reduced familiar alarms from **59.58% to 27.17%** and reduced withheld alarms from **59.77% to 35.63%**. The familiar alarm rate remained above the 5% validation target. The study is exploratory because it reuses evaluated pools. [Matched-bank results](COURSE_REPORT.md#exploratory-jpeg-matched-reference-banks)
+
+## Prospective GZD-5 comparison
+
+Image qualification made the original 520-object design infeasible. Before scoring, the project registered a 400-object cohort with 20 withheld galaxies and kept the 50-review budget and operating gates. Original-image MSP found **11, 11 and 9** withheld galaxies against **4 per seed** for the shape baseline, with a one-sided lower gain bound of **2.33 hits**. JPEG 95 matched all three hit counts and used **64.42%** fewer image bytes than PNG. Its one-sided upper bound of **0.33 lost hits** cleared the one-hit limit. These results apply to review of 12.5% of an image-qualified GZD-5 pool. [Original-image result](COURSE_REPORT.md#prospective-gzd-5-original-image-utility) · [Compression result](COURSE_REPORT.md#prospective-jpeg-95-policy)
 
 ## Systems experiments
 
@@ -97,6 +101,8 @@ The transport experiment used paced loopback TCP and controlled round-trip delay
 
 Streaming reduced JPEG 95 median latency by **10% to 32%** and reversed the ordering of the two policies at 100 Mbps. Streamed refetch remained faster at 25 Mbps. Gigabit refetch gains were small relative to timing variation. The measured results cover a single-host workload and exclude connection setup and TCP/IP headers. [TCP measurements](COURSE_REPORT.md#controlled-tcp-transfer) · [Matched streaming measurements](COURSE_REPORT.md#matched-streaming-follow-up)
 
+The eight-pair follow-up at 100 Mbps verified every online PNG shortlist, request barrier and final queue. In both execution modes, timing pairs favoured each policy on different repeats. The latency ordering remains unresolved. The exact-search hardening replay independently verified **36,855** scored rows, and matched batch-1 whole-pass latency fell from **11.10 s to 5.11 s**. [Paired request traces](COURSE_REPORT.md#paired-online-request-traces-at-100-mbps) · [Exact-search assessment](COURSE_REPORT.md#exact-search-hardening)
+
 ## Verification and handoff
 
 | Deliverable | Contents and checks |
@@ -104,16 +110,16 @@ Streaming reduced JPEG 95 median latency by **10% to 32%** and reversed the orde
 | [Course report](COURSE_REPORT.md) | Full methods, results, uncertainty, limitations, and experimental boundaries. |
 | [README](README.md) | Commands for the smoke test, frozen study, and follow-up experiments. |
 | [Demo walkthrough](DEMO.md) | Atlas tour, image case replay, and commands for an offline queue replay from packaged scores. Open it after extracting the archive to use its atlas links. |
-| [Submission archive](artifacts/course-handoff/Lossy_Universe_Course_Submission.zip) | Source at `a655eb8`, atlas and figure data, core and external receipts, systems timing evidence, and matched-bank results with paired object scores. ZIP integrity, **435** unique members, and **342** local atlas links verified. |
+| [Final submission archive](artifacts/course-handoff/Lossy_Universe_Final_Submission.zip) | Committed source, atlas and figure data, historical and prospective score receipts, calibration audit, and independently replayable online request traces. |
 
-The final test run reported **32 passed**. Independent recounts matched all 15 primary Galaxy10 queues and all 12 external transfer queues. A separate recount from the matched-bank object scores reproduced all 18 queue hit counts, alarm totals, and paired intervals. Atlas case 21 reproduced a withheld object's fall from rank **47 to 360**. A full seed 17 replay regenerated both the original and JPEG 15 score tables and embedding arrays byte for byte over **2,457** objects per encoding. [Reproduction evidence](COURSE_REPORT.md#reproduction)
+Independent recounts matched all 15 primary Galaxy10 queues and all 12 external transfer queues. A separate recount from the matched-bank object scores reproduced all 18 queue hit counts, alarm totals, and paired intervals. Atlas case 21 reproduced a withheld object's fall from rank **47 to 360**. A full seed 17 replay regenerated both the original and JPEG 15 score tables and embedding arrays byte for byte over **2,457** objects per encoding. The final archive contains the inputs for recounting the prospective gates and replaying all 36 request traces. [Reproduction evidence](COURSE_REPORT.md#reproduction)
 
 - **Frozen Galaxy10 study** `78c3b67c1071f29f81bb114fa66f14a854eda3f31475f261461a78ce231852d0` · reported core run revision `5914c19`
 - **External GZD-8 study** `68fadc61ec0325e691941a77657f0b94aaf0ecc68524d7e97ef13dcee36d4d5d`
-- **Submission ZIP SHA-256** `8bff756380d63f718fa6173302c27d68f84917c95102f5e9f0e9357cb8400fd4`
+- **Prospective GZD-5 study** `963a21033bf1a752864ccec14a9505ad5ae98c20b9be3ed2cbb73faa8872aebf`
 
-Work was recorded in **34 Conventional Commits** through the evidence snapshot. Milestones include the implementation plan (`eb21703`), CLI and benchmark (`b01d055`), deterministic XPU path (`5f62e84`), frozen handoff (`79a3d1a`), NPU pilot (`2e36f40`), full-pair replay (`5fcc504`), exact-search pilot (`13f56e1`), external transfer (`de56b4b`), refetch (`3e84a2e`), TCP (`2f7ad8b`), streaming (`e1606e4`), and matched-bank results (`a655eb8`). Use `git log --oneline` for the full sequence.
+Conventional Commit milestones include the frozen handoff (`79a3d1a`), NPU pilot (`2e36f40`), external transfer (`de56b4b`), matched-bank results (`a655eb8`), independent exact-search verification (`c1bb4b0`), online request trace (`9ea852b`), and prospective compression policy (`1de1840`). Use `git log --oneline` for the full sequence.
 
 ## Boundaries of the completed work
 
-The source images are display RGB cutouts. Original RGB means the supplied decoded pixels before the study's additional compression. The results cover visible morphology, a constructed 5% withheld prevalence, and three fitted seeds. JPEG effects vary by pool and by seed, and external JPEG 15 retrieval remains weak after matching. The calibrated FITS study, second-codec comparison, synthetic faint-feature experiments, classical shape baseline, and compression-aware retraining remain proposed extensions in the original architecture.
+The source images are display RGB cutouts. Original RGB means the supplied decoded pixels before the study's additional compression. The results cover visible morphology, a constructed 5% withheld prevalence, and three fitted seeds. JPEG effects vary by pool and by seed, and external JPEG 15 retrieval remains weak after matching. The scope and entry criteria for calibrated FITS, other codecs, compression-aware training and production transport are recorded in the plan. [Deferred extensions](Lossy_Universe_Implementation_Plan.md#deferred-extensions)

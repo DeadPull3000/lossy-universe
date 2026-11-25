@@ -368,4 +368,15 @@ $pixelStage = (Get-ChildItem "$followup/gzd8-evaluation/pixels" -Recurse -Filter
 
 Set `$cohortStage` and `$queueAuditStage` to the directories containing the JSON paths printed by the first and second commands. Use the streamed-preview JSON for `$streaming`. The saved-score audit checks the full Galaxy10 ranks and flags against the frozen artifacts, replays the original pooled-kNN intervals, and verifies external top-50 memberships and loss intervals. It exports paired draws, morphology and image-proxy strata, and near-cutoff deletion diagnostics.
 
-Use `--revision-evidence COHORT QUEUES FIGURES` to pass the three verified stage directories to the packager together with the frozen transfer, preview and streaming receipts. Pass `--systems-pilots artifacts/exact-search/benchmark.json artifacts/npu-pilot/benchmark.json` to include the comparison runs. Use `artifacts/course-handoff/Lossy_Universe_Revised_Submission.zip` for the revised output. Keep the generated digest sidecar with it. [Archive verification and replay](DEMO.md#verify-and-inspect-the-archive)
+Use `--revision-evidence COHORT QUEUES FIGURES` to pass the three verified stage directories to the packager together with the frozen transfer, preview and streaming receipts. Pass `--systems-pilots artifacts/exact-search/benchmark.json artifacts/npu-pilot/benchmark.json` to include the comparison runs. The earlier revision snapshot is `artifacts/course-handoff/Lossy_Universe_Revised_Submission.zip`. [Archive verification and replay](DEMO.md#verify-and-inspect-the-archive)
+
+### Verify the final research evidence
+
+Run the exact-search assessment and the matched 100 Mbps trace on the frozen environment when repeating the systems measurements. Use the verified external evaluation results JSON for `$externalResults` and the earlier matched streaming JSON for `$streaming`.
+
+~~~powershell
+& $pythonExe ./scripts/assess_exact_search.py --baseline $protocol --output artifacts/revision
+& $pythonExe ./scripts/trace_preview_transport.py --baseline $protocol --transfer $externalResults --historical $streaming --output artifacts/revision
+~~~
+
+The final handoff is `artifacts/course-handoff/Lossy_Universe_Final_Submission.zip`. Keep it with its digest sidecar. From the extracted archive, run `scripts/verify_research_completion.py` in the locked CPU environment to recount the GZD-5 queues and paired bounds, replay the trace requests, and verify the exact-search receipts. The packaged score evidence supports this offline check. Repeating image acquisition or checkpoint inference uses the full workspace inputs. [Archive verification and replay](DEMO.md#verify-and-inspect-the-archive)
