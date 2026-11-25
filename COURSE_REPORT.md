@@ -90,15 +90,22 @@ To measure how much reference-bank mismatch contributed to JPEG 15 retrieval los
 
 The matched Galaxy10 queues retrieved 2, 6 and 7 withheld objects in seed order, and the matched GZD-8 queues retrieved 1, 4 and 4. The matched external queues contained 0, 1 and 2 disturbed hits in seed order. Their unmatched JPEG counterparts contained none. No matched external queue exceeded the six-hit random-review threshold. The external point estimate still trailed the RGB result by 3.16 points, with a paired 95% interval from 0.00 to 6.61 points. Both matching-gain intervals include zero. The 2,000 class-stratified draws pair the comparisons within each pool and condition on the three seeds and previously evaluated objects.
 
-The next table applies thresholds to the JPEG 15 scores. Each recalibrated cutoff flagged 110 of 2,212 familiar validation images. Recall@50 uses a fixed queue size and is independent of these cutoffs.
+An independent recount reproduced all 18 queue hit counts and the paired intervals from the archived object scores. [Matched-bank reproduction](README.md#match-the-reference-bank-to-jpeg-15)
 
-| Bank and cutoff | Galaxy10 familiar alarm rate | Galaxy10 withheld alarm rate | GZD-8 familiar alarm rate | GZD-8 withheld alarm rate |
-| --- | ---: | ---: | ---: | ---: |
-| Original bank, original cutoff | 9.94% | 15.23% | 59.58% | 59.77% |
-| Original bank, JPEG validation cutoff | 5.01% | 6.03% | 48.98% | 49.43% |
-| Matched bank, JPEG validation cutoff | 6.11% | 16.67% | 27.17% | 35.63% |
+#### Complete alarm calibration matrix
 
-On GZD-8, matching plus recalibration lowered familiar alarms while also lowering withheld alarms. The external familiar alarm rate remained well above the 5% validation target after both changes. An independent recount reproduced all 18 queue hit counts, the alarm totals and the paired intervals from the archived object scores. [Matched-bank reproduction](README.md#match-the-reference-bank-to-jpeg-15)
+We fit both banks on the same 2,212 familiar validation objects under both encodings, then applied the four cutoffs to the fixed JPEG 15 query scores. Each of the 12 seed-specific cutoffs flagged 110 validation objects (4.97%) using the strict greater-than rule. The archive contains each cutoff and its validation scores, plus the per-seed alarm counts for both pools.
+
+| Reference bank | Validation encoding | Galaxy10 familiar alarm rate | Galaxy10 withheld alarm rate | GZD-8 familiar alarm rate | GZD-8 withheld alarm rate | GZD-8 alerts per seed | GZD-8 alert precision |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | Original RGB | 9.94% | 15.23% | 59.58% | 59.77% | 1,386.67 | 5.03% |
+| Original | JPEG 15 | 5.01% | 6.03% | 48.98% | 49.43% | 1,140.33 | 5.06% |
+| JPEG 15 | Original RGB | 0.17% | 0.00% | 2.64% | 2.01% | 60.67 | 2.96% |
+| JPEG 15 | JPEG 15 | 6.11% | 16.67% | 27.17% | 35.63% | 642.00 | 6.37% |
+
+Rates, alert counts and precision are means across the fitted seeds. With the JPEG bank, fitting on original RGB gave the lowest alert volume and recovered only 2.33 of 116 GZD-8 withheld objects on average. The JPEG validation fit raised detection to 41.33 withheld objects and produced 600.67 familiar alerts. Even the lowest mean external volume exceeded the 50-slot review budget. These results are retrospective, and changing a cutoff leaves the fixed-budget ranking unchanged.
+
+Applying the same numerical cutoff from the original bank and original validation directly to the JPEG bank was an additional score-shift diagnostic. It gave 385.67 mean GZD-8 alerts, including 24.67 withheld objects. The cross-bank diagnostic and each of the three previously fitted cells reproduced all 24 archived pool-by-seed alarm comparisons. [Calibration reproduction](README.md#audit-all-four-bank-and-threshold-fits)
 
 ### Exploratory rate and lossless-refetch results
 

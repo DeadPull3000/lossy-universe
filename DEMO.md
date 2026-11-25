@@ -23,6 +23,7 @@ After extraction, the [evidence index](evidence/index.json) lists the source rev
 | [Withheld membership changes](evidence/revision/figures/withheld_turnover.png) | [Retained, lost and gained objects](evidence/revision/queue-audit/members.parquet) |
 | [Cohort size and rate–loss comparisons](evidence/revision/figures/cohort_rate.png) | [Cohort ledger](evidence/revision/cohort/cohort_ledger.parquet) · [Paired contrasts](evidence/revision/queue-audit/queue_audit.json) · [Preview policies](evidence/preview-policy/preview_policy.json) |
 | [Paired transport runs](evidence/revision/figures/transport_variability.png) | [All streamed and serial repeats](evidence/preview-policy/streamed_preview.json) |
+| [Bank and alarm calibration](evidence/calibration/bank_calibration_audit.json) | [Familiar validation scores](evidence/calibration/validation_scores.parquet) · [Alarm counts and ranking digests](evidence/calibration/alarm_matrix.parquet) · [Fixed query scores](evidence/matched-bank/paired_scores.parquet) |
 
 From the extracted directory, use the installed locked CPU environment to run a clean synthetic smoke.
 

@@ -245,6 +245,15 @@ def evidence_index(bundle, revision, study_id, external_id, figures, revised):
         claims.append({"claim": "Exact search and accelerator timing", "members": [
             "evidence/systems/exact_search.json", "evidence/systems/npu.json",
         ]})
+    if "evidence/calibration/bank_calibration_audit.json" in bundle.namelist():
+        claims.append({"claim": "JPEG 15 bank and alarm calibration matrix",
+                       "members": ["evidence/calibration/bank_calibration_audit.json",
+                                   "evidence/calibration/validation_scores.parquet",
+                                   "evidence/calibration/alarm_matrix.parquet",
+                                   "evidence/calibration/run_manifest.json",
+                                   "evidence/matched-bank/paired_scores.parquet"],
+                       "selector": {"query_encoding": "jpeg_strong",
+                                    "keys": ["pool", "seed", "bank", "validation_encoding"]}})
     return {"schema": 1, "archive_revision": revision, "baseline_study_id": study_id,
             "external_study_id": external_id, "historical_run_timeline": "evidence/historical/timeline.json",
             "digest_verification": "python scripts/verify_course_evidence.py --archive PATH_TO_ZIP",
@@ -255,7 +264,7 @@ def evidence_index(bundle, revision, study_id, external_id, figures, revised):
 
 def package(root, replay, recount, output, full_pair=None, volunteer_transfer=None, preview_policy=None,
             preview_timing=None, preview_transport=None, streamed_preview=None, matched_bank_assessment=None,
-            revision_evidence=None, systems_pilots=None):
+            revision_evidence=None, systems_pilots=None, bank_calibration_audit=None):
     p = stage_files(root, "freeze", ("protocol.json",))["protocol.json"]
     protocol = read_json(p)
     study_id = protocol.pop("study_id")
@@ -338,6 +347,16 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
             or receipt["inputs"]["external_results"] != digest(volunteer_transfer[1])
             or receipt["outputs"]["matched_bank_assessment.json"] != digest(matched_bank_assessment)):
             raise ValueError("Package the matched bank assessment with both frozen studies")
+    if bank_calibration_audit is not None:
+        calibration = read_json(bank_calibration_audit)
+        receipt = verify(bank_calibration_audit.parent)
+        if (matched_bank_assessment is None or calibration["baseline_study_id"] != study_id
+            or calibration["external_study_id"] != matched["external_study_id"]
+            or receipt["inputs"]["baseline"] != digest(p)
+            or receipt["inputs"]["matched_assessment"] != digest(matched_bank_assessment)
+            or receipt["inputs"]["paired_queries"] != digest(matched_bank_assessment.with_name("paired_scores.parquet"))
+            or receipt["outputs"]["bank_calibration_audit.json"] != digest(bank_calibration_audit)):
+            raise ValueError("Package the calibration audit with the exact matched-bank query scores")
     revised = []
     if revision_evidence is not None:
         if volunteer_transfer is None or streamed_preview is None or preview_policy is None:
@@ -408,6 +427,10 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
             if matched_bank_assessment is not None:
                 for name in ("matched_bank_assessment.json", "paired_scores.parquet", "run_manifest.json"):
                     bundle.write(matched_bank_assessment.parent / name, f"evidence/matched-bank/{name}")
+            if bank_calibration_audit is not None:
+                for name in ("bank_calibration_audit.json", "validation_scores.parquet",
+                             "alarm_matrix.parquet", "run_manifest.json"):
+                    bundle.write(bank_calibration_audit.parent / name, f"evidence/calibration/{name}")
             bundle.write(recount, "evidence/independent_queue_recount.json")
             bundle.write(replay_json, "evidence/queue-replay/queue_replay.json")
             bundle.write(members_csv, "evidence/queue-replay/queue_membership.csv")
@@ -460,10 +483,11 @@ def main():
     parser.add_argument("--matched-bank-assessment", type=Path)
     parser.add_argument("--revision-evidence", type=Path, nargs=3, metavar=("COHORT", "QUEUES", "FIGURES"))
     parser.add_argument("--systems-pilots", type=Path, nargs=2, metavar=("EXACT_SEARCH", "NPU"))
+    parser.add_argument("--bank-calibration-audit", type=Path)
     args = parser.parse_args()
     package(args.study.resolve(), args.queue_replay, args.recount, args.output, args.full_pair, args.volunteer_transfer,
             args.preview_policy, args.preview_timing, args.preview_transport, args.streamed_preview,
-            args.matched_bank_assessment, args.revision_evidence, args.systems_pilots)
+            args.matched_bank_assessment, args.revision_evidence, args.systems_pilots, args.bank_calibration_audit)
 
 
 if __name__ == "__main__":

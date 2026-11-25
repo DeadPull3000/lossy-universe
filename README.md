@@ -239,6 +239,17 @@ Re-encode the same 10,318 familiar Galaxy10 training cutouts at the frozen JPEG 
 
 Set `$externalResults` to the JSON printed by the external evaluator and `$matchedIndex` to the JSON printed by the matched-bank scorer. Scoring requires the locked XPU interpreter. The assessment uses the CPU interpreter and opens frozen evaluation labels only after scoring, then verifies the historical pooled-kNN scores and queues. The stratified bootstrap pairs the three rankings and all seeds within each pool. These comparisons use already evaluated pools and are exploratory. [Matched reference bank results](COURSE_REPORT.md#exploratory-jpeg-matched-reference-banks)
 
+### Audit all four bank and threshold fits
+
+Score the same 2,212 familiar validation objects under original RGB and JPEG 15, using each seed's original and JPEG 15 banks. The fit uses the locked XPU interpreter and only familiar validation data. The CPU audit then applies each cutoff to the previously saved JPEG 15 query scores and recounts all alarms. Use the JSON printed by the earlier matched-bank analysis for `$matchedAssessment`, and the JSON printed by the new fit for `$calibrationFits`.
+
+~~~powershell
+& $pythonExe ./scripts/fit_bank_calibration.py --baseline $protocol --matched $matchedIndex --output artifacts/revision
+& $cpuPython ./scripts/audit_bank_calibration.py --baseline $protocol --matched $matchedIndex --fits $calibrationFits --assessment $matchedAssessment --output artifacts/revision
+~~~
+
+The archive stores the validation scores, the per-seed cutoffs, and the per-cell counts and ranking digests. To audit a cutoff from the table, sort the validation scores by seed, encoding and bank and take the value at zero-based index `n - floor(n / 20) - 1`. Count scores strictly above it. The shared-cutoff diagnostic applies the original-bank number to JPEG-bank scores. The four matrix cells each use validation scores from their own bank. [Alarm calibration results](COURSE_REPORT.md#complete-alarm-calibration-matrix)
+
 ### Test JPEG rates and a lossless refetch policy
 
 This exploratory extension adds the frozen JPEG 95 and JPEG 55 recipes to the same GZD-8 pool. It reuses the original and JPEG 15 scores. The two-pass replay scores all JPEG previews, fetches PNGs at shortlist sizes of 100, 200 and 400, and reranks only the fetched objects by their original-image scores. The worked policy is pooled kNN with JPEG 55 previews and 200 fetches. This moderate-rate example and shortlist grid were recorded before scoring the two additional rates.
@@ -298,6 +309,8 @@ Pass `--preview-transport` with the TCP timing JSON alongside its matching `--pr
 Pass `--streamed-preview` with the matched serial and streaming JSON to include the comparison with its `--preview-transport` evidence.
 
 Pass `--matched-bank-assessment` with the JPEG-matched bank assessment JSON alongside `--volunteer-transfer` to include the ranking and alarm results, their paired object scores and the assessment receipt.
+
+Pass `--bank-calibration-audit` with the JSON printed by the CPU calibration audit to include the four fitted cells, shared-cutoff diagnostic and source validation scores alongside the exact matched-bank assessment.
 
 ### Reproduce the revised evidence
 
