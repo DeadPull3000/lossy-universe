@@ -92,7 +92,7 @@ def serve(peer, messages, lookup, images, recipes, mbps, half_rtt):
     return {"sender_read_encode_ns": read_encode_ns, "sender_paced_write_ns": send_ns}
 
 
-def receive_scored(peer, indices, recipe_name, keys, run, scorer, search, mbps, accounting):
+def receive_frames(peer, indices, recipe_name, keys, mbps, accounting):
     start = perf_counter_ns()
     message = request_message(recipe_name, [keys[i] for i in indices])
     send_paced(peer, message, mbps)
@@ -107,6 +107,11 @@ def receive_scored(peer, indices, recipe_name, keys, run, scorer, search, mbps, 
     accounting["request_bytes"] += len(message)
     accounting["response_framing_bytes"] += LENGTH.size * len(frames)
     accounting["payload_bytes"] += sum(map(len, frames))
+    return frames
+
+
+def receive_scored(peer, indices, recipe_name, keys, run, scorer, search, mbps, accounting):
+    frames = receive_frames(peer, indices, recipe_name, keys, mbps, accounting)
     start = perf_counter_ns()
     scores = []
     recipe = run.recipes[recipe_name]
@@ -119,10 +124,12 @@ def receive_scored(peer, indices, recipe_name, keys, run, scorer, search, mbps, 
 
 
 def network_pass(run, scorer, search, images, ids, keys, sample, recipe, fetch, budget, link, *,
-                 serve_response=serve, receive_response=receive_scored, trace_requests=False):
+                 serve_response=serve, receive_response=receive_scored, trace_requests=False, measure_setup=False):
     # This listener accepts one private, in-process client. Connection setup is outside the timing window.
     lookup = {keys[i]: int(i) for i in sample}
     mbps, rtt_ms = link["mbps"], link["rtt_ms"]
+    if measure_setup:
+        setup_start = perf_counter_ns()
     with socket.create_server(("127.0.0.1", 0), reuse_port=False) as listener:
         listener.settimeout(10)
         client = socket.create_connection(listener.getsockname(), timeout=10)
@@ -131,6 +138,8 @@ def network_pass(run, scorer, search, images, ids, keys, sample, recipe, fetch, 
         for peer in (client, sender):
             peer.settimeout(90)
             peer.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        if measure_setup:
+            setup_ns = perf_counter_ns() - setup_start
         serving = worker.submit(serve_response, sender, 2 if fetch else 1, lookup, images, run.recipes, mbps,
                                 rtt_ms / 2e3)
         accounting = dict.fromkeys(("requests", "request_bytes", "response_framing_bytes", "payload_bytes",
@@ -165,6 +174,8 @@ def network_pass(run, scorer, search, images, ids, keys, sample, recipe, fetch, 
         raise ValueError("The observed run missed its configured application-byte or delay floor")
     result = accounting | server | {"whole_ns": whole, "wire_application_bytes": wire, "link_floor_ns": floor,
                                    "queue_ids": [ids[i] for i in queue[:budget]]}
+    if measure_setup:
+        result["connection_setup_ns"] = setup_ns
     if trace_requests:
         fields = ("request_to_last_byte_ns", "decode_infer_score_ns", "payload_bytes",
                   "request_bytes", "response_framing_bytes")
