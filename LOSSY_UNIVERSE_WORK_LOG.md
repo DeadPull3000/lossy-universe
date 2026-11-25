@@ -1,8 +1,17 @@
 # Lossy Universe research and implementation record
 
-**26 November 2026 · Machine Learning Systems final project · Research snapshot `2183bda`**
+**26 November 2026 · Machine Learning Systems final project · Completed research through `6c655e9`**
 
-I turned the supplied architecture brief into a seven-phase implementation plan, built and ran the benchmark, and used the subsequent critical review to drive eight revision phases. The complete research record includes the code, the frozen comparisons, the negative and inconclusive results, the prospective test, and an independently replayable course submission. This Markdown records the work through the verified submission. [Implementation plan](Lossy_Universe_Implementation_Plan.md) · [Course report](COURSE_REPORT.md) · [Final archive](artifacts/course-handoff/Lossy_Universe_Final_Submission.zip)
+I turned the supplied architecture brief into a seven-phase implementation plan, built and ran the benchmark, and used the critical reviews to drive eight revision phases, a submission replay, a matched MSP systems experiment and a fresh-object replication. The records preserve the positive, negative and inconclusive outcomes with the commands and evidence needed to audit them. [Implementation plan](Lossy_Universe_Implementation_Plan.md) · [Course report](COURSE_REPORT.md)
+
+| Completed experiment | Finding |
+| --- | --- |
+| Frozen Galaxy10 benchmark | Original pooled kNN exceeded the locked random range in one of three seeds. At JPEG 15, seed 101 fell from eight withheld hits to two. |
+| Independent GZD-8 transfer | JPEG 15 reduced pooled kNN Recall@50 from 5.75% to 1.15%. |
+| Prospective GZD-5 utility and JPEG 95 | MSP passed the utility gate. JPEG 95 retained all 31 withheld hit occurrences across the three 50-slot queues and saved 64.42% of PNG payload. |
+| Exact search and GZD-8 refetch | Prepared kNN preserved all 36,855 scored rows and accelerated the measured pipeline. The faster preview policy at 100 Mbps remained unresolved. |
+| Matched GZD-5 MSP delivery | JPEG 95 reached the ranked queue 11.32 s sooner at the median on the tested serial, encode-on-request loopback workload. |
+| Fresh GZD-8 replication | MSP found 6, 7 and 7 withheld objects, missing the eight-hit floor. The preregistered stop closed JPEG 95 scoring on this pool. |
 
 ## Research question and what the model identifies
 
@@ -208,15 +217,65 @@ The project measures additional compression of display RGB cutouts and controlle
 
 ## Research completed after the original archive
 
-The follow-up review verified that JPEG 95 retained all 31 original withheld hit occurrences across the three GZD-5 MSP queues. It traced the cohort amendment and compared the same saved scores at matched review fractions. The paired MSP advantage over pooled kNN at 50 reviews was 1.33 hits with an interval from −1.67 to 4.00. The added report and archive were verified through source revision `8ed7dd8`. [Follow-up review](FOLLOWUP_REVIEW.md)
+### Follow-up review and evidence replay
 
-The GZD-5 MSP systems experiment timed direct PNG and JPEG 95 delivery on the same 400-object workload. On serial encode-on-request over 100 Mbps loopback, JPEG 95 was faster in all 12 measured pairs by 11.32 seconds at the median. The replay independently matched 12,000 scores and 30 queues, including startup. [Systems report](MSP_SYSTEMS_REPORT.md)
+The follow-up review raised an object-level question left open by equal hit counts. I rebuilt the full-precision, ID-paired original and JPEG 95 MSP queues. All **31 withheld hit occurrences** survived across the three fitted queues. The 14 disturbed and 17 merging occurrences count repeated objects across seeds. The three full-queue overlaps were **49, 48 and 49 of 50**, with four familiar replacements in total. The package includes 2,400 paired score rows, 400 payload records per codec, and per-morphology kept, lost and gained IDs. The encoded totals were 57,632,430 PNG bytes and 20,507,618 JPEG bytes.
 
-The fresh GZD-8 replication reused the frozen models and decision gates on 400 unused qualified objects. Original MSP found 6, 7 and 7 withheld galaxies in 50 reviews, with a 3.00-hit lower bound over shape. The eight-hit floor was missed and the conditional JPEG branch closed. The combined results distinguish a passing GZD-5 operating point, a matched GZD-5 systems benefit, and weaker MSP utility on a fresh GZD-8 population. [Replication report](GZD8_REPLICATION_REPORT.md)
+I tied the image-only amendment and label-free score commits to the evaluation using both qualification journals, plan and cohort digests, original seed receipts and the JPEG verdict. The replay verifies 13 committed events. SQLite recorded terminal dispositions and run IDs, with acquisition bounded by the adjacent recorded stages. I added a combined GZD-8/GZD-5 provenance and attrition view covering direct volunteer votes, the DR8 image recipe, branch vote support, prior-use screening, per-class dispositions, and display-feature quantiles.
 
-## Conventional Commits through the original archive
+I replayed 36 same-score budget rows, including **9 of 400** and **291 of 2,327**, to match the two historical review fractions approximately in both directions. At 50 GZD-5 reviews MSP led pooled kNN by **1.33 hits**, with a paired central 95% interval of **−1.67 to +4.00**. At nine reviews, pooled kNN found **3, 4, 3** and MSP **4, 3, 2**. The GZD-8 external archive contains pooled and class-normalized kNN scores for this comparison. The replay labels the missing MSP combinations. The report also separates aggregate and mean-seed alarm precision and provides independent figures for membership, exact search and the unresolved transport ordering.
 
-These are the 58 research commits from the initial implementation plan through the source revision included in the verified final archive. This work log was prepared after that snapshot.
+I fixed a Windows ZIP member-path issue and normalized CRLF/LF configuration fingerprints after clean-extraction checks. The new follow-up archive preserved **424 historical evidence members byte for byte**. A clean Windows extraction verified **558 indexed members** and reproduced **13 follow-up tables and three figures** byte for byte. All **52 tests** passed at this milestone. [Follow-up report](FOLLOWUP_REVIEW.md) · [Verified follow-up archive](artifacts/course-handoff/Lossy_Universe_Followup_Submission.zip) · [Follow-up verification receipt](artifacts/course-handoff/Lossy_Universe_Followup_Submission.zip.verification.json)
+
+### Matched GZD-5 MSP delivery benchmark
+
+The historical systems tests used kNN, so I locked another comparison for the actual MSP path. I used the same 400 GZD-5 cutouts, three Intel Arc fits, 32-image batches, and one request per pass over 100 Mbps and 30 ms RTT paced loopback. Both codecs encoded on request and delivered a full serial response. The receiver ranked logits by MSP. The primary clock ran from request start to the ranked queue. Connection setup, model setup and audit-only payload hashing had their own scope. I recorded one startup pair and four balanced measured pairs per seed. The locked practical rule required a median paired gain of at least 0.50 s and a JPEG win in at least nine of 12 measured pairs.
+
+| Measured median or resource | PNG | JPEG 95 |
+| --- | ---: | ---: |
+| Whole request through ranking | 16.853 s | 5.577 s |
+| Sender read, encode and frame assembly | 8.170 s | 0.815 s |
+| Paced writes | 4.614 s | 1.642 s |
+| Receiver decode | 1.942 s | 0.991 s |
+| Preprocessing, inference and logits transfer | 2.115 s | 2.112 s |
+| Application bytes, including request and framing | 57,646,833 | 20,522,021 |
+| Peak allocated XPU tensor memory | 294.09 MB | 294.09 MB |
+
+JPEG 95 was faster in **12 of 12** pairs, with a median gain of **11.32 s** and observed range of **11.08–11.63 s**. Sender read and encode was the largest measured contrast. Stage timings overlap and their medians should be read individually. The paced wire simulation and lifetime process RSS of 1.61 GB describe this workstation. The earlier GZD-8 refetch comparison answers a different delivery question.
+
+The run rechecked PNG pixel parity on 400 objects. The independent verifier matched all **12,000 MSP scores and 30 ordered queues**, including six startup passes, and checked JPEG digests against the prior prospective archive. I packaged the report, configuration, raw timing and proof in a compact supplement. A clean extraction reproduced the proof byte for byte, and all **54 tests** passed at this milestone. [MSP systems report](MSP_SYSTEMS_REPORT.md) · [Verified systems supplement](artifacts/course-handoff/Lossy_Universe_MSP_Systems_Supplement.zip)
+
+### Fresh GZD-8 replication
+
+I audited whether another 400-object pool was possible. GZD-5 had only **124 untouched eligible objects**. The **3,198 unused GZD-8 core candidates** lacked four familiar strata. I checked the public Cosmic Dawn vote schema and catalogue as a fallback. It used different imaging and produced only two uniquely mapped, low-problem loose unbarred spirals under the transferred vote rules. The closer source was the companion GZD-8 extended volunteer file. Its 50,438 rows included **920 unflagged** rows and **138** that uniquely matched the existing vote masks. This recovered candidate supply in all four depleted familiar strata. [GZD-8 volunteer release](https://zenodo.org/records/8360385) · [Cosmic Dawn release paper](https://arxiv.org/abs/2509.22311) · [Replication protocol](configs/extensions/gzd8-fresh-replication.yaml)
+
+I screened the new candidates at one arcsecond against 17,675 Galaxy10 objects, 2,578 prior GZD-8 records, 732 amended GZD-5 decisions and the prior DR8 probe. Qualification also checked prior source and pixel hashes. I retained the DR8 recipe, ten objects in each withheld class, 50 review slots and the same detector and decision gates. The predeclared one-object familiar minimum accommodated sparse metadata. Reallocation was limited to qualification exhaustion. Of **441 terminal decisions**, 41 strong CCD-edge rejections left **400 selected objects** across all ten morphologies, including three in the smallest familiar stratum. The frozen sample contained 364 core and 36 extended records. All 400 PNG pixel controls passed.
+
+| Original-image score at 50 slots | Hits in seeds 17, 43 and 101 | Mean precision | Mean Recall@50 |
+| --- | --- | ---: | ---: |
+| Uniform review expectation | 2.50 expected per queue | 5.00% | 12.50% |
+| Shape kNN | 1, 1, 1 | 2.00% | 5.00% |
+| Pooled CNN kNN | 7, 9, 9 | 16.67% | 41.67% |
+| MSP | 6, 7, 7 | 13.33% | 33.33% |
+
+MSP gained **5.67 hits** over shape with a one-sided 95% lower bound of **3.00 hits**. Its disturbed hits were **3, 3, 3** and its merging hits were **3, 4, 4**. None of its seeds reached the eight-hit floor, so the locked JPEG branch produced **zero compressed score partitions**. Pooled kNN was a comparator. Its observed yield supplies a descriptive comparison. The fresh cohort had a different familiar mix and **65** images with the historical size flag versus 18 on GZD-5. The comparison leaves the contributions of those differences unresolved.
+
+I packaged the image journal, frozen custody, score commits, original verdict and closed-policy receipt. A clean extraction verified **133 indexed members** and reproduced **nine original queues, 4,000 paired draws, 441 terminal decisions**, and the branch decision. The final test suite passed **55 tests**. [Replication report](GZD8_REPLICATION_REPORT.md) · [Verified replication archive](artifacts/course-handoff/Lossy_Universe_GZD8_Replication.zip)
+
+## Final files and fingerprints
+
+| Verified package | Source revision | SHA-256 sidecar |
+| --- | --- | --- |
+| [Original final submission](artifacts/course-handoff/Lossy_Universe_Final_Submission.zip) | `2183bda` | [Checksum](artifacts/course-handoff/Lossy_Universe_Final_Submission.zip.sha256) |
+| [Follow-up submission](artifacts/course-handoff/Lossy_Universe_Followup_Submission.zip) | `8ed7dd8` | [Checksum](artifacts/course-handoff/Lossy_Universe_Followup_Submission.zip.sha256) |
+| [MSP systems supplement](artifacts/course-handoff/Lossy_Universe_MSP_Systems_Supplement.zip) | `b54e2a2` | [Checksum](artifacts/course-handoff/Lossy_Universe_MSP_Systems_Supplement.zip.sha256) |
+| [Fresh GZD-8 replication](artifacts/course-handoff/Lossy_Universe_GZD8_Replication.zip) | `6c655e9` | [Checksum](artifacts/course-handoff/Lossy_Universe_GZD8_Replication.zip.sha256) |
+
+The ZIPs are separately indexed snapshots. Each results report describes what clean extraction can verify from saved files and what a full run uses from the original workspace. The matched MSP proof verifies against the follow-up submission, and the replication archive includes its own score replay. [Execution and replay instructions](README.md)
+
+## Complete Conventional Commit history
+
+The 72 commits below cover the implementation, research and submission work through `6c655e9`. The final consolidation of this Markdown follows that snapshot.
 
 ```text
 eb21703 docs: record the Lossy Universe implementation plan
@@ -277,4 +336,18 @@ e0f79b8 test(data): reject changed cutouts during qualification reuse
 16a6074 docs: record the passing prospective original-image gate
 ddec3b7 feat(repro): retain payload and score evidence for JPEG 95
 2183bda docs: close the research with prospective and timing results
+e942f77 docs: compile the complete Lossy Universe work log
+265b2a9 feat(repro): replay and package the follow-up evidence
+96df8bb docs: address the follow-up review and scope the submission claims
+59fa41d fix(repro): use portable follow-up archive member paths
+8ed7dd8 fix(repro): normalize follow-up configuration fingerprints
+6a16411 docs(plan): lock the GZD-5 MSP transport comparison
+cceb410 feat(benchmark): measure the frozen MSP delivery workflow
+4f35a81 feat(repro): independently verify and package MSP timing evidence
+b54e2a2 docs: report the matched GZD-5 MSP delivery results
+391e5a3 docs(plan): lock a fresh GZD-8 replication protocol
+25effd2 feat(eval): screen and qualify a fresh GZD-8 replication cohort
+269a2ac fix(repro): resolve the replication study root before receipt checks
+a3e6da9 feat(repro): audit and package the independent replication decision
+6c655e9 docs: close the GZD-8 replication at the locked utility gate
 ```
