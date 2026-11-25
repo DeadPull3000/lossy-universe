@@ -41,14 +41,17 @@ def cutout_url(row):
     return f"{ENDPOINT}?{query}"
 
 
-def read_image(raw):
+def decode_preview(raw):
     if not 0 < len(raw) <= MAX_BYTES:
         raise ValueError("Unexpected cutout byte count")
     with Image.open(BytesIO(raw)) as image:
         if (image.format, image.mode, image.size) != ("JPEG", "RGB", (SOURCE_SIZE, SOURCE_SIZE)):
             raise ValueError("Expected a 512 by 512 RGB JPEG from DR8")
-        pixels = np.asarray(image)
-    crop = pixels[128:384, 128:384]
+        return np.asarray(image)
+
+
+def read_image(raw):
+    crop = decode_preview(raw)[128:384, 128:384]
     if np.max(crop) == np.min(crop):
         raise ValueError("Uniform center crop")
     return {

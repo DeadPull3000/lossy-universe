@@ -202,6 +202,16 @@ $cpuPython = './.venv/Scripts/python.exe'
 
 The plan and ordered candidate table are ready for image qualification. Record all acceptances and exclusions before freezing membership. Define any candidate detector using Galaxy10 training and validation only, then score the external pool without labels. Compare original-image retrieval with the frozen detector and random review before measuring each method’s JPEG sensitivity.
 
+### Qualify and freeze external images
+
+The Galaxy10 notebooks estimate source size from a smoothed intensity mask, center-crop smaller previews and resize larger ones. They reject previews with strong vertical Sobel responses and require a minimum size. A reimplementation of those checks accepted only three of the 20 format-valid pilot cutouts. For the external transfer experiment, retain the crop or resize decision and the CCD-edge rejection rule, accept nonuniform smaller objects, and record whether each object would have passed the historical size cutoff. This expands the evaluated size range and changes the population being compared with the original study. [Galaxy10 size estimation](https://github.com/henrysky/Galaxy10/blob/master/Size-Estimate.ipynb) · [Galaxy10 artefact screen](https://github.com/henrysky/Galaxy10/blob/master/CCD-Artifacts.ipynb)
+
+~~~powershell
+& $cpuPython ./scripts/acquire_volunteer_pool.py --study artifacts/development --plan "$followup/gzd8-pool-plan/pool_plan.json" --output "$followup/gzd8-transfer"
+~~~
+
+The downloader checkpoints each qualified or rejected preview. Rerunning the command resumes the same acquisition and retries unresolved transport failures before using later candidates in that class. Exact pixel duplicates are excluded. If a familiar quota runs short, the planner redistributes that shortfall by the stated quota rule. Each withheld class keeps its planned count. The completed stage prints the external protocol path and binds the label-free inference and custody tables to the qualified image digests.
+
 ## Course handoff package
 
 From the source repository, package the committed study after generating the queue replay and independent recount. The archive includes the [demo walkthrough](DEMO.md) and source tables for all five atlas charts. The packaging command verifies the frozen stage digests and the atlas links.
