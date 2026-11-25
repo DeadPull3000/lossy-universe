@@ -228,6 +228,19 @@ The scorer reads the external inference manifest and verifies each source JPEG a
 
 The completed external comparison found insufficient evidence of a class-normalization improvement. JPEG 15 reduced the two detectors’ mean recalls by 4.60 and 5.17 percentage points. The archived protocol, results and independent recount are in `evidence/external-transfer/`. [External transfer results](COURSE_REPORT.md#independent-gzd-8-transfer-study)
 
+### Test JPEG rates and a lossless refetch policy
+
+This exploratory extension adds the frozen JPEG 95 and JPEG 55 recipes to the same GZD-8 pool. It reuses the original and JPEG 15 scores. The two-pass replay scores all JPEG previews, fetches PNGs at shortlist sizes of 100, 200 and 400, and reranks only the fetched objects by their original-image scores. The worked policy is pooled kNN with JPEG 55 previews and 200 fetches. This moderate-rate example and shortlist grid were recorded before scoring the two additional rates.
+
+Byte accounting includes all JPEG previews and the exact PNG sizes for fetched objects. A random-fetch control uses the same PNG byte cap and reranks the fetched random prefix with the same original-image scorer. Paired bootstrap draws repeat both the preview selection and final ranking. The replay measures payload and retrieval on the fixed pool. Local latency and actual network transfer require a timed end-to-end run.
+
+~~~powershell
+& $pythonExe ./scripts/score_volunteer_rates.py --baseline $protocol --external $externalProtocol --transfer $externalResults --output "$followup/gzd8-rate-sweep"
+& $cpuPython ./scripts/analyze_volunteer_previews.py --baseline $protocol --external $externalProtocol --transfer $externalResults --rates $rateIndex --output "$followup/gzd8-preview-policy"
+~~~
+
+Set `$rateIndex` to the rate receipt printed by the first command. The second command exports the chart, plot data and per-seed results for both detectors.
+
 ## Course handoff package
 
 From the source repository, package the committed study after generating the queue replay and independent recount. The archive includes the [demo walkthrough](DEMO.md) and source tables for all five atlas charts. The packaging command verifies the frozen stage digests and the atlas links.
