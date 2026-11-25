@@ -212,6 +212,20 @@ The Galaxy10 notebooks estimate source size from a smoothed intensity mask, cent
 
 The downloader checkpoints each qualified or rejected preview. Rerunning the command resumes the same acquisition and retries unresolved transport failures before using later candidates in that class. Exact pixel duplicates are excluded. If a familiar quota runs short, the planner redistributes that shortfall by the stated quota rule. Each withheld class keeps its planned count. The completed stage prints the external protocol path and binds the label-free inference and custody tables to the qualified image digests.
 
+### Compare two unfamiliarity scores
+
+The external design uses the same three fitted CNNs and original training embeddings for both methods. The candidate divides each class-specific tenth-neighbour distance by that class’s 95th-percentile distance on familiar validation, then takes the smallest ratio. This tests whether accounting for different familiar class densities improves retrieval. Scales are fitted with Galaxy10 train and validation roles before any external scores are computed.
+
+The primary comparison is the candidate’s original-image Recall@50 gain over pooled kNN. The declared improvement gate requires a positive lower endpoint of the paired 95% interval and a majority of candidate seeds above the random-review threshold. The secondary comparisons measure JPEG 15 recall loss for each method. A fresh class-stratified paired bootstrap keeps the same candidates across methods, encodings and seeds. An independent PNG encode and decode verifies the original pixels for every external image.
+
+Use the locked XPU interpreter and baseline protocol from the completed study. Omit `--external` to prepare the familiar calibration stages while acquisition is running.
+
+~~~powershell
+& $pythonExe ./scripts/evaluate_volunteer_transfer.py --baseline $protocol --external $externalProtocol --output "$followup/gzd8-evaluation"
+~~~
+
+The scorer reads the external inference manifest and verifies each source JPEG and its model-input pixel digest. It writes both score partitions for each seed, then opens the custody labels to build queues and calculate metrics.
+
 ## Course handoff package
 
 From the source repository, package the committed study after generating the queue replay and independent recount. The archive includes the [demo walkthrough](DEMO.md) and source tables for all five atlas charts. The packaging command verifies the frozen stage digests and the atlas links.
