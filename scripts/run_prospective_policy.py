@@ -1,6 +1,7 @@
 """Resolve the conditional JPEG comparison under the locked prospective utility gate."""
 
 import argparse
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -27,7 +28,8 @@ def score_jpeg(run, store, pixels, ids, seed, condition, inputs):
             payloads = [encode(rgb, recipe) for rgb in pixels[start:start + batch]]
             images = [decode(payload, recipe, size) for payload in payloads]
             logits, _ = predict(model.model, images, model.info["means"], model.info["std"], model.device)
-            rows.extend({"object_id": key, "msp": float(score), "jpeg_bytes": len(payload)}
+            rows.extend({"object_id": key, "msp": float(score), "jpeg_bytes": len(payload),
+                         "jpeg_sha256": sha256(payload).hexdigest()}
                         for key, score, payload in zip(ids[start:start + len(images)], softmax_score(logits),
                                                        payloads, strict=True))
         write_table(out / "jpeg_scores.parquet", rows, ("object_id",))
@@ -65,9 +67,9 @@ def qualified_comparison(args, store, verdict, inputs, design):
     k = design["review_budget"]
     draws = resample_counts(classes, design["bootstrap_draws"], design["bootstrap_seed"])
     metrics, losses = [], []
-    jpeg_bytes = [row["jpeg_bytes"] for row in compressed[run.config.seeds[0]]]
-    if any([row["jpeg_bytes"] for row in rows] != jpeg_bytes for rows in compressed.values()):
-        raise ValueError("JPEG payload size differs between model passes")
+    payloads = [(row["jpeg_bytes"], row["jpeg_sha256"]) for row in compressed[run.config.seeds[0]]]
+    if any([(row["jpeg_bytes"], row["jpeg_sha256"]) for row in rows] != payloads for rows in compressed.values()):
+        raise ValueError("JPEG payloads differ between model passes")
     for seed, rows in compressed.items():
         old = {row["object_id"]: row["msp"] for row in original_rows if row["seed"] == seed}
         before, after = rank([old[key] for key in ids], ids), rank([row["msp"] for row in rows], ids)
@@ -81,12 +83,14 @@ def qualified_comparison(args, store, verdict, inputs, design):
     upper = float(np.quantile(np.mean(losses, axis=0), 1 - design["one_sided_alpha"]))
     reach = sum(row["jpeg_hits"] >= design["minimum_hits_per_queue"] for row in metrics)
     png = sum(row["png_bytes"] for row in controls)
-    payload = sum(jpeg_bytes)
-    return {"status": "evaluated", "quality": design["policy_quality"], "png_bytes": png, "jpeg_bytes": payload,
+    payload = sum(size for size, _ in payloads)
+    result = {"status": "evaluated", "quality": design["policy_quality"], "png_bytes": png, "jpeg_bytes": payload,
             "jpeg_payload_fraction_of_png": payload / png, "queue_metrics": metrics,
             "mean_loss_hits": float(np.mean([row["loss_hits"] for row in metrics])),
             "one_sided_upper_mean_loss_hits": upper, "seeds_reaching_floor": reach,
             "passes_policy_gate": upper <= design["maximum_mean_loss_hits"] and reach >= design["minimum_passing_seeds"]}
+    raw = [{"seed": seed, **row} for seed, rows in compressed.items() for row in rows]
+    return result, raw
 
 
 def main():
@@ -106,10 +110,12 @@ def main():
 
     def build(out):
         passed = verdict["utility_gate"]["pass"]
-        result = qualified_comparison(args, store, verdict, inputs, verdict["design"]) if passed else {
-            "status": "closed_by_preregistered_stop", "reason": "Original-image utility missed the locked gate",
-            "compressed_partitions_scored": 0,
-        }
+        if passed:
+            result, raw = qualified_comparison(args, store, verdict, inputs, verdict["design"])
+            write_table(out / "jpeg_scores.parquet", raw, ("seed", "object_id"))
+        else:
+            result = {"status": "closed_by_preregistered_stop", "reason": "Original-image utility missed the locked gate",
+                      "compressed_partitions_scored": 0}
         save_json(out / "prospective_policy.json", {"study_id": verdict["study_id"], "original_gate_passed": passed, **result})
 
     out = store.run("prospective-policy", inputs, build)

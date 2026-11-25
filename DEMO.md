@@ -9,10 +9,10 @@ Extract the course archive and open [the atlas](atlas/index.html) in a browser. 
 
 ## Verify and inspect the archive
 
-Keep the revised ZIP and its `.zip.sha256` sidecar together. From the checkout, verify the outer digest and every indexed member.
+Keep the final ZIP and its `.zip.sha256` sidecar together. From the checkout, verify the outer digest and every indexed member.
 
 ~~~powershell
-& ./.venv/Scripts/python.exe ./scripts/verify_course_evidence.py --archive artifacts/course-handoff/Lossy_Universe_Revised_Submission.zip
+& ./.venv/Scripts/python.exe ./scripts/verify_course_evidence.py --archive artifacts/course-handoff/Lossy_Universe_Final_Submission.zip
 ~~~
 
 After extraction, the [evidence index](evidence/index.json) lists the source revision, study IDs, paths and SHA-256 digests. Use the Galaxy10 primary queue selector in that index to trace a report row to the ranks and metrics tables. The [recall and payload CSV](evidence/figures/recall_vs_bytes.csv) is linked from the first atlas caption. The [run timeline](evidence/historical/timeline.json) distinguishes the frozen execution and handoff revisions and identifies the exact dependencies and ordering of fitting, freezing and scoring.
@@ -25,7 +25,7 @@ After extraction, the [evidence index](evidence/index.json) lists the source rev
 | [Paired transport runs](evidence/revision/figures/transport_variability.png) | [All streamed and serial repeats](evidence/preview-policy/streamed_preview.json) |
 | [Bank and alarm calibration](evidence/calibration/bank_calibration_audit.json) | [Familiar validation scores](evidence/calibration/validation_scores.parquet) · [Alarm counts and ranking digests](evidence/calibration/alarm_matrix.parquet) · [Fixed query scores](evidence/matched-bank/paired_scores.parquet) |
 | [Development detector utility](evidence/proxy-utility/proxy_utility.json) | [Review metrics](evidence/proxy-utility/proxy_queue_metrics.parquet) · [Scoring and pool rows](evidence/proxy-utility/proxy_query_scores.parquet) · [Pool memberships](evidence/proxy-utility/proxy_pool_membership.parquet) |
-| [Prospective original-image decision](evidence/completion/prospective/prospective_utility.json) | [Locked plan](evidence/completion/plan/pool_plan.json) · [Qualification ledger](evidence/completion/prospective/qualification_decisions.parquet) · [Frozen ranked scores](evidence/completion/prospective/review_ranks.parquet) |
+| [Prospective original-image decision](evidence/completion/prospective/prospective_utility.json) | [Locked plan](evidence/completion/plan/pool_plan.json) · [Qualification ledger](evidence/completion/prospective/qualification_decisions.parquet) · [Frozen ranked scores](evidence/completion/prospective/review_ranks.parquet) · [JPEG 95 policy decision](evidence/completion/policy/prospective_policy.json) |
 | [Exact-search hardening and memory](evidence/completion/search/exact_search_assessment.json) | [Independent oracle tests](tests/test_exact_search.py) |
 | [Paired 100 Mbps online requests](evidence/completion/transport/transport_traces.json) | [Request replay and timing checks](scripts/verify_research_completion.py) |
 

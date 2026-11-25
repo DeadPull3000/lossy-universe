@@ -276,6 +276,13 @@ def evidence_index(bundle, revision, study_id, external_id, figures, revised):
              "members": ["evidence/completion/transport/transport_traces.json", "scripts/trace_preview_transport.py"],
              "selector": {"mbps": 100, "rtt_ms": 30}},
         ])
+        if "evidence/completion/policy/jpeg_scores.parquet" in bundle.namelist():
+            claims.append({"claim": "Locked JPEG 95 payload and paired utility decision",
+                           "members": ["evidence/completion/policy/prospective_policy.json",
+                                       "evidence/completion/policy/jpeg_scores.parquet",
+                                       "evidence/completion/prospective/query_scores.parquet",
+                                       "evidence/completion/prospective/png_controls.parquet"],
+                           "selector": {"quality": 95, "budget": 50, "primary_score": "msp"}})
     return {"schema": 1, "archive_revision": revision, "baseline_study_id": study_id,
             "external_study_id": external_id, "historical_run_timeline": "evidence/historical/timeline.json",
             "digest_verification": "python scripts/verify_course_evidence.py --archive PATH_TO_ZIP",
