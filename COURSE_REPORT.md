@@ -1,5 +1,7 @@
 # Galaxy10 image compression and review queue performance
 
+On the prospective GZD-5 workload of 400 candidates, 20 withheld and 50 reviews, JPEG 95 retained all 31 withheld hit occurrences across the three MSP queues and saved 64.42% of PNG payload. The follow-up reader guide traces those identities and distinguishes this experiment from the historical Galaxy10, GZD-8, kNN and loopback workloads below. [Follow-up submission guide](FOLLOWUP_REVIEW.md)
+
 On Galaxy10, the original pooled detector averaged **4.67 withheld galaxies per 50 reviews**, versus **2.49** expected from uniform review. Only one of three fitted seeds exceeded the frozen random reference range. On the separately assembled GZD-8 cohort, JPEG 15 reduced mean Recall@50 from **5.75% to 1.15%** while saving **97.47%** of PNG payload. On a prospective 400-object GZD-5 cohort, maximum-softmax unfamiliarity passed the original-image utility gate and JPEG 95 passed the paired preservation gate with **64.42%** fewer image bytes than PNG. Prepared exact search more than halved the batch-1 whole-pass median with identical frozen results. The paired 100 Mbps transport run left the faster policy unresolved.
 
 ## Data and controlled comparison

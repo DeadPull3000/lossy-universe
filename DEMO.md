@@ -1,5 +1,7 @@
 # Lossy Universe course demo
 
+For the follow-up ZIP, use the reader guide for the exact JPEG 95 hit sets, cohort comparison and additional replay command. [Follow-up guide](FOLLOWUP_REVIEW.md)
+
 Extract the course archive and open [the atlas](atlas/index.html) in a browser. The [course report](COURSE_REPORT.md) gives the study design, full results and limitations. The figure source tables are available as CSVs below each chart.
 
 1. Start with [per-seed review yield](evidence/revision/figures/review_yield.png). The pooled detector averaged 4.67 withheld hits in 50 original-image reviews on Galaxy10, compared with 2.49 for uniform review. Only one of three fitted seeds exceeded the frozen chance range. JPEG 15 reduced GZD-8 recall from 5.75% to 1.15% and saved 97.47% of PNG payload.

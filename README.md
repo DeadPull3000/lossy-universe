@@ -4,6 +4,8 @@ Compare the recall of withheld Galaxy10 DECaLS morphologies in a fixed review qu
 
 The [course report](COURSE_REPORT.md) presents the completed frozen experiment and its limitations.
 
+The [follow-up submission guide](FOLLOWUP_REVIEW.md) starts with the exact GZD-5 JPEG 95 membership result and connects it to the cohort, search and transport evidence. The shareable follow-up ZIP, checksum and verification receipt are in `artifacts/course-handoff`.
+
 ## Environment and offline smoke test
 
 From the repository root in PowerShell:
@@ -380,3 +382,19 @@ Run the exact-search assessment and the matched 100 Mbps trace on the frozen env
 ~~~
 
 The final handoff is `artifacts/course-handoff/Lossy_Universe_Final_Submission.zip`. Keep it with its digest sidecar. From the extracted archive, run `scripts/verify_research_completion.py` in the locked CPU environment to recount the GZD-5 queues and paired bounds, replay the trace requests, and verify the exact-search receipts. The packaged score evidence supports this offline check. Repeating image acquisition or checkpoint inference uses the full workspace inputs. [Archive verification and replay](DEMO.md#verify-and-inspect-the-archive)
+
+### Rebuild the follow-up submission
+
+Run from the original workstation checkout. Use the `evidence` directory from a verified extraction of the prior final archive for `$baseEvidence`. The collection command reads the original committed study artifacts, and the audit and plotting commands run with their packaged equivalents after extraction.
+
+```powershell
+$cpuPython = Join-Path $PWD '.venv/Scripts/python.exe'
+$base = 'artifacts/course-handoff/Lossy_Universe_Final_Submission.zip'
+$followupReview = 'artifacts/followup-review'
+& $cpuPython ./scripts/collect_followup_inputs.py --output "$followupReview/inputs"
+& $cpuPython ./scripts/audit_followup_review.py --evidence $baseEvidence --inputs "$followupReview/inputs" --output "$followupReview/tables"
+& $cpuPython ./scripts/plot_followup_review.py --summary "$followupReview/tables/followup_review.json" --output "$followupReview/figures"
+& $cpuPython ./scripts/package_followup_review.py --base $base --evidence $followupReview --output artifacts/course-handoff/Lossy_Universe_Followup_Submission.zip
+```
+
+The follow-up packager uses a committed source revision and the verified prior archive, with each historical evidence member copied byte for byte. Follow the recipient checks from the extracted follow-up ZIP. [Replay instructions](FOLLOWUP_REVIEW.md#reproduce-the-release)

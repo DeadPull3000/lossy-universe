@@ -4,6 +4,8 @@
 
 ## Current scope and decision
 
+The follow-up review of snapshot `2183bda` added a submission revision using the saved evidence. The original and JPEG 95 score maps are paired by stable object ID, both qualification funnels are shown on common axes, and the transport and kNN claims carry their measured workload boundaries. [Follow-up evidence and decisions](FOLLOWUP_REVIEW.md)
+
 The course research is complete through the prospective GZD-5 comparison and the paired 100 Mbps transport study. This revision addresses the supplied `Lossy_Universe_Critical_Review_and_Revision_Plan.md` against the local source and receipts. The prospective detector cleared the original-image utility gate, the single locked compression comparison passed, and the transport result was inconclusive. [Project handoff](PROJECT_HANDOFF.md) · [Course report](COURSE_REPORT.md) · [Final archive](artifacts/course-handoff/Lossy_Universe_Final_Submission.zip)
 
 Keep the original protocol and all historical results under their existing IDs. Put new reports or experiments in separate, receipt-backed stages that name the exact source runs and the analysis revision. Any work selected with knowledge of the Galaxy10 and GZD-8 evaluation results is exploratory on those pools. The phases below record the revision decisions, dependencies and exit evidence. The historical plan records the original design and rationale.
@@ -136,6 +138,16 @@ R8 targeted the earlier 100 Mbps and 30 ms crossover with eight paired repeats a
 The 520-object qualification failure showed that catalogue reserves alone could not guarantee the required image-qualified strata. Freezing the reduced pool before scoring kept the operating gates independent of model output, at the cost of a higher review fraction and fewer withheld examples. The paired comparisons and the archive replay use that amended workload explicitly. [Evidence verification](DEMO.md#verify-and-inspect-the-archive)
 
 ### Deferred extensions
+
+The follow-up review prioritized the release and cached analyses ahead of new experiments.
+
+| Priority | Exit evidence | Decision |
+| --- | --- | --- |
+| P0. Submission and evidence | New package with the prior evidence bytes, indexed scope and digests, clean extraction and offline replay. | Publish a separate follow-up ZIP to preserve the verified source identity of the earlier package. |
+| P0. Exact JPEG retention and chronology | Three complete paired score maps, two 400-record codec totals, per-morphology membership and hash-linked acquisition and score receipts. | Use actual score commitments to establish the temporal order. Keep acquisition logs at their recorded granularity. |
+| P1. Comparability | Same-score replay at 50 slots and nearest review fractions, direct paired MSP/kNN uncertainty, joint provenance and terminal disposition tables. | Keep the estimands and denominators explicit. The cached comparison is descriptive because all three cohorts were previously opened. |
+| P1. Readable systems evidence | Separately timed kNN lanes with memory scope, raw paired TCP deltas, and the prospective JPEG result on its own row. | Treat all three as scoped measurements. |
+| P2. Fresh replication or matched MSP system run | A separately declared target, operator budget and pre-score gates for replication, or a paired delivery and time boundary for an MSP benchmark. | Defer until the next research question is selected. The submission revision closes on the existing evidence. |
 
 Extra codecs and a wider rate grid follow a prospective direct JPEG test with measured overlapping byte ranges. Synthetic faint-structure experiments require a specific display-domain mechanism question. Calibrated FITS requires its own photometry protocol, units, masks and noise model. More hardware and approximate search require evidence that the optimized exact path still limits the intended workload. These gates preserve time for proving baseline usefulness and making existing evidence accessible.
 
