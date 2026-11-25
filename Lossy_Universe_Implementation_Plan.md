@@ -163,6 +163,14 @@ Require exact request IDs, top-50 order and payload counts on every pass. Compar
 
 The matched MSP run passed the practical timing rule with a median within-pair gain of 11.32 s and wins in all 12 measured pairs. Independent replay matched all 12,000 scores and 30 ordered queues across measured and startup passes. The sender encode-on-request difference accounts for the largest measured stage contrast, with lower paced transfer and decoding time on JPEG 95. This closes the bounded systems question for this delivery mode. [MSP systems result](MSP_SYSTEMS_REPORT.md)
 
+### Fresh GZD-8 replication protocol
+
+GZD-5 has only 124 untouched eligible rows after its qualification run. The unused GZD-8 core file has more rows and four empty familiar strata. The companion GZD-8 volunteer file supplies unflagged candidates in each of those strata under the same direct-vote masks. Use those two GZD-8 tables as a single named transfer population, exclude every recorded earlier decision, pilot, frozen object and probe by ID or one-arcsecond position, and screen source and pixel digests at qualification. This keeps the DR8 image recipe and label definitions while changing the composition of the review batch. [GZD-8 volunteer release](https://zenodo.org/records/8360385)
+
+The independent workload fixes 400 candidates, ten disturbed and ten merging objects, and 50 reviews. Initialize familiar targets from the prior GZD-5 mixture scaled to the same total, and cap initial familiar quotas at 90% of the untouched metadata supply. Reallocate only on qualification exhaustion, preserve at least one of each of the eight familiar strata, and stop without scoring if this coverage or either withheld quota is infeasible. The smaller familiar minimum reflects the discovered supply. No class is dropped, and tiny strata support only descriptive results. Acquire the smallest strata first so a capacity failure is detected early. Use stable within-class hashing, the frozen models and shape comparator, and commit PNG parity and image-only score receipts before joining labels.
+
+The original utility rule stays at eight hits in at least two seeds and a positive one-sided 95% lower bound for seed-mean MSP gain over shape. Only a pass opens the fixed JPEG 95 comparison. Its rule stays at eight hits in at least two seeds and a one-sided upper loss bound of at most one hit. Use 4,000 class-stratified paired draws, report counts and overlap by morphology, and keep the 400-object GZD-5 result scoped to its original cohort. [Locked replication configuration](configs/extensions/gzd8-fresh-replication.yaml)
+
 ## Historical implementation plan
 
 The following sections preserve the original build sequence and pre-execution decision criteria. Planned interfaces, dates and pilot assumptions describe the original proposal. Use the README and receipts for the as-built interfaces and evidence.
