@@ -1,6 +1,9 @@
 from pathlib import Path
+import json
+import sqlite3
 
 import numpy as np
+import pytest
 
 
 def test_utility_floor_stops_a_reproducible_gain(monkeypatch):
@@ -22,3 +25,29 @@ def test_utility_floor_stops_a_reproducible_gain(monkeypatch):
     design["minimum_hits_per_queue"] = 4
     result, _, _ = evaluate(ids, labels, scores, design)
     assert result["utility_gate"]["pass"]
+
+
+def test_amended_acquisition_imports_only_verified_cached_images(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from acquire_prospective_utility import reuse_qualification
+    from lossy_universe.artifacts import digest
+
+    old = tmp_path / "old"
+    cache = old / "cache"
+    cache.mkdir(parents=True)
+    source = cache / "example.jpg"
+    source.write_bytes(b"original inspected cutout")
+    db = old / "progress.sqlite"
+    decision = {"status": "qualified", "source_file": "cache/example.jpg", "source_sha256": digest(source)}
+    with sqlite3.connect(db) as connection:
+        connection.execute("CREATE TABLE images (id TEXT, result TEXT)")
+        connection.execute("INSERT INTO images VALUES (?,?)", ("object", json.dumps(decision)))
+    connection.close()
+    target = tmp_path / "new_cache"
+    target.mkdir()
+    provenance = {"qualification_db_sha256": digest(db), "attempted": 1}
+    assert reuse_qualification(db, target, provenance, {"object"}) == {"object": decision}
+    assert (target / source.name).read_bytes() == source.read_bytes()
+    source.write_bytes(b"changed inspected cutout")
+    with pytest.raises(ValueError, match="changed"):
+        reuse_qualification(db, target, provenance, {"object"})
