@@ -84,7 +84,8 @@ def main():
     parser.add_argument("--design", type=Path, default=Path("configs/extensions/gzd8-fresh-replication.yaml"))
     args = parser.parse_args()
     design = yaml.safe_load(args.design.read_text(encoding="utf-8"))
-    baseline_paths = stage_files(args.study, "freeze", ("protocol.json",))
+    study = args.study.resolve()
+    baseline_paths = stage_files(study, "freeze", ("protocol.json",))
     baseline_path = baseline_paths["protocol.json"]
     baseline = read_json(baseline_path)
     old_gzd8, _ = verified_json(args.prior_cohort / "cohort_provenance.json")
@@ -108,7 +109,7 @@ def main():
         raise ValueError("Earlier GZD-5 decisions must be linked to their acquisition order")
     gzd5_used = [row for row in gzd5_rows if row["catalog_id"] in used_gzd5_ids]
     extended, extended_info = extended_candidates(args.core, args.extended, old_gzd8)
-    audit_path = stage_files(args.study, "audit", ("images.parquet",))["images.parquet"]
+    audit_path = stage_files(study, "audit", ("images.parquet",))["images.parquet"]
     audited = read_table(audit_path, ("sample_id",))
     old_gzd8_used = [row for row in earlier if row["catalog_id"] in used_ids]
     screened, removed, pairs = screen(gzd8_unused + extended, audited + old_gzd8_used + gzd5_used + [PROBE])
