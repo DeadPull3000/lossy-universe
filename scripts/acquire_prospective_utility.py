@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import json
 from pathlib import Path
+from shutil import copyfile
 import sqlite3
 
 from filelock import FileLock
@@ -13,13 +14,36 @@ from acquire_volunteer_pool import examine, qualified_rows, verify_plan, write_f
 from lossy_universe.artifacts import digest, fingerprint, read_json, read_table, verify
 from package_course_handoff import stage_files
 from plan_prospective_utility import historical_exclusions
+from plan_volunteer_holdout import quotas
 from volunteer_image_rules import IMAGE_RULES
 from evaluate_volunteer_transfer import hash_script
 
 
+def reuse_qualification(database, cache, amendment, allowed):
+    database = database.resolve()
+    if digest(database) != amendment["qualification_db_sha256"]:
+        raise ValueError("Prior qualification database differs from the documented amendment")
+    with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as earlier:
+        decisions = {key: json.loads(raw) for key, raw in earlier.execute("SELECT id,result FROM images")}
+    if len(decisions) != amendment["attempted"] or not decisions.keys() <= allowed:
+        raise ValueError("Prior terminal decisions do not match the amended sample plan")
+    for item in decisions.values():
+        if item.get("source_file"):
+            path = (database.parent / item["source_file"]).resolve()
+            if not path.is_relative_to(database.parent / "cache") or digest(path) != item["source_sha256"]:
+                raise ValueError("A cutout reused from the prior qualification run changed")
+            copyfile(path, cache / path.name)
+    return decisions
+
+
 def acquisition(args):
     output = args.output.resolve()
-    plan, groups, _, targets = verify_plan(args.plan)
+    plan, groups, _, locked = verify_plan(args.plan)
+    targets = locked.copy()
+    design = plan["inputs"]["design"]
+    amendment = plan["inputs"].get("image_only_amendment")
+    if bool(amendment) != bool(args.reuse_qualification):
+        raise ValueError("The earlier qualification database is required for the registered amendment")
     if verify(args.plan.parent)["outputs"].get(args.plan.name) != digest(args.plan):
         raise ValueError("The acquisition choice must be a committed prospective plan")
     baseline = stage_files(args.study.resolve(), "freeze", ("protocol.json",))["protocol.json"]
@@ -52,20 +76,36 @@ def acquisition(args):
         if existing and existing != [(run_key,)]:
             raise ValueError("Acquisition cannot resume with different prospective inputs")
         db.execute("INSERT OR IGNORE INTO run VALUES (?)", (run_key,))
+        allowed = {row["catalog_id"] for group in groups.values() for row in group}
+        if not existing and amendment:
+            imported = reuse_qualification(args.reuse_qualification, cache, amendment, allowed)
+            db.executemany("INSERT INTO images VALUES (?,?)", [(key, json.dumps(value)) for key, value in imported.items()])
         db.commit()
         decisions = {key: json.loads(value) for key, value in db.execute("SELECT id, result FROM images")}
-        if not decisions.keys() <= {row["catalog_id"] for group in groups.values() for row in group}:
+        if not decisions.keys() <= allowed:
             raise ValueError("Acquisition ledger has IDs outside the locked order")
         print(f"Starting from {len(decisions)} terminal image decisions", flush=True)
         while attempted < args.max_attempts:
             qualified = qualified_rows(groups, decisions, known_pixels)
+            remaining = {label: [row for row in group if row["catalog_id"] not in decisions]
+                         for label, group in groups.items()}
+            if amendment:
+                capacity = {label: min(len(qualified[label]) + len(remaining[label]),
+                                       int(len(group) * design["maximum_initial_fraction_of_available"]))
+                            for label, group in groups.items()}
+                if any(capacity[label] < design["minimum_familiar_per_class"] for label in range(2, 10)):
+                    raise ValueError("Image qualification cannot preserve the minimum familiar stratum coverage")
+                updated = quotas(locked, capacity)
+                if updated != targets:
+                    print(f"Reassigned familiar quotas after image exclusions: {updated}", flush=True)
+                    targets = updated
             needs = {label: count - len(qualified[label]) for label, count in targets.items()}
             if max(needs.values()) <= 0:
                 break
             jobs = []
             limit = min(args.workers, args.max_attempts - attempted)
             for label in sorted(needs):
-                pending = [row for row in groups[label] if row["catalog_id"] not in decisions]
+                pending = remaining[label]
                 if needs[label] > len(pending):
                     raise ValueError(f"Image qualification exhausted class {label} under the fixed mixture")
                 if needs[label] > 0 and label not in blocked:
@@ -101,6 +141,7 @@ def main():
     for name in ("study", "plan", "cohort", "output"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--reuse-qualification", type=Path)
     parser.add_argument("--max-attempts", type=int, default=800)
     args = parser.parse_args()
     if not 1 <= args.workers <= 8 or args.max_attempts < 1:

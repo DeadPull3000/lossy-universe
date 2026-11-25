@@ -93,6 +93,8 @@ MSP is the prospective primary score because it had the higher point estimate in
 
 Lock JPEG 95 as the sole R7 rate before opening the fresh rankings. If R5 passes, require both a one-sided 95% upper bound of at most one lost hit per 50 and at least eight hits on the compressed queue in two seeds. Use PNG as the lossless control and compare actual payload bytes on the same candidates. One hit is 3.85 recall points on this smaller cohort, so the resolution of the retained-yield claim is limited. If R5 misses, preserve the original-image outcome and close this round's R7 branch at the preregistered stop.
 
+The 520-object plan stopped during image qualification. After 180 terminal decisions, the round-smooth stratum had 83 passing cutouts and 23 unattempted candidates against a quota of 108. The CCD-edge rule accounted for every rejection. The image-only amendment fixes 400 objects, 10 disturbed and 10 merging, before original-image scoring. It permits familiar quota reallocation only when the available count, after qualification failures and within the metadata reserve cap, falls below the locked quota. Each familiar morphology must retain at least four objects. The exact image checks, 50-slot utility gate and conditional JPEG 95 comparison carry over. Reuse the saved qualification decisions with source hash checks. The resulting queue covers one eighth of the smaller population, and a one-hit loss corresponds to five recall points. [Image-only amendment](configs/extensions/r5-prospective-gzd5-amended.yaml)
+
 ### R6. Harden and measure exact search
 
 - Keep reference mode available for replay and cache only against identified bank contents, row order, dtype and query preprocessing. Retain the existing tie and uneven-tile tests and add independent global-sort oracle cases for ties at the tenth neighbour and across tile boundaries, near ties, duplicate vectors with distinct IDs, a ten-row bank, tile size below `k`, partial final tiles and stale cache identity. Verify lower-ID tie resolution against every eligible tied neighbour.
@@ -100,6 +102,8 @@ Lock JPEG 95 as the sole R7 rate before opening the fresh rankings. If R5 passes
 - **Exit evidence.** The independent oracle and complete frozen replay agree on distances under the declared precision, neighbour IDs, ranks and alarms. Make default adoption a separate versioned change only after correctness and matched performance checks. Revisit NPU inference only if CNN time remains material after search optimization. Match search backend and hardware conditions and report compilation separately from warm inference.
 
 [Search implementation](scripts/exact_search.py) · [Existing tests](tests/test_exact_search.py) · [Measured results](README.md#exact-nearest-neighbour-search-pilot)
+
+R6 reproduced all 36,855 frozen rows exactly and checked the boundary cases against a separate direct-distance oracle. The benchmark distinguishes the prepared bank's 10.73 MB of resident arrays from per-pass temporary allocations. Whole-pass median improved from 11.10 s to 5.11 s at batch 1 and from 3.83 s to 2.56 s at batch 32. The measurements support the prepared path for the tested workload, with the frozen reference scorer retained for replay. [Exact-search hardening](COURSE_REPORT.md#exact-search-hardening)
 
 ### R7. Test one frozen JPEG choice on the fresh cohort
 

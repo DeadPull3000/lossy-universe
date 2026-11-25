@@ -25,12 +25,19 @@ def inputs_ok(run, plan_path, external_path):
     for path in (plan_path, external_path):
         if verify(path.parent)["outputs"].get(path.name) != digest(path):
             raise ValueError("The prospective plan and cohort must have committed receipts")
+    declared = {str(row["class_id"]): row["planned_count"] for row in plan["strata"]}
+    mixture = external["class_counts"]
+    design = plan["inputs"]["design"]
+    if plan["inputs"].get("image_only_amendment"):
+        mixture_matches = (mixture.keys() == declared.keys() and sum(mixture.values()) == plan["target_total"]
+                           and all(mixture[str(label)] == declared[str(label)] for label in (0, 1))
+                           and all(mixture[str(label)] >= design["minimum_familiar_per_class"] for label in FAMILIAR))
+    else:
+        mixture_matches = mixture == declared
     if (plan["plan_id"] != fingerprint(plan["inputs"]) or plan["inputs"]["study_id"] != run.study_id
         or external["study_id"] != fingerprint({k: v for k, v in external.items() if k != "study_id"})
         or external["plan_id"] != plan["plan_id"] or external["plan_sha256"] != digest(plan_path)
-        or external["n"] != plan["target_total"] or external["class_counts"] != {
-            str(row["class_id"]): row["planned_count"] for row in plan["strata"]
-        }):
+        or external["n"] != plan["target_total"] or not mixture_matches):
         raise ValueError("The frozen cohort must exactly meet the prospective plan")
     return plan, external
 
