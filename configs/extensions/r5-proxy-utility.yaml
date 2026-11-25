@@ -1,0 +1,12 @@
+baseline_study_id: 78c3b67c1071f29f81bb114fa66f14a854eda3f31475f261461a78ce231852d0
+proxy_class: 7
+seeds: [17, 43, 101]
+sampling_seed: 44101
+training_cap_per_class: 160
+early_stop_cap_per_class: 100
+widths: [8, 16, 32, 64]
+embedding_dim: 64
+epochs: 6
+patience: 4
+budgets: [25, 50, 100]
+rare_prevalence: 0.05
