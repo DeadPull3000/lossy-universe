@@ -177,6 +177,17 @@ The distinct GZD-5 volunteer release offered all ten strata. The first plan targ
 
 The primary score is MSP from the three frozen Galaxy10 CNNs. Pooled kNN and the shape score are comparators. Usefulness requires at least eight withheld hits in two of three seeds and a one-sided 95% paired lower bound above zero for the seed-mean advantage over shape. The fixed floor represents more than one additional withheld hit per ten slots above the uniform 2.5-hit expectation. The study predeclared one JPEG 95 comparison with a one-hit loss ceiling conditional on the original-image gate. [Acquisition and scoring procedure](README.md#run-the-fresh-gzd-5-original-image-test)
 
+The final ledger contains 732 terminal image decisions, including 326 CCD-edge rejections. Of 406 passing objects, 400 filled the fixed totals and six remained outside the pool. Eighteen of the 400 passed the historical size flag, compared with 524 of 2,327 in the earlier GZD-8 cohort. Shape features were measurable for 10,317 of 10,318 familiar training images and all 400 queries. All candidate PNG controls reproduced the exact pixels. The prevalence match leaves differences in apparent size, image qualification and familiar composition.
+
+| Original-image score | Hits at seeds 17, 43, 101 | Mean hits per 50 | Mean precision |
+| --- | --- | ---: | ---: |
+| Uniform-review expectation | — | 2.50 | 5.00% |
+| Shape kNN | 4, 4, 4 | 4.00 | 8.00% |
+| Pooled CNN kNN | 9, 11, 7 | 9.00 | 18.00% |
+| MSP | 11, 11, 9 | 10.33 | 20.67% |
+
+MSP cleared the eight-hit floor in all three seeds. Its estimated gain over shape was 6.33 hits, with a one-sided 95% lower bound of 2.33 hits. The original-image gate passed and unlocked the sole JPEG 95 comparison. The paired draws condition on the 400 qualified objects' class counts and the three frozen fits. Each cohort retains its own estimates.
+
 ## Local processing and modelled transfer
 
 The benchmark used the same 256 primary-pool candidates and the seed 17 model for every encoding. It ran five measured passes after warmup on Intel Arc with four Torch CPU threads. The native RGB memory map avoided repeatedly inflating the release’s gzip chunks, which each spanned 553 images. Stored replay read equivalent per-item payload files from a warmed cache.
