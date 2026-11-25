@@ -141,7 +141,7 @@ class AtlasLinks(HTMLParser):
                 self.anchors.add(unquote(url.fragment))
 
 
-def package(root, replay, recount, output, full_pair=None):
+def package(root, replay, recount, output, full_pair=None, volunteer_transfer=None):
     p = stage_files(root, "freeze", ("protocol.json",))["protocol.json"]
     protocol = read_json(p)
     study_id = protocol.pop("study_id")
@@ -176,6 +176,14 @@ def package(root, replay, recount, output, full_pair=None):
             "original", "jpeg_strong",
         }:
             raise ValueError("Full-pair evidence differs from the frozen study")
+    if volunteer_transfer is not None:
+        external, transfer, transfer_recount = map(read_json, volunteer_transfer)
+        if (external["baseline_study_id"] != study_id or transfer["baseline_study_id"] != study_id
+            or external["study_id"] != fingerprint({key: value for key, value in external.items() if key != "study_id"})
+            or external["study_id"] != transfer["study_id"] or transfer["study_id"] != transfer_recount["study_id"]
+            or transfer_recount["status"] != "verified" or transfer_recount["results_sha256"] != digest(volunteer_transfer[1])
+            or transfer_recount["queues_verified"] != len(transfer["rows"])):
+            raise ValueError("External transfer evidence and independent recount must agree")
     figures = figure_sources(summary, protocol["config"], evaluation["ranks.parquet"], encodings)
     html = link_atlas(atlas["index.html"].read_text(encoding="utf-8"), figures, case_data)
     source = subprocess.run(["git", "archive", "--format=zip", "HEAD"], check=True, capture_output=True).stdout
@@ -202,6 +210,10 @@ def package(root, replay, recount, output, full_pair=None):
             bundle.write(case, "evidence/jpeg_quality_15_replay.json")
             if full_pair is not None:
                 bundle.write(full_pair, "evidence/full_pair_verification.json")
+            if volunteer_transfer is not None:
+                for name, path in zip(("external_protocol.json", "external_transfer.json", "independent_recount.json"),
+                                      volunteer_transfer, strict=True):
+                    bundle.write(path, f"evidence/external-transfer/{name}")
             bundle.write(recount, "evidence/independent_queue_recount.json")
             bundle.write(replay_json, "evidence/queue-replay/queue_replay.json")
             bundle.write(members_csv, "evidence/queue-replay/queue_membership.csv")
@@ -228,8 +240,9 @@ def main():
     parser.add_argument("--recount", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--full-pair", type=Path)
+    parser.add_argument("--volunteer-transfer", type=Path, nargs=3, metavar=("PROTOCOL", "RESULTS", "RECOUNT"))
     args = parser.parse_args()
-    package(args.study.resolve(), args.queue_replay, args.recount, args.output, args.full_pair)
+    package(args.study.resolve(), args.queue_replay, args.recount, args.output, args.full_pair, args.volunteer_transfer)
 
 
 if __name__ == "__main__":

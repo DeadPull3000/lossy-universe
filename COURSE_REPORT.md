@@ -42,6 +42,21 @@ The familiar-score substitution lowered mean recall by 2.87 percentage points, w
 
 These substitutions use evaluation labels to diagnose rank competition on an already inspected pool. Each interval uses the same 2,000 paired class-stratified draws as the frozen comparison. The result describes how scores competed on these queues and cannot give a deployed detector access to candidate labels.
 
+## Independent GZD-8 transfer study
+
+The external study used a separately frozen pool of 2,327 GZD-8 galaxies, including 58 disturbed and 58 merging objects. The author-derived metadata screen excluded positions matching the Galaxy10 release and the 20 cutout pilot objects. Full image qualification reassigned some familiar quotas before scoring. The external design retained nonuniform small sources, and 524 of the final cutouts met the historical Galaxy10 size threshold. The catalogue and size distribution define a separate transfer population. [External study methods](README.md#qualify-and-freeze-external-images)
+
+Both scorers used the same three Galaxy10 CNNs. The candidate used the smallest class-specific tenth-neighbour distance after scaling each class’s distance by its 95th percentile on familiar Galaxy10 validation. An independent recount verified every top-50 identity and hit count in the 12 external queues.
+
+| Detector | Original Recall@50 | JPEG 15 Recall@50 | JPEG loss in percentage points | Paired 95% interval for loss |
+| --- | ---: | ---: | ---: | ---: |
+| Pooled kNN | 5.75% | 1.15% | 4.60 | 1.44 to 7.76 |
+| Class-normalized kNN | 6.03% | 0.86% | 5.17 | 2.30 to 8.33 |
+
+On original images, the class-normalized candidate gained 0.29 percentage points over pooled kNN, with a paired 95% interval from −1.44 to 2.30. Both methods exceeded the chance threshold of six hits in two of three original-image seeds. The candidate failed the prespecified improvement gate because the gain interval spanned zero.
+
+JPEG 15 reduced payload bytes by 97.47% versus PNG and reduced recall for both methods. Both loss intervals span five points. All six compressed queues fell below the chance threshold and retrieved only merging objects among their withheld hits. At the original familiar-validation thresholds, the pooled familiar alarm rate rose from 20.59% to 59.58% on the external pool. All 2,327 PNG pixel controls passed.
+
 ## Local processing and modelled transfer
 
 The benchmark used the same 256 primary-pool candidates and the seed 17 model for every encoding. It ran five measured passes after warmup on Intel Arc with four Torch CPU threads. The native RGB memory map avoided repeatedly inflating the release’s gzip chunks, which each spanned 553 images. Stored replay read equivalent per-item payload files from a warmed cache.

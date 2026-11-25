@@ -226,6 +226,8 @@ Use the locked XPU interpreter and baseline protocol from the completed study. O
 
 The scorer reads the external inference manifest and verifies each source JPEG and its model-input pixel digest. It writes both score partitions for each seed, then opens the custody labels to build queues and calculate metrics.
 
+The completed external comparison found insufficient evidence of a class-normalization improvement. JPEG 15 reduced the two detectors’ mean recalls by 4.60 and 5.17 percentage points. The archived protocol, results and independent recount are in `evidence/external-transfer/`. [External transfer results](COURSE_REPORT.md#independent-gzd-8-transfer-study)
+
 ## Course handoff package
 
 From the source repository, package the committed study after generating the queue replay and independent recount. The archive includes the [demo walkthrough](DEMO.md) and source tables for all five atlas charts. The packaging command verifies the frozen stage digests and the atlas links.
@@ -233,3 +235,5 @@ From the source repository, package the committed study after generating the que
 ~~~powershell
 & ./.venv/Scripts/python.exe ./scripts/package_course_handoff.py --study artifacts/development --queue-replay artifacts/course-handoff/queue-replay --recount artifacts/course-handoff/independent_queue_recount.json --full-pair artifacts/full-pair-verification/full_pair_verification.json --output artifacts/course-handoff/Lossy_Universe_Course_Submission.zip
 ~~~
+
+Pass `--volunteer-transfer` followed by the external protocol, results and independent recount JSON paths to include the separate external study evidence.
