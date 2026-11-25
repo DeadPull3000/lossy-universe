@@ -119,7 +119,7 @@ def receive_scored(peer, indices, recipe_name, keys, run, scorer, search, mbps, 
 
 
 def network_pass(run, scorer, search, images, ids, keys, sample, recipe, fetch, budget, link, *,
-                 serve_response=serve, receive_response=receive_scored):
+                 serve_response=serve, receive_response=receive_scored, trace_requests=False):
     # This listener accepts one private, in-process client. Connection setup is outside the timing window.
     lookup = {keys[i]: int(i) for i in sample}
     mbps, rtt_ms = link["mbps"], link["rtt_ms"]
@@ -135,12 +135,22 @@ def network_pass(run, scorer, search, images, ids, keys, sample, recipe, fetch, 
                                 rtt_ms / 2e3)
         accounting = dict.fromkeys(("requests", "request_bytes", "response_framing_bytes", "payload_bytes",
                                    "request_to_last_byte_ns", "decode_infer_score_ns", "rank_ns"), 0)
+        trace = []
 
         def order(indices, condition):
+            if trace_requests:
+                requested = perf_counter_ns() - start
+                prior = tuple(accounting[key] for key in ("request_to_last_byte_ns", "decode_infer_score_ns",
+                                                         "payload_bytes", "request_bytes", "response_framing_bytes"))
             scores = receive_response(client, indices, condition, keys, run, scorer, search, mbps, accounting)
-            start = perf_counter_ns()
+            ranked_at = perf_counter_ns()
             ranked = indices[rank(scores, [ids[i] for i in indices])]
-            accounting["rank_ns"] += perf_counter_ns() - start
+            completed = perf_counter_ns()
+            accounting["rank_ns"] += completed - ranked_at
+            if trace_requests:
+                trace.append((condition, indices, scores, requested, ranked_at - start, completed - start, prior,
+                              tuple(accounting[key] for key in ("request_to_last_byte_ns", "decode_infer_score_ns",
+                                                               "payload_bytes", "request_bytes", "response_framing_bytes"))))
             return ranked
 
         start = perf_counter_ns()
@@ -153,8 +163,18 @@ def network_pass(run, scorer, search, images, ids, keys, sample, recipe, fetch, 
     floor = wire * 8_000 / mbps + accounting["requests"] * rtt_ms * 1e6
     if whole < floor:
         raise ValueError("The observed run missed its configured application-byte or delay floor")
-    return accounting | server | {"whole_ns": whole, "wire_application_bytes": wire, "link_floor_ns": floor,
-                                 "queue_ids": [ids[i] for i in queue[:budget]]}
+    result = accounting | server | {"whole_ns": whole, "wire_application_bytes": wire, "link_floor_ns": floor,
+                                   "queue_ids": [ids[i] for i in queue[:budget]]}
+    if trace_requests:
+        fields = ("request_to_last_byte_ns", "decode_infer_score_ns", "payload_bytes",
+                  "request_bytes", "response_framing_bytes")
+        result["requests_trace"] = [
+            {"encoding": coding, "ids": [ids[i] for i in requested_ids], "scores": [float(value) for value in scores],
+             "request_started_ns": requested, "scores_ready_ns": ready, "ranking_complete_ns": completed,
+             **{key: after - before for key, before, after in zip(fields, prior, current, strict=True)}}
+            for coding, requested_ids, scores, requested, ready, completed, prior, current in trace
+        ]
+    return result
 
 
 def benchmark(run, pixels, local, config, out):

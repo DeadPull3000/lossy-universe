@@ -71,3 +71,21 @@ def test_streaming_preserves_group_order_and_only_looks_one_ahead(monkeypatch):
     assert next(stream) == 5 and submitted == [4, 8]
     assert next(stream) == 9 and submitted == [4, 8, 12]
     assert list(stream) == [13] and submitted == [4, 8, 12]
+
+
+def test_trace_rejects_a_shortlist_detached_from_online_scores(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from trace_preview_transport import replay_trace
+
+    first = {"encoding": "jpeg_medium", "ids": ["c", "a", "b"], "scores": [0.5, 1.0, 1.0],
+             "request_started_ns": 1, "scores_ready_ns": 5, "ranking_complete_ns": 7,
+             "payload_bytes": 12, "response_framing_bytes": 3, "request_bytes": 4}
+    second = {"encoding": "png", "ids": ["a", "b"], "scores": [0.1, 0.2],
+              "request_started_ns": 8, "scores_ready_ns": 10, "ranking_complete_ns": 12,
+              "payload_bytes": 20, "response_framing_bytes": 2, "request_bytes": 3}
+    result = {"requests_trace": [first, second], "requests": 2, "whole_ns": 13, "queue_ids": ["b"],
+              "payload_bytes": 32, "response_framing_bytes": 5, "request_bytes": 7}
+    replay_trace(result, ["c", "a", "b"], "jpeg_medium", 2, 1)
+    second["ids"] = ["b", "c"]
+    with pytest.raises(ValueError, match="online PNG shortlist"):
+        replay_trace(result, ["c", "a", "b"], "jpeg_medium", 2, 1)

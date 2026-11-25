@@ -113,6 +113,8 @@ The existing loopback experiment computes refetch membership online. At 100 Mbps
 
 **Exit evidence.** Online IDs replay from the first-pass scores, byte and queue checks pass, and the timing comparisons either reproduce the ordering for each declared link or report it as unresolved. Keep the 256-object timing workload and full-cohort retrieval results distinct. [Matched streaming results](COURSE_REPORT.md#matched-streaming-follow-up)
 
+For this research round, target the previously observed 100 Mbps and 30 ms crossover with eight paired repeats, rotating the four policy and execution-mode combinations. Retain the four startup passes separately with the OS cache unmanaged. Reconstruct each PNG request offline from the saved first-pass scores and check both the request barrier and final queue. This resolves the controlled loopback question. Performance on two separate endpoints remains a deployment question. [Paired trace benchmark](scripts/trace_preview_transport.py)
+
 ### Deferred extensions
 
 Extra codecs and a wider rate grid follow a prospective direct JPEG test with measured overlapping byte ranges. Synthetic faint-structure experiments require a specific display-domain mechanism question. Calibrated FITS requires its own photometry protocol, units, masks and noise model. More hardware and approximate search require evidence that the optimized exact path still limits the intended workload. These gates preserve time for proving baseline usefulness and making existing evidence accessible.
