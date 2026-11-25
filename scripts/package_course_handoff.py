@@ -5,6 +5,7 @@ import csv
 from html import escape
 from html.parser import HTMLParser
 from io import BytesIO, StringIO
+import json
 from pathlib import Path
 import posixpath
 import re
