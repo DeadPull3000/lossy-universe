@@ -232,14 +232,17 @@ The completed external comparison found insufficient evidence of a class-normali
 
 This exploratory extension adds the frozen JPEG 95 and JPEG 55 recipes to the same GZD-8 pool. It reuses the original and JPEG 15 scores. The two-pass replay scores all JPEG previews, fetches PNGs at shortlist sizes of 100, 200 and 400, and reranks only the fetched objects by their original-image scores. The worked policy is pooled kNN with JPEG 55 previews and 200 fetches. This moderate-rate example and shortlist grid were recorded before scoring the two additional rates.
 
-Byte accounting includes all JPEG previews and the exact PNG sizes for fetched objects. A random-fetch control uses the same PNG byte cap and reranks the fetched random prefix with the same original-image scorer. Paired bootstrap draws repeat both the preview selection and final ranking. The replay measures payload and retrieval on the fixed pool. Local latency and actual network transfer require a timed end-to-end run.
+Byte accounting includes all JPEG previews and the exact PNG sizes for fetched objects. A random-fetch control uses the same PNG byte cap and reranks the fetched random prefix with the same original-image scorer. Paired bootstrap draws repeat both the preview selection and final ranking. The replay measures payload and retrieval on the fixed pool. The timing run measures local processing on a separate fixed workload.
 
 ~~~powershell
 & $pythonExe ./scripts/score_volunteer_rates.py --baseline $protocol --external $externalProtocol --transfer $externalResults --output "$followup/gzd8-rate-sweep"
 & $cpuPython ./scripts/analyze_volunteer_previews.py --baseline $protocol --external $externalProtocol --transfer $externalResults --rates $rateIndex --output "$followup/gzd8-preview-policy"
+& $pythonExe ./scripts/benchmark_volunteer_preview.py --baseline $protocol --transfer $externalResults --policy $previewPolicy --output "$followup/gzd8-preview-timing"
 ~~~
 
-Set `$rateIndex` to the rate receipt printed by the first command. The second command exports the chart, plot data and per-seed results for both detectors.
+Set `$externalResults` to the JSON path printed by the external evaluator. Set `$rateIndex` and `$previewPolicy` to the JSON paths printed by the first and second commands, respectively. The second command exports the chart, plot data and per-seed results for both detectors. The third command measures native RGB reads through codec work, Arc inference and CPU ranking. It uses seed 17 and 256 sampled cutouts, with six review slots and 22 lossless fetches to match the full-pool fractions. It records five measured passes per profile after one warmup and excludes network transfer.
+
+The JPEG 55 plus 200 PNG policy used 16.56% of the full PNG payload and achieved 5.46% mean Recall@50, against 5.75% for PNG and 4.02% for JPEG 55 alone. Its gain over JPEG 55 remained uncertain. JPEG 95 preserved every withheld hit in the pooled-kNN original queues. [Rate and refetch results](COURSE_REPORT.md#exploratory-rate-and-lossless-refetch-results)
 
 ## Course handoff package
 
@@ -250,3 +253,5 @@ From the source repository, package the committed study after generating the que
 ~~~
 
 Pass `--volunteer-transfer` followed by the external protocol, results and independent recount JSON paths to include the separate external study evidence.
+
+Pass `--preview-policy` and optionally `--preview-timing` with their JSON paths to include the exploratory preview chart, per-seed tables and measured timing receipt.

@@ -15,7 +15,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 import pyarrow.parquet as pq
 
-from lossy_universe.artifacts import digest, fingerprint, read_json
+from lossy_universe.artifacts import digest, fingerprint, read_json, verify
 from lossy_universe.config import CONDITIONS
 
 
@@ -141,7 +141,8 @@ class AtlasLinks(HTMLParser):
                 self.anchors.add(unquote(url.fragment))
 
 
-def package(root, replay, recount, output, full_pair=None, volunteer_transfer=None):
+def package(root, replay, recount, output, full_pair=None, volunteer_transfer=None, preview_policy=None,
+            preview_timing=None):
     p = stage_files(root, "freeze", ("protocol.json",))["protocol.json"]
     protocol = read_json(p)
     study_id = protocol.pop("study_id")
@@ -184,6 +185,20 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
             or transfer_recount["status"] != "verified" or transfer_recount["results_sha256"] != digest(volunteer_transfer[1])
             or transfer_recount["queues_verified"] != len(transfer["rows"])):
             raise ValueError("External transfer evidence and independent recount must agree")
+    if preview_policy is not None:
+        policy = read_json(preview_policy)
+        receipt = verify(preview_policy.parent)
+        if (volunteer_transfer is None or policy["study_id"] != transfer["study_id"]
+            or receipt["inputs"]["external_report"] != digest(volunteer_transfer[1])
+            or receipt["outputs"]["preview_policy.json"] != digest(preview_policy)):
+            raise ValueError("Package the preview policy with the external result it reuses")
+    if preview_timing is not None:
+        timing = read_json(preview_timing)
+        receipt = verify(preview_timing.parent)
+        if (preview_policy is None or timing["study_id"] != policy["study_id"]
+            or receipt["inputs"]["policy_sha256"] != digest(preview_policy)
+            or receipt["outputs"]["preview_timing.json"] != digest(preview_timing)):
+            raise ValueError("Package preview timing with the policy it measures")
     figures = figure_sources(summary, protocol["config"], evaluation["ranks.parquet"], encodings)
     html = link_atlas(atlas["index.html"].read_text(encoding="utf-8"), figures, case_data)
     source = subprocess.run(["git", "archive", "--format=zip", "HEAD"], check=True, capture_output=True).stdout
@@ -214,6 +229,12 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
                 for name, path in zip(("external_protocol.json", "external_transfer.json", "independent_recount.json"),
                                       volunteer_transfer, strict=True):
                     bundle.write(path, f"evidence/external-transfer/{name}")
+            if preview_policy is not None:
+                for name in ("preview_policy.json", "rates_by_seed.parquet", "policies_by_seed.parquet",
+                             "external_rate_policy.png"):
+                    bundle.write(preview_policy.parent / name, f"evidence/preview-policy/{name}")
+            if preview_timing is not None:
+                bundle.write(preview_timing, "evidence/preview-policy/preview_timing.json")
             bundle.write(recount, "evidence/independent_queue_recount.json")
             bundle.write(replay_json, "evidence/queue-replay/queue_replay.json")
             bundle.write(members_csv, "evidence/queue-replay/queue_membership.csv")
@@ -241,8 +262,11 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--full-pair", type=Path)
     parser.add_argument("--volunteer-transfer", type=Path, nargs=3, metavar=("PROTOCOL", "RESULTS", "RECOUNT"))
+    parser.add_argument("--preview-policy", type=Path)
+    parser.add_argument("--preview-timing", type=Path)
     args = parser.parse_args()
-    package(args.study.resolve(), args.queue_replay, args.recount, args.output, args.full_pair, args.volunteer_transfer)
+    package(args.study.resolve(), args.queue_replay, args.recount, args.output, args.full_pair, args.volunteer_transfer,
+            args.preview_policy, args.preview_timing)
 
 
 if __name__ == "__main__":

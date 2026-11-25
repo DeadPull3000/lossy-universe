@@ -57,6 +57,22 @@ On original images, the class-normalized candidate gained 0.29 percentage points
 
 JPEG 15 reduced payload bytes by 97.47% versus PNG and reduced recall for both methods. Both loss intervals span five points. All six compressed queues fell below the chance threshold and retrieved only merging objects among their withheld hits. At the original familiar-validation thresholds, the pooled familiar alarm rate rose from 20.59% to 59.58% on the external pool. All 2,327 PNG pixel controls passed.
 
+### Exploratory rate and lossless-refetch results
+
+The same pool was scored at JPEG 95 and 55 after the JPEG 15 comparison. JPEG 95 retained every withheld object in the original pooled-kNN top-50 queues for all three seeds, using 34.99% of the PNG payload. JPEG 55 alone used 8.19% of the PNG payload. Its pooled-kNN loss interval stayed below five points, and none of the three JPEG 55 queues cleared the six-hit chance threshold.
+
+| Pooled-kNN policy | Recall@50 | Payload fraction of PNG for all | Recall loss with paired 95% interval (pp) |
+| --- | ---: | ---: | ---: |
+| PNG for all | 5.75% | 100.00% | Reference |
+| JPEG 95 for all | 5.75% | 34.99% | 0.00 (−0.29 to 1.15) |
+| JPEG 55 for all | 4.02% | 8.19% | 1.72 (−0.57 to 4.31) |
+| JPEG 55, then fetch 200 PNGs | 5.46% | 16.56% | 0.29 (−1.44 to 1.72) |
+| JPEG 15 for all | 1.15% | 2.53% | 4.60 (1.44 to 7.76) |
+
+The worked two-pass policy restored a majority of seeds above the chance threshold. It gained 1.44 points over JPEG 55 alone, with a paired interval from −0.86 to 4.02. Random selection at the same PNG byte caps averaged 3.74% recall. With JPEG 15 previews and 400 fetches, pooled-kNN recall reached only 2.30%, since the second pass can rerank only objects that entered the shortlist. The archive includes the exploratory chart and per-seed source tables.
+
+On a separate 256-cutout timing sample, the seed 17 Arc pipeline took a median 1.39 s with JPEG 55 alone, 1.55 s with JPEG 95, 1.76 s with JPEG 55 followed by 22 PNG fetches, and 4.49 s with PNG for all. Each total includes source reads, actual encoding and decoding, inference and ranking. The 22 fetches and six review slots approximate the full-pool fractions. Network transfer and request latency are outside these measurements.
+
 ## Local processing and modelled transfer
 
 The benchmark used the same 256 primary-pool candidates and the seed 17 model for every encoding. It ran five measured passes after warmup on Intel Arc with four Torch CPU threads. The native RGB memory map avoided repeatedly inflating the release’s gzip chunks, which each spanned 553 images. Stored replay read equivalent per-item payload files from a warmed cache.
