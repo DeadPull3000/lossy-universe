@@ -1,0 +1,10 @@
+external_study_id: 68fadc61ec0325e691941a77657f0b94aaf0ecc68524d7e97ef13dcee36d4d5d
+additional_rates: [jpeg_mild, jpeg_medium]
+preview_rates: [jpeg_mild, jpeg_medium, jpeg_strong]
+shortlist_sizes: [100, 200, 400]
+review_budget: 50
+worked_policy: {condition: jpeg_medium, shortlist: 200, method: knn}
+bootstrap_draws: 2000
+bootstrap_seed: 8403
+random_fetch_draws: 500
+random_fetch_seed: 14207
