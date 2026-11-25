@@ -151,6 +151,26 @@ The sender prepared the next batch while sending the current one. The receiver r
 
 Streaming reduced JPEG 95 median latency by 10% to 32%. At 100 Mbps, refetch was faster with buffering and JPEG 95 was faster with streaming. At 25 Mbps the streamed refetch retained its latency advantage. The refetch improvement at gigabit rates was small relative to run-to-run variation. For example, the serial refetch runs at 1,000 Mbps and 30 ms RTT ranged from 1.55 s to 2.97 s. The fastest pass sped up both sender read and encode and receiver decode and scoring while the paced write time stayed similar. All passes are retained in the receipt. [Streaming benchmark method](README.md#stream-the-two-shortlisted-transport-policies)
 
+## Original-image development rehearsal
+
+We withheld loose unbarred spirals from a separate development fit. These are a familiar Galaxy10 class in the frozen benchmark and serve as a proxy for unfamiliarity here. The three compact CNNs trained on the same capped seven-class sample and used disjoint validation objects for checkpoint selection. The shape and size baselines used those same training IDs. The candidates came from the other validation half and the withheld proxy class. This kept the sealed Galaxy10 and GZD-8 scoring objects outside the development comparison. [Rehearsal and reproduction](README.md#rehearse-original-image-detector-utility)
+
+The shape score uses the tenth-neighbour distance over standardized concentration and 180° asymmetry. Concentration is `5 log10(r80 / r20)` within a centered circular aperture of radius 0.375 image widths. Asymmetry is the sum of absolute differences under 180° rotation divided by twice the aperture flux. We used display luminance, subtracted the median in the 0.39–0.47-width annulus, and clipped negative residuals to zero. The size control uses the log of one plus the aperture pixel count above three annulus MAD-based noise scales or one display step, whichever is greater. Images with zero measurable aperture flux leave all method arms before fitting or scoring.
+
+Each Arc fit used 1,120 training and 625 checkpoint-selection images under the same six-epoch cap. The selected familiar-validation macro F1 values were 27.86%, 31.97%, and 36.19% in seed order. All 1,302 query images passed the exact PNG pixel control. The 5% pool retained every familiar candidate and sampled 48 of the 390 proxy positives, so it shares objects with the full rehearsal.
+
+| Method | Full rehearsal hits by seed | 5% pool hits by seed | 5% pool mean hits | 5% pool gain over shape, paired 95% interval in hits |
+| --- | --- | --- | ---: | ---: |
+| Uniform-review expectation | 14.98 expected | 2.50 expected | 2.50 | — |
+| Pooled kNN | 9, 16, 13 | 4, 6, 3 | 4.33 | +3.33 (−0.33 to 6.33) |
+| MSP | 10, 19, 19 | 2, 6, 6 | 4.67 | +3.67 (0.00 to 6.67) |
+| Shape kNN | 10 each | 1 each | 1.00 | Reference |
+| Size-only kNN | 7 each | 0 each | 0.00 | −1.00 (−3.00 to 0.00) |
+
+At 50 reviews, every observed queue was at or below the upper endpoint of its central random reference range, 21 hits for the full pool or six for the 5% pool. Both paired intervals for CNN gain over the shape score include zero. At 100 reviews on the 5% pool, seed 43 exceeded the nine-hit upper endpoint with both CNN scores. The 25-, 50- and 100-review results are archived with all ranked identities. The comparison measures one proxy morphology and a capped training recipe. The paired intervals condition on the fitted models and pool composition.
+
+The prospective capacity check used the prior GZD-8 cohort ledger. It found 3,198 eligible catalogue rows outside the recorded image decisions, pilot exclusions and frozen cohort. Barred spirals, tight and loose unbarred spirals, and edge-on galaxies without bulges all had zero remaining rows. This is an upper bound before new image checks, and it cannot support the previous ten-class mixture. The prospective original-image utility and compression-loss gates remain unevaluated.
+
 ## Local processing and modelled transfer
 
 The benchmark used the same 256 primary-pool candidates and the seed 17 model for every encoding. It ran five measured passes after warmup on Intel Arc with four Torch CPU threads. The native RGB memory map avoided repeatedly inflating the release’s gzip chunks, which each spanned 553 images. Stored replay read equivalent per-item payload files from a warmed cache.

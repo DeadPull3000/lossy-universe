@@ -24,6 +24,7 @@ After extraction, the [evidence index](evidence/index.json) lists the source rev
 | [Cohort size and rate–loss comparisons](evidence/revision/figures/cohort_rate.png) | [Cohort ledger](evidence/revision/cohort/cohort_ledger.parquet) · [Paired contrasts](evidence/revision/queue-audit/queue_audit.json) · [Preview policies](evidence/preview-policy/preview_policy.json) |
 | [Paired transport runs](evidence/revision/figures/transport_variability.png) | [All streamed and serial repeats](evidence/preview-policy/streamed_preview.json) |
 | [Bank and alarm calibration](evidence/calibration/bank_calibration_audit.json) | [Familiar validation scores](evidence/calibration/validation_scores.parquet) · [Alarm counts and ranking digests](evidence/calibration/alarm_matrix.parquet) · [Fixed query scores](evidence/matched-bank/paired_scores.parquet) |
+| [Development detector utility](evidence/proxy-utility/proxy_utility.json) | [Review metrics](evidence/proxy-utility/proxy_queue_metrics.parquet) · [Scoring and pool rows](evidence/proxy-utility/proxy_query_scores.parquet) · [Pool memberships](evidence/proxy-utility/proxy_pool_membership.parquet) |
 
 From the extracted directory, use the installed locked CPU environment to run a clean synthetic smoke.
 

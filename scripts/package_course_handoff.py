@@ -254,6 +254,13 @@ def evidence_index(bundle, revision, study_id, external_id, figures, revised):
                                    "evidence/matched-bank/paired_scores.parquet"],
                        "selector": {"query_encoding": "jpeg_strong",
                                     "keys": ["pool", "seed", "bank", "validation_encoding"]}})
+    if "evidence/proxy-utility/proxy_utility.json" in bundle.namelist():
+        claims.append({"claim": "Development-only detector utility comparison",
+                       "members": [f"evidence/proxy-utility/{name}" for name in (
+                           "proxy_utility.json", "proxy_pool_membership.parquet", "proxy_query_scores.parquet",
+                           "proxy_queue_metrics.parquet", "proxy_review_members.parquet", "run_manifest.json",
+                       )],
+                       "selector": {"pool": "proxy_p05", "budget": 50, "withheld_galaxy10_class": 7}})
     return {"schema": 1, "archive_revision": revision, "baseline_study_id": study_id,
             "external_study_id": external_id, "historical_run_timeline": "evidence/historical/timeline.json",
             "digest_verification": "python scripts/verify_course_evidence.py --archive PATH_TO_ZIP",
@@ -264,7 +271,7 @@ def evidence_index(bundle, revision, study_id, external_id, figures, revised):
 
 def package(root, replay, recount, output, full_pair=None, volunteer_transfer=None, preview_policy=None,
             preview_timing=None, preview_transport=None, streamed_preview=None, matched_bank_assessment=None,
-            revision_evidence=None, systems_pilots=None, bank_calibration_audit=None):
+            revision_evidence=None, systems_pilots=None, bank_calibration_audit=None, proxy_utility=None):
     p = stage_files(root, "freeze", ("protocol.json",))["protocol.json"]
     protocol = read_json(p)
     study_id = protocol.pop("study_id")
@@ -357,6 +364,17 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
             or receipt["inputs"]["paired_queries"] != digest(matched_bank_assessment.with_name("paired_scores.parquet"))
             or receipt["outputs"]["bank_calibration_audit.json"] != digest(bank_calibration_audit)):
             raise ValueError("Package the calibration audit with the exact matched-bank query scores")
+    if proxy_utility is not None:
+        proxy = read_json(proxy_utility)
+        receipt = verify(proxy_utility.parent)
+        if (proxy["baseline_study_id"] != study_id or proxy["designation"] != "development proxy"
+            or receipt["inputs"]["baseline"] != digest(p)
+            or receipt["outputs"].get(proxy_utility.name) != digest(proxy_utility)):
+            raise ValueError("Development utility evidence does not use the frozen familiar split")
+        if "cohort_manifest" in receipt["inputs"] and (
+            revision_evidence is None or receipt["inputs"]["cohort_manifest"] != digest(revision_evidence[0] / "run_manifest.json")
+        ):
+            raise ValueError("Package the fresh-capacity check with its verified GZD-8 cohort ledger")
     revised = []
     if revision_evidence is not None:
         if volunteer_transfer is None or streamed_preview is None or preview_policy is None:
@@ -431,6 +449,10 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
                 for name in ("bank_calibration_audit.json", "validation_scores.parquet",
                              "alarm_matrix.parquet", "run_manifest.json"):
                     bundle.write(bank_calibration_audit.parent / name, f"evidence/calibration/{name}")
+            if proxy_utility is not None:
+                for name in ("proxy_utility.json", "proxy_pool_membership.parquet", "proxy_query_scores.parquet",
+                             "proxy_queue_metrics.parquet", "proxy_review_members.parquet", "run_manifest.json"):
+                    bundle.write(proxy_utility.parent / name, f"evidence/proxy-utility/{name}")
             bundle.write(recount, "evidence/independent_queue_recount.json")
             bundle.write(replay_json, "evidence/queue-replay/queue_replay.json")
             bundle.write(members_csv, "evidence/queue-replay/queue_membership.csv")
@@ -484,10 +506,12 @@ def main():
     parser.add_argument("--revision-evidence", type=Path, nargs=3, metavar=("COHORT", "QUEUES", "FIGURES"))
     parser.add_argument("--systems-pilots", type=Path, nargs=2, metavar=("EXACT_SEARCH", "NPU"))
     parser.add_argument("--bank-calibration-audit", type=Path)
+    parser.add_argument("--proxy-utility", type=Path)
     args = parser.parse_args()
     package(args.study.resolve(), args.queue_replay, args.recount, args.output, args.full_pair, args.volunteer_transfer,
             args.preview_policy, args.preview_timing, args.preview_transport, args.streamed_preview,
-            args.matched_bank_assessment, args.revision_evidence, args.systems_pilots, args.bank_calibration_audit)
+            args.matched_bank_assessment, args.revision_evidence, args.systems_pilots, args.bank_calibration_audit,
+            args.proxy_utility)
 
 
 if __name__ == "__main__":

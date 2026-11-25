@@ -85,6 +85,8 @@ R4 reproduced all 24 archived alarm comparisons and filled the missing fit using
 
 **Exit evidence.** The prospective record contains the declared detector and comparator, evidence supporting both numerical gates, the independently frozen cohort, and per-seed hit counts against the random and simple references. Compression-aware retraining is a follow-up only after useful original retrieval and repeatable compressed loss. If warranted, cross training and query encodings at the same capacity and seeds and include a matched-bank-only arm.
 
+The development rehearsal compared the two CNN scores, shape and size-only controls on shared queues. At 5% proxy prevalence and 50 reviews, the CNNs averaged 4.33 and 4.67 hits, and no seed exceeded the six-hit random upper endpoint. The prospective phase remains open. The audited GZD-8 reserve has four empty familiar strata and cannot reproduce the prior mixture on fresh objects. [Development results and capacity evidence](COURSE_REPORT.md#original-image-development-rehearsal)
+
 ### R6. Harden and measure exact search
 
 - Keep reference mode available for replay and cache only against identified bank contents, row order, dtype and query preprocessing. Retain the existing tie and uneven-tile tests and add independent global-sort oracle cases for ties at the tenth neighbour and across tile boundaries, near ties, duplicate vectors with distinct IDs, a ten-row bank, tile size below `k`, partial final tiles and stale cache identity. Verify lower-ID tie resolution against every eligible tied neighbour.

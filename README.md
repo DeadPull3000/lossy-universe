@@ -312,6 +312,21 @@ Pass `--matched-bank-assessment` with the JPEG-matched bank assessment JSON alon
 
 Pass `--bank-calibration-audit` with the JSON printed by the CPU calibration audit to include the four fitted cells, shared-cutoff diagnostic and source validation scores alongside the exact matched-bank assessment.
 
+Pass `--proxy-utility` with the development assessment JSON to include its rankings, memberships and metrics. The evidence index identifies this comparison as development-only.
+
+### Rehearse original-image detector utility
+
+The development proxy withholds Galaxy10 class 7, loose unbarred spirals, from fitting. The cutouts are drawn from the frozen familiar train and validation split. The historical rehearsal's validation halves define model stopping and candidate roles, while the extension caps fitting effort and uses three bounded Arc fits. Every detector sees the same query IDs and learns any reference scaling from the same seven-class training subset. Exact PNG pixel checks cover each query. The analysis uses the full development mix and a deterministic approximately 5% proxy pool that retains every familiar query.
+
+~~~powershell
+& $pythonExe ./scripts/score_proxy_utility.py --baseline $protocol --output artifacts/revision
+& $cpuPython ./scripts/analyze_proxy_utility.py --baseline $protocol --scores $proxyScoreIndex --output artifacts/revision
+~~~
+
+Use the locked XPU interpreter for scoring and set `$proxyScoreIndex` to the JSON it prints. The CNN fits can resume at committed epoch checkpoints. The CPU assessor opens the proxy query labels, compares the three fitted seeds and calculates paired object intervals relative to the shape baseline. The shape baseline ranks by the tenth-neighbour distance in standardized concentration and 180° asymmetry. The size-only control uses the standardized log foreground-pixel area. Both are display-domain measurements. [Development results](COURSE_REPORT.md#original-image-development-rehearsal)
+
+Add `--cohort $cohortStage` to the CPU command to count available GZD-8 candidates separately from the proxy comparison. Use the verified cohort stage directory from the revised evidence workflow below.
+
 ### Reproduce the revised evidence
 
 Use the CPU environment and the original workspace receipts for the cohort, queue and figure stages. The cohort stage rechecks the pinned vote catalogue, recorded image decisions and frozen pixel digests. It publishes terminal decisions and the selected prefix at the final per-class quotas. Display brightness uses the frozen cohort's image-only median. Both the size and brightness strata are fixed independently of the scores.
