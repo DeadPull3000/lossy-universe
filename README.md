@@ -326,7 +326,7 @@ Pass `--bank-calibration-audit` with the JSON printed by the CPU calibration aud
 
 Pass `--proxy-utility` with the development assessment JSON to include its rankings, memberships and metrics. The evidence index identifies this comparison as development-only.
 
-Pass `--completion-evidence SEARCH TRACE PLAN COHORT VERDICT` with the five JSON receipts from the exact-search hardening, trace, fresh cohort planning, acquisition and verdict stages.
+Pass `--completion-evidence SEARCH TRACE PLAN COHORT VERDICT POLICY` with the six JSON receipts from the exact-search hardening, trace, fresh cohort planning, acquisition, verdict and conditional policy stages.
 
 ### Rehearse original-image detector utility
 
@@ -350,9 +350,10 @@ Use the prior GZD-8 cohort stage directory for `$cohortStage` and the pinned GZD
 & $cpuPython ./scripts/acquire_prospective_utility.py --study $study --plan $freshPlan --cohort $cohortStage --output artifacts/prospective-gzd5-amended --reuse-qualification $initialQualification --workers 6
 & $pythonExe ./scripts/score_prospective_utility.py --baseline $protocol --plan $freshPlan --cohort $freshProtocol --output artifacts/revision
 & $cpuPython ./scripts/evaluate_prospective_utility.py --plan $freshPlan --cohort $freshProtocol --scores $freshScoreIndex --output artifacts/revision
+& $pythonExe ./scripts/run_prospective_policy.py --baseline $protocol --plan $freshPlan --cohort $freshProtocol --scores $freshScoreIndex --verdict $freshVerdict --output artifacts/revision
 ~~~
 
-Set `$freshScoreIndex` to the path printed by scoring. Use the amended YAML for the final mixture rule and unchanged original-image and JPEG 95 criteria. [Image-only amendment](configs/extensions/r5-prospective-gzd5-amended.yaml)
+Set `$freshScoreIndex` and `$freshVerdict` to the paths printed by scoring and evaluation. The final command records the preregistered stop when the original gate misses and runs the locked JPEG 95 comparison if it passes. Use the amended YAML for the final mixture rule and unchanged original-image and JPEG 95 criteria. [Image-only amendment](configs/extensions/r5-prospective-gzd5-amended.yaml)
 
 ### Reproduce the revised evidence
 

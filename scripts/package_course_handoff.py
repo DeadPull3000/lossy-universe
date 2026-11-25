@@ -268,7 +268,7 @@ def evidence_index(bundle, revision, study_id, external_id, figures, revised):
                  "plan/pool_plan.json", "plan/acquisition_order.parquet", "cohort/external_protocol.json",
                  "cohort/custody.parquet", "prospective/prospective_utility.json", "prospective/query_scores.parquet",
                  "prospective/review_ranks.parquet", "prospective/paired_gains.parquet", "prospective/png_controls.parquet",
-                 "prospective/qualification_decisions.parquet",
+                 "prospective/qualification_decisions.parquet", "policy/prospective_policy.json",
              )], "selector": {"budget": 50, "primary_score": "msp"}},
             {"claim": "Independent search audit and matched resource measurements",
              "members": ["evidence/completion/search/exact_search_assessment.json", "tests/test_exact_search.py"]},
@@ -285,10 +285,10 @@ def evidence_index(bundle, revision, study_id, external_id, figures, revised):
 
 
 def final_evidence(paths, baseline, streaming):
-    search, trace, plan, cohort, verdict = paths
+    search, trace, plan, cohort, verdict, policy = paths
     reports, receipts = {}, {}
     out = []
-    for name, path in zip(("search", "transport", "plan", "cohort", "prospective"), paths, strict=True):
+    for name, path in zip(("search", "transport", "plan", "cohort", "prospective", "policy"), paths, strict=True):
         receipt = verify(path.parent)
         if receipt["outputs"].get(path.name) != digest(path):
             raise ValueError(f"Uncommitted final evidence at {path}")
@@ -303,7 +303,10 @@ def final_evidence(paths, baseline, streaming):
         or receipts["plan"]["baseline"] != base or receipts["cohort"]["plan_sha256"] != digest(plan)
         or receipts["prospective"]["baseline"] != base or receipts["prospective"]["plan"] != digest(plan)
         or receipts["prospective"]["cohort"] != digest(cohort)
-        or reports["prospective"]["study_id"] != reports["cohort"]["study_id"]):
+        or reports["prospective"]["study_id"] != reports["cohort"]["study_id"]
+        or receipts["policy"]["verdict"] != digest(verdict)
+        or reports["policy"]["study_id"] != reports["prospective"]["study_id"]
+        or reports["policy"]["original_gate_passed"] != reports["prospective"]["utility_gate"]["pass"]):
         raise ValueError("The final evidence artifacts do not share the planned sources")
     return out
 
@@ -554,7 +557,8 @@ def main():
     parser.add_argument("--systems-pilots", type=Path, nargs=2, metavar=("EXACT_SEARCH", "NPU"))
     parser.add_argument("--bank-calibration-audit", type=Path)
     parser.add_argument("--proxy-utility", type=Path)
-    parser.add_argument("--completion-evidence", type=Path, nargs=5, metavar=("SEARCH", "TRACE", "PLAN", "COHORT", "VERDICT"))
+    parser.add_argument("--completion-evidence", type=Path, nargs=6,
+                        metavar=("SEARCH", "TRACE", "PLAN", "COHORT", "VERDICT", "POLICY"))
     args = parser.parse_args()
     package(args.study.resolve(), args.queue_replay, args.recount, args.output, args.full_pair, args.volunteer_transfer,
             args.preview_policy, args.preview_timing, args.preview_transport, args.streamed_preview,

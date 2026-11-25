@@ -101,10 +101,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--evidence", type=Path, default=Path("evidence/completion"))
     args = parser.parse_args()
-    for name in ("search", "transport", "plan", "cohort", "prospective"):
+    for name in ("search", "transport", "plan", "cohort", "prospective", "policy"):
         verify(args.evidence / name)
     root = args.evidence
     scores, draws, gate = verify_decision(root)
+    policy = read_json(root / "policy/prospective_policy.json")
+    if (policy["original_gate_passed"] != gate
+        or (gate and policy["status"] != "evaluated")
+        or (not gate and (policy["status"] != "closed_by_preregistered_stop" or policy["compressed_partitions_scored"] != 0))):
+        raise ValueError("The JPEG policy branch disagrees with the locked decision")
     traces = verify_transport(root / "transport/transport_traces.json")
     search = read_json(root / "search/exact_search_assessment.json")
     total = sum(row["objects"] for row in search["partitions"])
