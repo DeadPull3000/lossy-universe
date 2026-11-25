@@ -1,0 +1,17 @@
+study_id: 963a21033bf1a752864ccec14a9505ad5ae98c20b9be3ed2cbb73faa8872aebf
+scorer: msp
+candidate_count: 400
+review_budget: 50
+seeds: [17, 43, 101]
+conditions: [png, jpeg_mild]
+batch_size: 32
+link:
+  mbps: 100
+  rtt_ms: 30
+delivery: serial_encode_on_request
+warmup_pairs_per_seed: 1
+measured_pairs_per_seed: 4
+primary_contrast: png_minus_jpeg95_request_start_to_ranked_queue
+practical_advantage_ns: 500000000
+minimum_faster_jpeg_pairs: 9
+score_max_absolute_error: 0.000001
