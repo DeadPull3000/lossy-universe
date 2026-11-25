@@ -28,7 +28,7 @@ def inputs_ok(run, plan_path, external_path):
     declared = {str(row["class_id"]): row["planned_count"] for row in plan["strata"]}
     mixture = external["class_counts"]
     design = plan["inputs"]["design"]
-    if plan["inputs"].get("image_only_amendment"):
+    if plan["inputs"].get("image_only_amendment") or plan["inputs"].get("prior_exclusion_journal_sha256"):
         mixture_matches = (mixture.keys() == declared.keys() and sum(mixture.values()) == plan["target_total"]
                            and all(mixture[str(label)] == declared[str(label)] for label in (0, 1))
                            and all(mixture[str(label)] >= design["minimum_familiar_per_class"] for label in FAMILIAR))

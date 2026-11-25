@@ -13,6 +13,7 @@ from filelock import FileLock
 from acquire_volunteer_pool import examine, qualified_rows, verify_plan, write_freeze
 from lossy_universe.artifacts import digest, fingerprint, read_json, read_table, verify
 from package_course_handoff import stage_files
+from plan_gzd8_replication import journal_decisions
 from plan_prospective_utility import historical_exclusions
 from plan_volunteer_holdout import quotas
 from volunteer_image_rules import IMAGE_RULES
@@ -42,8 +43,11 @@ def acquisition(args):
     targets = locked.copy()
     design = plan["inputs"]["design"]
     amendment = plan["inputs"].get("image_only_amendment")
+    replication = plan["inputs"].get("prior_exclusion_journal_sha256")
     if bool(amendment) != bool(args.reuse_qualification):
         raise ValueError("The earlier qualification database is required for the registered amendment")
+    if bool(replication) != bool(args.exclude_qualification):
+        raise ValueError("The declared earlier journal is required for replication exclusions")
     if verify(args.plan.parent)["outputs"].get(args.plan.name) != digest(args.plan):
         raise ValueError("The acquisition choice must be a committed prospective plan")
     baseline = stage_files(args.study.resolve(), "freeze", ("protocol.json",))["protocol.json"]
@@ -53,6 +57,10 @@ def acquisition(args):
     historic = historical_exclusions(args.cohort)
     known_pixels = {row["pixel_sha256"] for row in historic if row["pixel_sha256"]}
     known_sources = {row["source_sha256"] for row in historic if row["source_sha256"]}
+    if replication:
+        prior = journal_decisions(args.exclude_qualification, replication)
+        known_pixels.update(row["pixel_sha256"] for row in prior.values() if row.get("pixel_sha256"))
+        known_sources.update(row["source_sha256"] for row in prior.values() if row.get("source_sha256"))
     audit_images = stage_files(args.study.resolve(), "audit", ("images.parquet",))["images.parquet"]
     known_pixels.update(row["pixel_sha256"] for row in read_table(audit_images, ("sample_id",)))
     cache = output / "cache"
@@ -89,7 +97,7 @@ def acquisition(args):
             qualified = qualified_rows(groups, decisions, known_pixels)
             remaining = {label: [row for row in group if row["catalog_id"] not in decisions]
                          for label, group in groups.items()}
-            if amendment:
+            if amendment or replication:
                 capacity = {label: min(len(qualified[label]) + len(remaining[label]),
                                        int(len(group) * design["maximum_initial_fraction_of_available"]))
                             for label, group in groups.items()}
@@ -104,7 +112,8 @@ def acquisition(args):
                 break
             jobs = []
             limit = min(args.workers, args.max_attempts - attempted)
-            for label in sorted(needs):
+            scan_order = sorted(needs, key=lambda label: (len(groups[label]), label)) if replication else sorted(needs)
+            for label in scan_order:
                 pending = remaining[label]
                 if needs[label] > len(pending):
                     raise ValueError(f"Image qualification exhausted class {label} under the fixed mixture")
@@ -142,6 +151,7 @@ def main():
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--reuse-qualification", type=Path)
+    parser.add_argument("--exclude-qualification", type=Path)
     parser.add_argument("--max-attempts", type=int, default=800)
     args = parser.parse_args()
     if not 1 <= args.workers <= 8 or args.max_attempts < 1:
