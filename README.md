@@ -268,6 +268,8 @@ Compare JPEG 95 and JPEG 55 with PNG refetch in both whole-response and streamin
 
 Set `$previewTransport` to the JSON path printed by the original TCP run. Both modes must match the historical final queue, request count, image payload and framing bytes. Time the complete pass for the comparison because individual stage intervals overlap in streaming mode.
 
+JPEG 95 had lower streamed latency than the refetch policy at 100 and 1,000 Mbps, while refetch remained faster at 25 Mbps. The gigabit refetch timing varied more than the median streaming gain. The receipt retains all measured passes. [Matched streaming timings](COURSE_REPORT.md#matched-streaming-follow-up)
+
 ## Course handoff package
 
 From the source repository, package the committed study after generating the queue replay and independent recount. The archive includes the [demo walkthrough](DEMO.md) and source tables for all five atlas charts. The packaging command verifies the frozen stage digests and the atlas links.
@@ -281,3 +283,5 @@ Pass `--volunteer-transfer` followed by the external protocol, results and indep
 Pass `--preview-policy` and optionally `--preview-timing` with their JSON paths to include the exploratory preview chart, per-seed tables and measured timing receipt.
 
 Pass `--preview-transport` with the TCP timing JSON alongside its matching `--preview-timing` receipt to include the controlled link measurements.
+
+Pass `--streamed-preview` with the matched serial and streaming JSON to include the comparison with its `--preview-transport` evidence.

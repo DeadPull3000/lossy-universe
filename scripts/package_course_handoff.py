@@ -142,7 +142,7 @@ class AtlasLinks(HTMLParser):
 
 
 def package(root, replay, recount, output, full_pair=None, volunteer_transfer=None, preview_policy=None,
-            preview_timing=None, preview_transport=None):
+            preview_timing=None, preview_transport=None, streamed_preview=None):
     p = stage_files(root, "freeze", ("protocol.json",))["protocol.json"]
     protocol = read_json(p)
     study_id = protocol.pop("study_id")
@@ -207,6 +207,14 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
             or receipt["inputs"]["local_timing_sha256"] != digest(preview_timing)
             or receipt["outputs"]["preview_transport.json"] != digest(preview_transport)):
             raise ValueError("Package transport timing with its matched local timing receipt")
+    if streamed_preview is not None:
+        streaming = read_json(streamed_preview)
+        receipt = verify(streamed_preview.parent)
+        if (preview_transport is None or streaming["study_id"] != transport["study_id"]
+            or streaming["sample_ids"] != transport["sample_ids"]
+            or receipt["inputs"]["transport_sha256"] != digest(preview_transport)
+            or receipt["outputs"]["streamed_preview.json"] != digest(streamed_preview)):
+            raise ValueError("Package streaming timings with their matched transport evidence")
     figures = figure_sources(summary, protocol["config"], evaluation["ranks.parquet"], encodings)
     html = link_atlas(atlas["index.html"].read_text(encoding="utf-8"), figures, case_data)
     source = subprocess.run(["git", "archive", "--format=zip", "HEAD"], check=True, capture_output=True).stdout
@@ -245,6 +253,8 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
                 bundle.write(preview_timing, "evidence/preview-policy/preview_timing.json")
             if preview_transport is not None:
                 bundle.write(preview_transport, "evidence/preview-policy/preview_transport.json")
+            if streamed_preview is not None:
+                bundle.write(streamed_preview, "evidence/preview-policy/streamed_preview.json")
             bundle.write(recount, "evidence/independent_queue_recount.json")
             bundle.write(replay_json, "evidence/queue-replay/queue_replay.json")
             bundle.write(members_csv, "evidence/queue-replay/queue_membership.csv")
@@ -275,9 +285,10 @@ def main():
     parser.add_argument("--preview-policy", type=Path)
     parser.add_argument("--preview-timing", type=Path)
     parser.add_argument("--preview-transport", type=Path)
+    parser.add_argument("--streamed-preview", type=Path)
     args = parser.parse_args()
     package(args.study.resolve(), args.queue_replay, args.recount, args.output, args.full_pair, args.volunteer_transfer,
-            args.preview_policy, args.preview_timing, args.preview_transport)
+            args.preview_policy, args.preview_timing, args.preview_transport, args.streamed_preview)
 
 
 if __name__ == "__main__":

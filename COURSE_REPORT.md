@@ -88,6 +88,19 @@ Refetch was faster than JPEG 95 at 25 and 100 Mbps and slower at 1,000 Mbps. It 
 
 Observed medians exceeded the additive prediction from local time, configured RTT and application bytes by 0.51 to 1.78 s. The local benchmark interleaves codec and scoring work by batch. The TCP benchmark groups sender encoding and receiver decoding and scoring into separate phases. The difference therefore measures the cost of the whole execution path and cannot isolate socket overhead. The experiment uses one host and excludes connection setup and TCP/IP headers. [Transport method](README.md#measure-preview-policies-over-a-controlled-tcp-link)
 
+### Matched streaming follow-up
+
+The sender prepared the next batch while sending the current one. The receiver read ahead by one batch while scoring the current batch. Both modes used the same 256 cutouts, seed 17, 22 refetches and four paced TCP settings. The run interleaved both modes and policies, with one warmup and three measured passes per setting. All 48 measured passes matched the historical final queue, request count and application bytes.
+
+| Link setting | JPEG 95 serial | JPEG 95 streamed | Refetch serial | Refetch streamed |
+| --- | ---: | ---: | ---: | ---: |
+| 25 Mbps, 30 ms RTT | 6.60 s | 4.46 s | 4.89 s | 3.90 s |
+| 100 Mbps, 30 ms RTT | 3.61 s | 2.51 s | 3.43 s | 3.17 s |
+| 1,000 Mbps, 30 ms RTT | 2.67 s | 2.37 s | 2.95 s | 2.88 s |
+| 1,000 Mbps, 150 ms RTT | 2.83 s | 2.55 s | 3.17 s | 3.13 s |
+
+Streaming reduced JPEG 95 median latency by 10% to 32%. At 100 Mbps, refetch was faster with buffering and JPEG 95 was faster with streaming. At 25 Mbps the streamed refetch retained its latency advantage. The refetch improvement at gigabit rates was small relative to run-to-run variation. For example, the serial refetch runs at 1,000 Mbps and 30 ms RTT ranged from 1.55 s to 2.97 s. The fastest pass sped up both sender read and encode and receiver decode and scoring while the paced write time stayed similar. All passes are retained in the receipt. [Streaming benchmark method](README.md#stream-the-two-shortlisted-transport-policies)
+
 ## Local processing and modelled transfer
 
 The benchmark used the same 256 primary-pool candidates and the seed 17 model for every encoding. It ran five measured passes after warmup on Intel Arc with four Torch CPU threads. The native RGB memory map avoided repeatedly inflating the release’s gzip chunks, which each spanned 553 images. Stored replay read equivalent per-item payload files from a warmed cache.
