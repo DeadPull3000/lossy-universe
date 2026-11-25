@@ -261,6 +261,21 @@ def evidence_index(bundle, revision, study_id, external_id, figures, revised):
                            "proxy_queue_metrics.parquet", "proxy_review_members.parquet", "run_manifest.json",
                        )],
                        "selector": {"pool": "proxy_p05", "budget": 50, "withheld_galaxy10_class": 7}})
+    if "evidence/completion/prospective/prospective_utility.json" in bundle.namelist():
+        claims.extend([
+            {"claim": "Prospective GZD-5 original-image utility decision",
+             "members": [f"evidence/completion/{name}" for name in (
+                 "plan/pool_plan.json", "plan/acquisition_order.parquet", "cohort/external_protocol.json",
+                 "cohort/custody.parquet", "prospective/prospective_utility.json", "prospective/query_scores.parquet",
+                 "prospective/review_ranks.parquet", "prospective/paired_gains.parquet", "prospective/png_controls.parquet",
+                 "prospective/qualification_decisions.parquet",
+             )], "selector": {"budget": 50, "primary_score": "msp"}},
+            {"claim": "Independent search audit and matched resource measurements",
+             "members": ["evidence/completion/search/exact_search_assessment.json", "tests/test_exact_search.py"]},
+            {"claim": "Online shortlist and paired loopback timing replay",
+             "members": ["evidence/completion/transport/transport_traces.json", "scripts/trace_preview_transport.py"],
+             "selector": {"mbps": 100, "rtt_ms": 30}},
+        ])
     return {"schema": 1, "archive_revision": revision, "baseline_study_id": study_id,
             "external_study_id": external_id, "historical_run_timeline": "evidence/historical/timeline.json",
             "digest_verification": "python scripts/verify_course_evidence.py --archive PATH_TO_ZIP",
@@ -269,9 +284,34 @@ def evidence_index(bundle, revision, study_id, external_id, figures, revised):
             "claims": claims, "members_sha256": member_digests(bundle)}
 
 
+def final_evidence(paths, baseline, streaming):
+    search, trace, plan, cohort, verdict = paths
+    reports, receipts = {}, {}
+    out = []
+    for name, path in zip(("search", "transport", "plan", "cohort", "prospective"), paths, strict=True):
+        receipt = verify(path.parent)
+        if receipt["outputs"].get(path.name) != digest(path):
+            raise ValueError(f"Uncommitted final evidence at {path}")
+        reports[name] = read_json(path)
+        receipts[name] = receipt["inputs"]
+        for file in (*receipt["outputs"], "run_manifest.json"):
+            out.append((f"evidence/completion/{name}/{file}", path.parent / file))
+    base = digest(baseline)
+    study_id = read_json(baseline)["study_id"]
+    if (reports["search"]["study_id"] != study_id or receipts["search"]["baseline"] != base
+        or receipts["transport"]["baseline"] != base or receipts["transport"]["historical"] != digest(streaming)
+        or receipts["plan"]["baseline"] != base or receipts["cohort"]["plan_sha256"] != digest(plan)
+        or receipts["prospective"]["baseline"] != base or receipts["prospective"]["plan"] != digest(plan)
+        or receipts["prospective"]["cohort"] != digest(cohort)
+        or reports["prospective"]["study_id"] != reports["cohort"]["study_id"]):
+        raise ValueError("The final evidence artifacts do not share the planned sources")
+    return out
+
+
 def package(root, replay, recount, output, full_pair=None, volunteer_transfer=None, preview_policy=None,
             preview_timing=None, preview_transport=None, streamed_preview=None, matched_bank_assessment=None,
-            revision_evidence=None, systems_pilots=None, bank_calibration_audit=None, proxy_utility=None):
+            revision_evidence=None, systems_pilots=None, bank_calibration_audit=None, proxy_utility=None,
+            completion_evidence=None):
     p = stage_files(root, "freeze", ("protocol.json",))["protocol.json"]
     protocol = read_json(p)
     study_id = protocol.pop("study_id")
@@ -382,6 +422,11 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
         revised = revision_directories(revision_evidence, p, volunteer_transfer[1], streamed_preview, preview_policy)
     if systems_pilots is not None and any(read_json(path)["study_id"] != study_id for path in systems_pilots):
         raise ValueError("Systems pilot does not match the frozen study")
+    completed = []
+    if completion_evidence is not None:
+        if streamed_preview is None:
+            raise ValueError("Package final evidence with the archived streaming comparison")
+        completed = final_evidence(completion_evidence, p, streamed_preview)
     timeline = historical_timeline(root, study_id, protocol)
     figures = figure_sources(summary, protocol["config"], evaluation["ranks.parquet"], encodings)
     html = link_atlas(atlas["index.html"].read_text(encoding="utf-8"), figures, case_data)
@@ -460,6 +505,8 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
                 bundle.write(path, f"evidence/development/{name}")
             for name, path in revised:
                 bundle.write(path, name.as_posix())
+            for name, path in completed:
+                bundle.write(path, name)
             if systems_pilots is not None:
                 for name, path in zip(("exact_search", "npu"), systems_pilots, strict=True):
                     bundle.write(path, f"evidence/systems/{name}.json")
@@ -507,11 +554,12 @@ def main():
     parser.add_argument("--systems-pilots", type=Path, nargs=2, metavar=("EXACT_SEARCH", "NPU"))
     parser.add_argument("--bank-calibration-audit", type=Path)
     parser.add_argument("--proxy-utility", type=Path)
+    parser.add_argument("--completion-evidence", type=Path, nargs=5, metavar=("SEARCH", "TRACE", "PLAN", "COHORT", "VERDICT"))
     args = parser.parse_args()
     package(args.study.resolve(), args.queue_replay, args.recount, args.output, args.full_pair, args.volunteer_transfer,
             args.preview_policy, args.preview_timing, args.preview_transport, args.streamed_preview,
             args.matched_bank_assessment, args.revision_evidence, args.systems_pilots, args.bank_calibration_audit,
-            args.proxy_utility)
+            args.proxy_utility, args.completion_evidence)
 
 
 if __name__ == "__main__":

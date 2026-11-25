@@ -25,6 +25,9 @@ After extraction, the [evidence index](evidence/index.json) lists the source rev
 | [Paired transport runs](evidence/revision/figures/transport_variability.png) | [All streamed and serial repeats](evidence/preview-policy/streamed_preview.json) |
 | [Bank and alarm calibration](evidence/calibration/bank_calibration_audit.json) | [Familiar validation scores](evidence/calibration/validation_scores.parquet) · [Alarm counts and ranking digests](evidence/calibration/alarm_matrix.parquet) · [Fixed query scores](evidence/matched-bank/paired_scores.parquet) |
 | [Development detector utility](evidence/proxy-utility/proxy_utility.json) | [Review metrics](evidence/proxy-utility/proxy_queue_metrics.parquet) · [Scoring and pool rows](evidence/proxy-utility/proxy_query_scores.parquet) · [Pool memberships](evidence/proxy-utility/proxy_pool_membership.parquet) |
+| [Prospective original-image decision](evidence/completion/prospective/prospective_utility.json) | [Locked plan](evidence/completion/plan/pool_plan.json) · [Qualification ledger](evidence/completion/prospective/qualification_decisions.parquet) · [Frozen ranked scores](evidence/completion/prospective/review_ranks.parquet) |
+| [Exact-search hardening and memory](evidence/completion/search/exact_search_assessment.json) | [Independent oracle tests](tests/test_exact_search.py) |
+| [Paired 100 Mbps online requests](evidence/completion/transport/transport_traces.json) | [Request replay and timing checks](scripts/verify_research_completion.py) |
 
 From the extracted directory, use the installed locked CPU environment to run a clean synthetic smoke.
 
@@ -42,3 +45,9 @@ $pythonExe = Join-Path $PWD '.venv/Scripts/python.exe'
 ~~~
 
 The new result matches the bundled replay JSON and queue membership CSV when run with the locked dependency versions. Check the two file digests against the receipt and [evidence index](evidence/index.json). Full real-image inference uses the original workstation’s frozen artifact tree and release. [Original-study instructions](README.md#inspect-the-completed-study)
+
+Use the same extracted CPU environment for the final independent recount. It needs only the tables in the archive.
+
+~~~powershell
+& $pythonExe ./scripts/verify_research_completion.py
+~~~

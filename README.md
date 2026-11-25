@@ -152,6 +152,12 @@ The verification matched every distance, neighbour identity, rank and alarm on a
 
 CPU scoring includes feature normalization, exact search and score assembly. Whole-pass medians improved by 2.03× and 1.30× on this workstation. The pilot uses a separate entry point and binds its receipt to the frozen study ID.
 
+The hardening run checks the frozen score tables again and times both methods on identical saved embeddings, then repeats the whole-pass measurement. It measures peak Python and registered NumPy allocations in separate runs and reports resident prepared-bank arrays separately. The global-sort oracle in the test suite computes distances directly. Run with the locked XPU interpreter because the whole-pass portion uses the frozen Arc model.
+
+~~~powershell
+& $pythonExe ./scripts/assess_exact_search.py --baseline $protocol --output artifacts/revision
+~~~
+
 ## Exploratory JPEG 15 queue replay
 
 The replay uses the frozen primary-pool rank table and atlas summary. It validates the two observed endpoints, swaps scores by candidate group and then reranks at the same budget. Each run saves the four top-50 queues for every seed and a JSON receipt with paired intervals. Run it on CPU from either the extracted course archive or the repository by substituting the corresponding committed artifact paths.
@@ -292,6 +298,12 @@ Set `$previewTransport` to the JSON path printed by the original TCP run. Both m
 
 JPEG 95 had lower streamed latency than the refetch policy at 100 and 1,000 Mbps, while refetch remained faster at 25 Mbps. The gigabit refetch timing varied more than the median streaming gain. The receipt retains all measured passes. [Matched streaming timings](COURSE_REPORT.md#matched-streaming-follow-up)
 
+The follow-up runs eight paired passes at 100 Mbps and 30 ms RTT, with recorded first-pass scores, actual request IDs, ranking barriers and bytes. Use the matched streaming JSON for `$streaming`. Both policies run online. The verifier reconstructs and checks the requests offline. Startup passes remain separate and the OS file cache is unmanaged.
+
+~~~powershell
+& $pythonExe ./scripts/trace_preview_transport.py --baseline $protocol --transfer $externalResults --historical $streaming --output artifacts/revision
+~~~
+
 ## Course handoff package
 
 From the source repository, package the committed study after generating the queue replay and independent recount. The archive includes the [demo walkthrough](DEMO.md) and source tables for all five atlas charts. The packaging command verifies the frozen stage digests and the atlas links.
@@ -314,6 +326,8 @@ Pass `--bank-calibration-audit` with the JSON printed by the CPU calibration aud
 
 Pass `--proxy-utility` with the development assessment JSON to include its rankings, memberships and metrics. The evidence index identifies this comparison as development-only.
 
+Pass `--completion-evidence SEARCH TRACE PLAN COHORT VERDICT` with the five JSON receipts from the exact-search hardening, trace, fresh cohort planning, acquisition and verdict stages.
+
 ### Rehearse original-image detector utility
 
 The development proxy withholds Galaxy10 class 7, loose unbarred spirals, from fitting. The cutouts are drawn from the frozen familiar train and validation split. The historical rehearsal's validation halves define model stopping and candidate roles, while the extension caps fitting effort and uses three bounded Arc fits. Every detector sees the same query IDs and learns any reference scaling from the same seven-class training subset. Exact PNG pixel checks cover each query. The analysis uses the full development mix and a deterministic approximately 5% proxy pool that retains every familiar query.
@@ -326,6 +340,19 @@ The development proxy withholds Galaxy10 class 7, loose unbarred spirals, from f
 Use the locked XPU interpreter for scoring and set `$proxyScoreIndex` to the JSON it prints. The CNN fits can resume at committed epoch checkpoints. The CPU assessor opens the proxy query labels, compares the three fitted seeds and calculates paired object intervals relative to the shape baseline. The shape baseline ranks by the tenth-neighbour distance in standardized concentration and 180° asymmetry. The size-only control uses the standardized log foreground-pixel area. Both are display-domain measurements. [Development results](COURSE_REPORT.md#original-image-development-rehearsal)
 
 Add `--cohort $cohortStage` to the CPU command to count available GZD-8 candidates separately from the proxy comparison. Use the verified cohort stage directory from the revised evidence workflow below.
+
+### Run the fresh GZD-5 original-image test
+
+Use the prior GZD-8 cohort stage directory for `$cohortStage` and the pinned GZD-5 volunteer release on disk. The first command checks positions against the original Galaxy10 release and previously inspected GZD-8 objects and writes a fixed acquisition order. Use the printed plan and protocol JSON paths for `$freshPlan` and `$freshProtocol`. The downloader resumes its SQLite ledger and checks the selected source files before committing the frozen study. Scoring uses the locked XPU interpreter and the label-free inference file. Evaluation opens the custody table after the three score receipts verify.
+
+~~~powershell
+& $cpuPython ./scripts/plan_prospective_utility.py --study $study --catalog "$followup/gz_decals_volunteers_5.parquet" --cohort $cohortStage --output artifacts/revision
+& $cpuPython ./scripts/acquire_prospective_utility.py --study $study --plan $freshPlan --cohort $cohortStage --output artifacts/prospective-gzd5 --workers 6
+& $pythonExe ./scripts/score_prospective_utility.py --baseline $protocol --plan $freshPlan --cohort $freshProtocol --output artifacts/revision
+& $cpuPython ./scripts/evaluate_prospective_utility.py --plan $freshPlan --cohort $freshProtocol --scores $freshScoreIndex --output artifacts/revision
+~~~
+
+Set `$freshScoreIndex` to the path printed by scoring. Use the preregistered YAML for the two original-image criteria and the conditional JPEG 95 design. [Prospective study design](configs/extensions/r5-prospective-gzd5.yaml)
 
 ### Reproduce the revised evidence
 

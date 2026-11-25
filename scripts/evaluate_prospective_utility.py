@@ -2,7 +2,10 @@
 
 import argparse
 from collections import Counter
+from contextlib import closing
+import json
 from pathlib import Path
+import sqlite3
 
 import numpy as np
 from scipy.stats import hypergeom
@@ -15,6 +18,41 @@ from lossy_universe.evaluation import occurrence_hits, random_reference
 from evaluate_volunteer_transfer import hash_script
 from replay_queue import resample_counts
 from score_volunteer_rates import find_stage
+
+
+def qualification_history(protocol_path, protocol, plan_path, custody):
+    acquisition = protocol_path.resolve().parents[2] / "progress.sqlite"
+    original_digest = digest(acquisition)
+    core_fields = ("baseline_study_id", "plan_id", "plan_sha256", "previous_cohort", "image_rules",
+                   "image_rules_sha256", "scripts")
+    run_key = fingerprint({key: protocol[key] for key in core_fields})
+    with closing(sqlite3.connect(acquisition.as_uri() + "?mode=ro", uri=True)) as database:
+        if database.execute("SELECT id FROM run").fetchall() != [(run_key,)]:
+            raise ValueError("Qualification database is from a different locked acquisition")
+        decisions = {key: json.loads(result) for key, result in database.execute("SELECT id,result FROM images")}
+    if digest(acquisition) != original_digest:
+        raise ValueError("Qualification database changed while the verdict was being assembled")
+    table = read_table(plan_path.with_name("acquisition_order.parquet"), ("catalog_id",))
+    orders = {row["catalog_id"]: row for row in table}
+    kept = {row["catalog_id"]: row for row in custody}
+    if not kept.keys() <= decisions.keys() <= orders.keys():
+        raise ValueError("The frozen membership differs from the recorded candidate inspection")
+    inference = {row["object_id"]: row for row in
+                 read_table(protocol_path.with_name("inference.parquet"), ("object_id",))}
+    history = []
+    for key, decision in sorted(decisions.items()):
+        selected = key in kept
+        entry = orders[key]
+        if selected:
+            saved = inference[kept[key]["object_id"]]
+            if (decision["status"] != "qualified" or kept[key]["class_id"] != entry["class_id"]
+                or any(decision[field] != saved[field] for field in ("source_sha256", "pixel_sha256"))):
+                raise ValueError(f"Selected object does not match acquisition history for {key}")
+        history.append({"catalog_id": key, "class_id": entry["class_id"], "order_within_class": entry["order_within_class"],
+                        "selected": selected, "status": decision["status"], "reason": decision.get("reason"),
+                        "source_sha256": decision.get("source_sha256"), "pixel_sha256": decision.get("pixel_sha256"),
+                        "historical_size_pass": decision.get("historical_size_pass")})
+    return history, original_digest
 
 
 def evaluate(ids, labels, scores, design):
@@ -103,20 +141,26 @@ def main():
     shape, _ = find_stage(root, "prospective-shape", index["shape"])
     design = plan["inputs"]["design"]
     result, members, draws = evaluate(ids, labels, score_by_seed, design)
+    acquisition, acquisition_digest = qualification_history(args.cohort, cohort, args.plan, rows)
     sources = {"baseline": index["baseline"], "plan": digest(args.plan), "cohort": digest(args.cohort),
-               "scores": digest(args.scores), "script": hash_script(Path(__file__).name),
+               "scores": digest(args.scores), "qualification_db": acquisition_digest,
+               "script": hash_script(Path(__file__).name),
                "resampling_helper": hash_script("replay_queue.py")}
 
     def build(out):
         write_table(out / "review_ranks.parquet", members, ("seed", "method", "rank"))
         write_table(out / "query_scores.parquet", raw, ("seed", "object_id"))
         write_table(out / "png_controls.parquet", controls, ("object_id",))
+        write_table(out / "qualification_decisions.parquet", acquisition, ("catalog_id",))
         write_table(out / "paired_gains.parquet", [{"draw": i, "mean_gain_hits": float(value)}
                                                   for i, value in enumerate(draws)], ("draw",))
         save_json(out / "prospective_utility.json", result | {
             "study_id": cohort["study_id"], "baseline_study_id": cohort["baseline_study_id"],
             "design": design, "label_catalogue": plan["inputs"]["catalog"],
             "locked_mixture": cohort["class_counts"], "png_verified": len(controls),
+            "image_qualification": {"recorded_terminal_decisions": len(acquisition),
+                                    "status_counts": dict(Counter(row["status"] for row in acquisition)),
+                                    "rejection_reasons": dict(Counter(row["reason"] for row in acquisition if row["reason"]))},
             "shape_training": read_json(shape / "fit_counts.json"),
             "shape_queries_without_measurable_flux": index["shape_invalid_query_count"],
             "score_index_sha256": fingerprint(index),
