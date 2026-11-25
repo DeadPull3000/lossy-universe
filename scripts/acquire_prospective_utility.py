@@ -41,7 +41,11 @@ def acquisition(args):
     run_key = fingerprint(inputs)
     attempted = 0
     blocked = set()
-    with FileLock(output / "acquire.lock", timeout=0), closing(sqlite3.connect(output / "progress.sqlite")) as db, +            ThreadPoolExecutor(max_workers=args.workers) as pool:
+    with (
+        FileLock(output / "acquire.lock", timeout=0),
+        closing(sqlite3.connect(output / "progress.sqlite")) as db,
+        ThreadPoolExecutor(max_workers=args.workers) as pool,
+    ):
         db.execute("CREATE TABLE IF NOT EXISTS run (id TEXT PRIMARY KEY)")
         db.execute("CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY, result TEXT NOT NULL)")
         existing = db.execute("SELECT id FROM run").fetchall()
