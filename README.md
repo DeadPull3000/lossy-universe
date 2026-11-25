@@ -343,16 +343,16 @@ Add `--cohort $cohortStage` to the CPU command to count available GZD-8 candidat
 
 ### Run the fresh GZD-5 original-image test
 
-Use the prior GZD-8 cohort stage directory for `$cohortStage` and the pinned GZD-5 volunteer release on disk. The first command checks positions against the original Galaxy10 release and previously inspected GZD-8 objects and writes a fixed acquisition order. Use the printed plan and protocol JSON paths for `$freshPlan` and `$freshProtocol`. The downloader resumes its SQLite ledger and checks the selected source files before committing the frozen study. Scoring uses the locked XPU interpreter and the label-free inference file. Evaluation opens the custody table after the three score receipts verify.
+Use the prior GZD-8 cohort stage directory for `$cohortStage` and the pinned GZD-5 volunteer release on disk. The initial plan checks positions against the original Galaxy10 release and previously inspected GZD-8 objects. Its image qualification stopped when the round-smooth quota became infeasible. Retain that plan as `$initialPlan` and its SQLite ledger as `$initialQualification`. The image-only amendment takes both as inputs, preserves the earlier terminal decisions, and uses a new output root. Use its printed plan and protocol JSON paths for `$freshPlan` and `$freshProtocol`. Scoring uses the locked XPU interpreter and the label-free inference file. Evaluation opens the custody table after the three score receipts verify.
 
 ~~~powershell
-& $cpuPython ./scripts/plan_prospective_utility.py --study $study --catalog "$followup/gz_decals_volunteers_5.parquet" --cohort $cohortStage --output artifacts/revision
-& $cpuPython ./scripts/acquire_prospective_utility.py --study $study --plan $freshPlan --cohort $cohortStage --output artifacts/prospective-gzd5 --workers 6
+& $cpuPython ./scripts/plan_prospective_utility.py --study $study --catalog "$followup/gz_decals_volunteers_5.parquet" --cohort $cohortStage --design configs/extensions/r5-prospective-gzd5-amended.yaml --output artifacts/revision/amendment --image-only-amendment $initialPlan $initialQualification
+& $cpuPython ./scripts/acquire_prospective_utility.py --study $study --plan $freshPlan --cohort $cohortStage --output artifacts/prospective-gzd5-amended --reuse-qualification $initialQualification --workers 6
 & $pythonExe ./scripts/score_prospective_utility.py --baseline $protocol --plan $freshPlan --cohort $freshProtocol --output artifacts/revision
 & $cpuPython ./scripts/evaluate_prospective_utility.py --plan $freshPlan --cohort $freshProtocol --scores $freshScoreIndex --output artifacts/revision
 ~~~
 
-Set `$freshScoreIndex` to the path printed by scoring. Use the preregistered YAML for the two original-image criteria and the conditional JPEG 95 design. [Prospective study design](configs/extensions/r5-prospective-gzd5.yaml)
+Set `$freshScoreIndex` to the path printed by scoring. Use the amended YAML for the final mixture rule and unchanged original-image and JPEG 95 criteria. [Image-only amendment](configs/extensions/r5-prospective-gzd5-amended.yaml)
 
 ### Reproduce the revised evidence
 

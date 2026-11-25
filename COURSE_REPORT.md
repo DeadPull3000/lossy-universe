@@ -169,7 +169,13 @@ Each Arc fit used 1,120 training and 625 checkpoint-selection images under the s
 
 At 50 reviews, every observed queue was at or below the upper endpoint of its central random reference range, 21 hits for the full pool or six for the 5% pool. Both paired intervals for CNN gain over the shape score include zero. At 100 reviews on the 5% pool, seed 43 exceeded the nine-hit upper endpoint with both CNN scores. The 25-, 50- and 100-review results are archived with all ranked identities. The comparison measures one proxy morphology and a capped training recipe. The paired intervals condition on the fitted models and pool composition.
 
-The prospective capacity check used the prior GZD-8 cohort ledger. It found 3,198 eligible catalogue rows outside the recorded image decisions, pilot exclusions and frozen cohort. Barred spirals, tight and loose unbarred spirals, and edge-on galaxies without bulges all had zero remaining rows. This is an upper bound before new image checks, and it cannot support the previous ten-class mixture. The prospective original-image utility and compression-loss gates remain unevaluated.
+The prospective capacity check used the prior GZD-8 cohort ledger. It found 3,198 eligible catalogue rows outside the recorded image decisions, pilot exclusions and frozen cohort. Barred spirals, tight and loose unbarred spirals, and edge-on galaxies without bulges all had zero remaining rows. This upper bound before new image checks led to the separate GZD-5 study below.
+
+## Prospective GZD-5 original-image utility
+
+The distinct GZD-5 volunteer release offered all ten strata. The first plan targeted 520 objects and stopped at 180 terminal image decisions. The CCD-edge screen rejected 38 of 121 inspected round-smooth candidates, leaving at most 106 possible passes against a quota of 108. We registered an image-only amendment before scoring any queries. It retained 5% withheld prevalence, ten disturbed and ten merging objects, and 50 review slots in a 400-object pool. Familiar quotas may move only when qualification rules out filling a stratum, with a minimum of four objects per familiar class. A 50-slot queue now covers 12.50% of the pool, compared with 2.15% in the larger frozen studies. The conclusion is specific to this changed campaign, mixture and workload. [GZD-5 volunteer release](https://zenodo.org/records/4573248) · [Original design](configs/extensions/r5-prospective-gzd5.yaml) · [Image-only amendment](configs/extensions/r5-prospective-gzd5-amended.yaml)
+
+The primary score is MSP from the three frozen Galaxy10 CNNs. Pooled kNN and the shape score are comparators. Usefulness requires at least eight withheld hits in two of three seeds and a one-sided 95% paired lower bound above zero for the seed-mean advantage over shape. The fixed floor represents more than one additional withheld hit per ten slots above the uniform 2.5-hit expectation. The study predeclared one JPEG 95 comparison with a one-hit loss ceiling conditional on the original-image gate. [Acquisition and scoring procedure](README.md#run-the-fresh-gzd-5-original-image-test)
 
 ## Local processing and modelled transfer
 
@@ -185,6 +191,17 @@ The benchmark used the same 256 primary-pool candidates and the seed 17 model fo
 Each local total covers the whole 256-object pass and queue build. The immediate profile includes encoding. The transfer column adds payload bits divided by the assumed link rate to the measured local median. It describes serial transfer at one link rate. Measured peak tensor allocation was approximately 9.6 MB in serial scoring and 294.1 MB in batched scoring, including the resident model. The 1.56 GB process RSS peak covers the benchmark process lifetime.
 
 An exact-search follow-up prepared the bank once and partially selected the nearest candidates in each distance tile. It preserved every saved neighbour ID and distance across 36,855 scored embeddings. In five passes over 256 native RGB cutouts with the same Arc model, the median time from pixel reads through ranking fell from 10.45 s to 5.15 s for batch size 1 and from 2.75 s to 2.11 s for batch size 32. This workload isolates scoring from image encoding and transfer. [Exact-search benchmark instructions](README.md#exact-nearest-neighbour-search-pilot)
+
+### Exact-search hardening
+
+The independent global-sort oracle covers equal distances at the tenth-neighbour boundary, duplicates with separate IDs, near ties, tiles smaller than the requested neighbour count, and a prepared bank reused after the caller's input changes. In the full frozen replay, all 36,855 rows again matched saved distances, neighbour IDs, ranks and alarms exactly. The comparison below used five paired repeats on 256 original cutouts. The embedding-only path gave both algorithms identical archived inputs.
+
+| Batch size | Full sort on saved embeddings | Prepared search on saved embeddings | Full-sort whole pass | Prepared-search whole pass |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 14.68 s | 2.43 s | 11.10 s | 5.11 s |
+| 32 | 1.39 s | 0.46 s | 3.83 s | 2.56 s |
+
+Preparation took 32.26 ms with 10.73 MB of resident prepared arrays. The traced peak during embedding-only scoring at batch 32 was 14.47 MB for the full sort and 2.77 MB of additional allocations for prepared search. Adding the resident prepared arrays puts its comparable observed allocation footprint near 13.50 MB. These traces cover Python and registered NumPy allocations and exclude native BLAS workspace. The embedding-only and end-to-end passes use separate timing windows. The archived frozen scorer serves as the reference for the separately identified follow-ups.
 
 ## Reproduction
 
