@@ -1,10 +1,119 @@
 # Lossy Universe Implementation Plan
 
+**Revised 25 November 2026 · Evidence baseline `a655eb8`**
+
+## Current scope and decision
+
+The frozen Galaxy10 benchmark, GZD-8 transfer comparison, and systems pilots are complete. This revision uses the supplied `Lossy_Universe_Critical_Review_and_Revision_Plan.md` and checks its open questions against the local source and receipts. The next submission work is to make the evidence traceable and state the detector's limits. Further compression-policy research depends on a useful original-image detector on fresh objects. [Project handoff](PROJECT_HANDOFF.md) · [Course report](COURSE_REPORT.md) · [Existing course archive](artifacts/course-handoff/Lossy_Universe_Course_Submission.zip)
+
+Keep the original protocol and all historical results under their existing IDs. Put new reports or experiments in separate, receipt-backed stages that name the exact source runs and the analysis revision. Any work selected with knowledge of the Galaxy10 and GZD-8 evaluation results is exploratory on those pools. The order below governs upcoming work. The historical plan at the end records the original design and rationale.
+
+## Facts that govern the revision
+
+| Verified finding | Consequence for the plan |
+| --- | --- |
+| The core original pooled kNN queues retrieved **3, 3, and 8** of 116 withheld objects in 50 reviews. Uniform review expects **2.49** hits, **2.15%** recall and **4.98%** precision. The detector averaged **4.67** hits, **4.02%** recall and **9.33%** precision. Only one seed exceeded the frozen central reference range of **0–6** hits. | Lead with the missed original-image usefulness screen. Show the random reference, lift in hits, per-seed counts and familiar review slots spent. |
+| The frozen chance rule requires **7 or more** hits here. The separate exact one-sided 5% criterion requires **6 or more**, with tails of **0.0107** at seven and **0.0356** at six. The fixed budget caps recall at **43.10%**. | Label the rule on tables and figures. Keep the historical rule in all reproductions. If the prospective study uses another criterion, declare it in its own protocol. |
+| The core JPEG 15 mean loss is **1.15 pp** with a paired 95% interval of **−2.01 to 4.02 pp**. The historical five-point margin is **5.8 hits**, larger than the original average of **4.67**. Seed 101 went from **8 to 2** hits. | Preserve the conditional H1 result, including the original sign and margin. A complete loss of baseline hits fits inside the margin at the point-estimate level, so claims of useful preservation need separate absolute-yield and paired-loss gates. |
+| At JPEG 15, familiar macro F1 fell **12.26 pp**. The H2 statistic was **−11.11 pp** with a paired 95% interval of **−13.31 to −7.76 pp**. The JPEG 95 and 55 intervals span zero. | Show the full across-rate H2 comparison. JPEG 15 alone cannot answer the question about at least one setting. |
+| GZD-8 pooled kNN original hits were **7, 5, 8** and JPEG 15 hits were **0, 2, 2** in seed order. Recall fell from **5.75% to 1.15%**, a loss of **4.60 pp** with a paired interval of **1.44 to 7.76 pp**, while saving **97.47%** of PNG payload. Class-normalized kNN went from **7, 5, 9** to **0, 2, 1** and missed its original-image improvement gate. | Show the external failure early. The external loss interval lies above zero and spans five points. Pool differences are a reason to audit transfer, and the comparison cannot isolate which cohort change caused the result. |
+| The archive, score and timing receipts, and offline queue replay already exist. The streaming receipt has **three** measured runs and **one** warmup per cell. The timing code ranks each preview pass before choosing the PNG refetch IDs. | Extend the existing evidence and packaging workflow. Add request ID and barrier traceability and distinguish the 256-cutout timing workload from the 2,327-object retrieval evaluation. |
+
+Rates in this plan use percentage points for differences. Historical recall loss is original minus compressed, so positive values are losses. [Core results](COURSE_REPORT.md#retrieval-and-classification) · [External transfer](COURSE_REPORT.md#independent-gzd-8-transfer-study) · [Frozen evaluation code](src/lossy_universe/evaluation.py) · [Online refetch path](scripts/benchmark_preview_transport.py)
+
+## Revision schedule and dependencies
+
+| Phase | Priority and dependency | Main deliverable |
+| --- | --- | --- |
+| R1. Claims and evidence access | P0 · start with existing receipts | Revised report lead, evidence index, and a verified archive and offline replay |
+| R2. External cohort provenance | P0 · can begin alongside R1 | Reconciled GZD-8 cohort ledger and label and image provenance receipt |
+| R3. Queue and uncertainty audit | P1 · use R1 receipts and R2 strata for external subgroup work | Traceable queue and interval tables, sensitivity checks, and revised figures |
+| R4. Alarm calibration audit | P1 · cached scores and bank receipts, parallel with R2 and R3 | Completed bank-by-validation-encoding matrix and capacity reporting |
+| R5. Original-detector utility | P1 · develop after metric contracts are fixed, require R2 logic for fresh cohort | Development comparison, locked prospective design, and fresh original-image utility verdict |
+| R6. Exact search hardening | P1 · independent of new cohort acquisition | Matched correctness, throughput and memory evidence with a reference mode |
+| R7. Prospective JPEG policy | P2 · R5 original utility must pass | Fresh JPEG 95 versus PNG evaluation with a prespecified loss budget |
+| R8. Deployment timing | P2 · R6 plus a named systems or deployment question | Paired online execution traces and workload-specific latency conclusions |
+
+R1 through R3 are the course-submission priority. R4 and R6 can proceed on existing inputs. A miss at R5 is a reportable outcome and stops the prospective compression-policy claim. Preserve the frozen experiments and report the measured systems gains in either case.
+
+### R1. Correct the claims and make the evidence reachable
+
+- **Report.** Open with mean withheld hits per 50 reviews, the original baseline's one-of-three seed result, the GZD-8 JPEG 15 loss and bytes saved, and exact search as the strongest measured optimization. Place by-seed counts, precision, and chance beside the primary recall and payload rows. Label the frozen core, independent-object transfer and exploratory analyses at the point each is reported. The missed utility screen should be visible before the five-point H1 result.
+- **Evidence index and archive.** Extend the existing packaging script and offline replay. Index the archive and each headline table or figure by path, SHA-256, study and run IDs, source rows or keys, source and execution revisions, runtime, and reproduction command. Distinguish the frozen run revision `5914c19` from the handoff snapshot `a655eb8` and later reconstructions. Record when code, checkpoints, membership, recipes and thresholds were committed relative to scoring. Reconcile raw rows, canonical rows and exclusions. Keep the report, downloadable ZIP or stable authorized course path, and digest together.
+- **Offline check.** Use a clean extraction with the locked environment to run the synthetic smoke fixture and replay one real queue from packaged scores. Verify key uniqueness, finite scores, the descending-score and ascending-ID rule, expected hit counts and retained IDs. Include smoke cases for zero hits, unchanged count with changed IDs, and a tie straddling the cutoff. Keep the existing byte-exact seed 17 original/JPEG 15 reproduction scoped to the recorded runtime. Declare a separate numeric tolerance and queue/flag agreement policy for cross-environment runs. A second seed and a JPEG 55 partition are optional if resources permit.
+- **Exit evidence.** A reader can retrieve and hash the archive, run the replay without the release or model weights after dependencies are installed, and trace a primary table and an atlas caption to source rows. Check all internal links from the extracted archive. An operator check records who ran it and which environment and inputs were used.
+
+### R2. Produce an auditable GZD-8 cohort ledger
+
+- **Labels.** The local acquisition pipeline pins the GZD-8 volunteer core catalogue at Zenodo record `8360385` and reads vote fractions and counts keyed by `dr8_id`. Use the pinned file and digest to record the label source and verify the actual fields. Export all ten mutually exclusive class rules, question-level denominators, artefact filtering, and handling of ambiguous rows. The completed comparison uses catalogue vote rules. Reassess the label description if a future cohort uses predictions or weak vote support, and document any blinded review and disagreement on a prespecified sample.
+- **Ledger.** Join the existing catalogue audit, ordered acquisition plan, image qualification decisions, and frozen inference and custody tables. Give counts by class for eligible, planned, attempted, rejected by reason, replaced, qualified and frozen stages. Record coordinates and stable IDs, pilot exclusions, exact source and pixel digests, positional checks against fit and pilot roles and within the cohort, the one-arcsecond screen and disposition of uncertain neighbours. Export a membership digest and keep the scoring projection label-free. The screen establishes the scope of object disjointness within a related survey and label ecosystem.
+- **Image scale.** Record the DR8 `grz` 512 × 512 JPEG request at **0.262 arcsec per input pixel**, center crop or bicubic resize to 256 × 256, and each transform's effective scale. The historical size flag uses a smoothed, thresholded foreground-pixel count greater than **3,000** on the trimmed source frame. Treat that as a size proxy and document its units and band combination. Export per-class denominators, the count **524** above the historical threshold, and source-size, brightness or quality-proxy coverage. If a proxy is unavailable or unreliable, record that gap.
+- **Exit evidence.** Reconcile all ledger counts to **2,211 familiar + 58 disturbed + 58 merging**, and document the derivation of the 524 size-qualified objects. Freeze strata using image and metadata rules independently of final scores before subgroup analysis. A separately size-matched cohort requires adequate positives and a new membership, mixture, and budget declared before scoring.
+
+[Catalogue rules](scripts/audit_volunteer_pool.py) · [Acquisition](scripts/acquire_volunteer_pool.py) · [Image rules](scripts/volunteer_image_rules.py)
+
+### R3. Rebuild queues, uncertainty and figures from paired scores
+
+- **Queue audit.** Extend the existing ranks, summaries and replay rather than duplicating inference. Export one row per study, pool, seed, condition, scorer and budget with population counts, withheld and per-morphology hits and denominators, precision, recall, exact random range and lift, familiar slots spent, mean actual payload, and source-score digest. Export retained, lost and gained IDs, top-`K` overlap and Jaccard, and the score gap at the cutoff. Use the full mixed queue before tabulating hits and shifts by morphology, size or quality stratum. A new subgroup-only queue is a different analysis.
+- **Historical hypotheses.** Rebuild all three original-versus-JPEG contrasts under pooled kNN. Show H1 against five points at JPEG 15 and H2 across settings as the difference in absolute seed-mean changes in Recall@50 and familiar macro F1. Include both original levels, the signed changes, and per-setting intervals where available. Give the same descriptive evidence for MSP where supported by saved scores and predictions. Mark any absent statistic and why it is unavailable. The historical H2 question concerns at least one setting. The JPEG 15 F1 drop alone cannot resolve it. Treat pointwise multi-rate intervals as descriptive and retain the prespecified result.
+- **Sampling and sensitivity.** Reuse the 2,000 class-stratified paired object draws and recorded seed, with shared multiplicities across encodings and fitted seeds, occurrence reranking and linear 2.5th and 97.5th percentiles. Store the resampling specification, hit-difference distribution, and diagnostics for heavily repeated objects at the cutoff. Verify a paired identical-score fixture yields zero differences. Report `K = 25, 50, 100`, leave-one-seed-out contrasts, and a predeclared near-cutoff object-deletion or perturbation check. Keep all three seeds in the headline. Counts are exact for the frozen pool. The intervals describe comparable object draws conditional on the models and declared composition.
+- **Figures and atlas.** Add per-seed hits with the random reference band and the 8-to-2 failure. Show retained, lost and gained withheld IDs, including the disjoint seed 43 case. Put size and qualification distributions next to separate Galaxy10 and GZD-8 rate–utility panels. Show bytes, hits and paired intervals and label exploratory policies. Pick stable, withheld-loss, familiar-promotion and changed-membership examples under a documented selection rule, with common display gains, labelled residual scale and source IDs. Plot within-rate distortion against score or rank movement when available and treat it as a diagnostic. Put paired per-pass system differences and stage breakdowns alongside workload descriptions.
+- **Exit evidence.** Regenerate every headline row from paired IDs and fail on missing partitions. Reproduce seed 43's three withheld hits before and after JPEG 15 with zero shared withheld IDs. Verify PNG full rank and flag parity, reconcile the interval endpoints with frozen outputs, and document discrepancies without changing frozen evidence.
+
+### R4. Separate reference-bank adaptation from alarm calibration
+
+Use fixed JPEG 15 queries. Within each seed, fit a cutoff for each bank and validation encoding using the same familiar validation IDs and the original calibration rule.
+
+| Bank used for validation and queries | Fit on original RGB validation | Fit on JPEG 15 validation |
+| --- | --- | --- |
+| Original bank | Reuse the frozen cutoff | Reuse the JPEG-validation cutoff |
+| JPEG 15 bank | Fit the missing cutoff on original validation embeddings scored against the JPEG 15 bank | Reuse the matched-bank JPEG-validation cutoff |
+
+The existing JPEG-bank result with the frozen original-bank number is a shared-cutoff score-shift diagnostic. Keep it alongside the matrix. Report ranking separately, since changing only a cutoff leaves the top-50 order unchanged. For every seed and cell retain the fit-sample scores or a verified equivalent, numeric threshold, validation count and achieved rate, and each pool's familiar and withheld alarm totals and denominators, alert precision and review volume. Use null with a reason if no alerts make precision undefined.
+
+**Exit evidence.** Each cutoff is reproducible from familiar validation values alone. The two published GZD-8 endpoints reproduce from the paired scores. The original combination averaged about **1,317 familiar and 69 withheld alerts** per seed, and the matched and recalibrated combination about **601 familiar and 41 withheld alerts**, both well above 50 total alerts. Operational calibration would need a disjoint, representative development population and specified capacity. [Existing calibration analysis](scripts/analyze_matched_bank.py) · [Reported alarms](COURSE_REPORT.md#exploratory-jpeg-matched-reference-banks)
+
+### R5. Establish original-image utility before another preservation claim
+
+- **Cheap development comparators.** On the same held-out development rehearsal, compare pooled kNN, MSP, and one shape distance using display-domain concentration and 180° asymmetry. Add a size-only control if trustworthy measurements can be joined without leakage. Pin centring, aperture, background handling and invalid-image treatment. Fit feature scales and reference banks only on familiar training. Compare absolute and per-morphology hits, precision, familiar slots, and lift over uniform review and the simple baseline at the same budgets. If size or shape matches CNN yield, investigate representation and cohort effects before spending on retraining.
+- **Lock two operating gates.** Use development evidence and a documented review workload to choose a minimum useful absolute yield in hits per 50 and a maximum tolerated paired loss in hits. Declare the comparator and chance rule, seed-level pass aggregation, uncertainty rule, target mixture, sample size rationale, dropout/exclusion rules and one candidate JPEG rate before scoring a fresh cohort. Use uncertainty and seed variability to size the study and keep the same fitting checkpoints across conditions. Choose the numerical gates without tuning on the already opened Galaxy10 or GZD-8 results. A one-hit change is about 0.862 pp for a seed with 116 withheld objects.
+- **Fresh data and decision.** Freeze identities and labels under the R2 audit, exclude all previously used fit, pilot and evaluation objects under the declared rule, and first assess original-image utility on the untouched cohort. Carry the current exact PNG control into the new run. If the utility gate misses, report the negative result and pause preservation and policy recommendations. If it passes, R7 can evaluate the already locked rate against the same cohort and detector.
+
+**Exit evidence.** The prospective record contains the declared detector and comparator, evidence supporting both numerical gates, the independently frozen cohort, and per-seed hit counts against the random and simple references. Compression-aware retraining is a follow-up only after useful original retrieval and repeatable compressed loss. If warranted, cross training and query encodings at the same capacity and seeds and include a matched-bank-only arm.
+
+### R6. Harden and measure exact search
+
+- Keep reference mode available for replay and cache only against identified bank contents, row order, dtype and query preprocessing. Retain the existing tie and uneven-tile tests and add independent global-sort oracle cases for ties at the tenth neighbour and across tile boundaries, near ties, duplicate vectors with distinct IDs, a ten-row bank, tile size below `k`, partial final tiles and stale cache identity. Verify lower-ID tie resolution against every eligible tied neighbour.
+- Benchmark both paths on identical model outputs, bank, threads, batch sizes, tile configuration, storage and cache conditions. Report preparation time, scoring time, whole-pass latency, per-repeat spread and peak memory within the same scope. Keep the codec benchmark and search pilot timing boundaries distinct. The historical pilot matched **36,855** rows and cut whole-pass medians from **10.45 to 5.15 s** at batch 1 and **2.75 to 2.11 s** at batch 32.
+- **Exit evidence.** The independent oracle and complete frozen replay agree on distances under the declared precision, neighbour IDs, ranks and alarms. Make default adoption a separate versioned change only after correctness and matched performance checks. Revisit NPU inference only if CNN time remains material after search optimization. Match search backend and hardware conditions and report compilation separately from warm inference.
+
+[Search implementation](scripts/exact_search.py) · [Existing tests](tests/test_exact_search.py) · [Measured results](README.md#exact-nearest-neighbour-search-pilot)
+
+### R7. Test one frozen JPEG choice on the fresh cohort
+
+Lead with direct **JPEG 95 versus PNG for all**. It retained every original pooled-kNN withheld hit on the exploratory GZD-8 pool at **34.99%** of PNG payload. JPEG 55 plus 200 PNG refetches reached **5.46%** recall at **16.56%** of PNG payload and its gain over plain JPEG 55 remains uncertain. Choose a single additional policy only if a specific storage or latency decision needs it, and lock the choice before scoring. For a refetch arm, declare shortlist size or its scaling rule and enforce `K ≤ shortlist size ≤ N`. Score both preview-only and refetch on the same objects. Count and report withheld shortlist coverage, final hits, actual preview and incremental PNG bytes, and repeated randomized control outcomes at the declared request count or byte cap. Apply the cap to actual variable-size PNGs. Include direct JPEG 95 as a paired retrieval and cost comparator for refetch.
+
+**Exit evidence.** Paired counts and payloads reconcile to the locked membership and shortlist, with PNG parity, and the result is reported against both absolute yield and tolerated loss. A miss supports a benchmark limit. A pass supports the tested rate and workload. The earlier GZD-8 curves remain exploratory. [Existing rate and refetch evidence](COURSE_REPORT.md#exploratory-rate-and-lossless-refetch-results)
+
+### R8. Extend timing only for a concrete deployment question
+
+The existing loopback experiment computes refetch membership online. At 100 Mbps the reported median was **0.18 s** faster for refetch in serial mode and **0.66 s** faster for JPEG 95 in streaming mode. To investigate that result, pair run order and repeats across policies on the same objects, storage, batch size, search backend and link profile. Distinguish fixed request replay from online execution in the evidence. Record the actual first-pass request IDs, shortlist barrier, stage and end-to-end times, link rate, RTT, bytes and request counts, connection setup and protocol overhead coverage, and warm and cold cache profiles. Show overlapping stage intervals and use wall-clock time for the whole pass. Report run-level differences and spread. The three existing repeats per cell describe central timings and variation. Tail-service claims require more runs. Require two real endpoints under intended concurrency and workload before a deployment claim.
+
+**Exit evidence.** Online IDs replay from the first-pass scores, byte and queue checks pass, and the timing comparisons either reproduce the ordering for each declared link or report it as unresolved. Keep the 256-object timing workload and full-cohort retrieval results distinct. [Matched streaming results](COURSE_REPORT.md#matched-streaming-follow-up)
+
+### Deferred extensions
+
+Extra codecs and a wider rate grid follow a prospective direct JPEG test with measured overlapping byte ranges. Synthetic faint-structure experiments require a specific display-domain mechanism question. Calibrated FITS requires its own photometry protocol, units, masks and noise model. More hardware and approximate search require evidence that the optimized exact path still limits the intended workload. These gates preserve time for proving baseline usefulness and making existing evidence accessible.
+
+## Historical implementation plan
+
+The following sections preserve the original build sequence and pre-execution decision criteria. Planned interfaces, dates and pilot assumptions describe the original proposal. Use the README and receipts for the as-built interfaces and evidence.
+
 Build a reproducible benchmark of how additional image compression changes a galaxy review queue and its processing cost. The primary comparison is the mean across three model seeds of the change in Recall@50 for each of three JPEG recipes on the same constructed 5% withheld pool. Original means the supplied decoded RGB pixels. Exact PNG provides a lossless control and a file-based storage baseline. The upstream preparation code requests DR8 JPEG previews, so the experiment concerns visible morphology in supplied cutouts. [Galaxy10 preparation code](https://github.com/henrysky/Galaxy10/blob/master/downloader_gzdes_ab_des_dr8.py) · [Legacy Surveys DR8 products](https://www.legacysurvey.org/dr8/description/#obtaining-images-and-raw-data)
 
 Use the attached architecture brief as the design baseline. The decisions below specify how to implement it, which defaults need pilot evidence, and what a change would do to the study. The working assumption is one implementer, six weeks, and one workstation per measured hardware target. Effort ranges are planning estimates in active person-hours. Measure compute and transfer time separately in development.
 
-## Schedule and dependencies
+### Schedule and dependencies
 
 | Phase | Target | Effort | Evidence required to advance |
 | --- | --- | ---: | --- |
@@ -18,7 +127,7 @@ Use the attached architecture brief as the design baseline. The decisions below 
 
 Total planned effort is **75–113 h**, with **8–12 h** reserved for audit, environment, or rerun work. The critical path is smoke → audit and split → train and validate → freeze → paired score validation → evaluation → handoff. The codec pilot can progress alongside model fitting after split. Figure and atlas layouts can use synthetic receipts while training runs. Schedule measured timing passes on an idle target. Treat the end of Week 3 as the scope decision point so Week 4 remains available for frozen execution.
 
-## Repository and artifact contracts
+### Repository and artifact contracts
 
 Put executable logic in `src/lossy_universe/` and expose it through `python -m lossy_universe`. Keep fixture tests in `tests/`, typed profiles in `configs/`, the verified download in `data/raw/`, and generated results in `artifacts/`. Use a local CLI because the same entry points can run on CPU, a borrowed accelerator, and a second operator’s machine. Keep code, configs, dependency lock, fixtures, and regeneration instructions in version control. Ignore raw data, model binaries, and generated output. Reuse common config fields across profiles and validate the resolved config at each entry point. Use `smoke.yaml` for fixtures, `development.yaml` for familiar-only iteration, and `core.yaml` for the intended production protocol.
 
@@ -42,9 +151,9 @@ Use Parquet for joins and typed nulls, NumPy arrays for fixed-shape features, an
 
 **Why commit at stage and partition boundaries?** An interrupted run can leave a plausible-looking but incomplete table. Write to a unique sibling staging directory on the same volume, close writer handles, validate coverage and hashes, and rename to an absent final path. Use one writer per partition and verify an existing commit before reusing it. Identify a partition by stage, study, relevant input and execution digests, condition and seed as applicable. A failed attempt has an explicit receipt outside the successful path with its error and affected IDs. Keep any diagnostic rows tied to that failure. The development index under `artifacts/development/index/` holds pointers to committed receipts and can advance when a stage is rerun. A protocol pins the receipts by digest so later index changes cannot change its inputs. This is sufficient for a local pipeline with resumable conditions.
 
-## Phase 1. Synthetic end-to-end run
+### Phase 1. Synthetic end-to-end run
 
-### Establish the command line and environment
+#### Establish the command line and environment
 
 Add `pyproject.toml`, `uv.lock`, `.gitignore`, `README.md`, `configs/smoke.yaml`, and the CLI, config and artifact modules. Start with the brief’s Python 3.11 and NumPy, h5py, Pillow, PyTorch, scikit-learn, SciPy, scikit-image, PyArrow, Matplotlib and pytest. Add a YAML parser and validate the parsed data in typed config objects. Build one tested lock with a CPU PyTorch extra and a mutually exclusive CUDA extra if an appropriate GPU is available. `uv` is a proposed implementation choice. Its per-extra indexes keep wheel provenance explicit within a single project specification. The workspace currently exposes Python 3.13 through the Windows launcher. Provision a project-managed 3.11 interpreter for the first build and record the exact build that passes smoke. [uv PyTorch extras and indexes](https://docs.astral.sh/uv/guides/integration/pytorch/#configuring-accelerators-with-optional-dependencies) · [PyTorch installation selector](https://docs.pytorch.org/get-started/locally/)
 
@@ -57,21 +166,21 @@ $pythonExe = Join-Path $PWD '.venv\Scripts\python.exe'
 & $pythonExe -m lossy_universe smoke --config configs/smoke.yaml
 ~~~
 
-### Exercise every production stage on a tiny fixture
+#### Exercise every production stage on a tiny fixture
 
 Build `data/synthetic.py:write_fixture()` and `smoke.py:run_smoke()`. Generate 32×32 RGB colour ramps, textures, spirals and asymmetric patches with a fixed seed. Use 16 unique objects per familiar class and four per withheld class, plus one exact duplicate. This gives an expected familiar split of 88 train, 24 validation and 16 test, and a 20% smoke pool with four withheld objects and 20 objects total. Generate a separate fixture with identical pixels and conflicting labels to test quarantine. Choose tiny CNN widths, one training epoch, one seed and budgets 2 and 4. The smoke bank still has enough objects for kNN with k=10.
 
 Use the real stage functions for audit, split, codec pilot, train, bank and thresholds, freeze, encode, score, evaluate, benchmark, and report. Implement a minimal variant of each first. Keep a tiny report and one example card or equivalent source record. Synthetic inputs make failures fast to isolate. Real stage calls exercise schemas, label boundaries and I/O before the large download. The smoke gate tests correctness and full coverage on known inputs. Familiar model quality is measured on Galaxy10 in Phase 3.
 
-### Verify numerical answers and recovery independently
+#### Verify numerical answers and recovery independently
 
 Use `tests/test_evaluation.py` for the brief’s six-object score fixture and `tests/test_pipeline.py` for the generated images. With two withheld examples and K=2, assert original recall and precision 1, changed recall and precision 0.5, positive loss 0.5, overlap 1, and the threshold false alarm change from 0/4 to 1/4 at 0.79. Check that adding 0.10 to all original scores leaves rank fixed and gives 2/4 false alarms at that same threshold. Add a swap with equal yield and different withheld IDs, a tie using opaque IDs, chance hits 2/3, recall ceiling 1, and zero paired loss on identical scores across all draws. Keep this oracle independent of the trained model.
 
 Add targeted tests for a wrong release hash, a group with conflicting labels, invalid K, duplicate and mismatched IDs, missing score coverage, nonfinite scores, wrong bank digest and interrupted writes. Include a valid final short batch. For PNG require equal dtype, shape and pixels plus independent inference equivalence. Require positive JPEG payload bytes, matching decoded shape, and positive MSE on a deliberately lossy fixture. Failures should identify the stage, the contract, and the relevant receipt or object. Re-run smoke from a fresh output root to check the stable tables and run it again with a matching committed partition to check resume. **Gate (§§3, 9–10, 16).** Pass tests and build the synthetic report locally on CPU with fixture-only inputs. Audit and production commands may then use the same contracts.
 
-## Phase 2. Galaxy10 audit and codec pilot
+### Phase 2. Galaxy10 audit and codec pilot
 
-### Verify the release and the pixel representation
+#### Verify the release and the pixel representation
 
 Implement `data/hdf5.py:inspect_release()` and `read_rgb()` and `data/audit.py:audit_release()`. Download `Galaxy10_DECals_NoDuplicated.h5` from Zenodo record `10845026` into a temporary path, check MD5 `a920094d5e470e3705f4691c0d6dff54`, compute SHA-256, then publish the source as read-only input. Use the recorded SHA-256 for all subsequent stage identity checks. Record actual counts, schema and alignment and validate label IDs 0–9, dtype, shape, range, and channel convention. The documented 17,736 rows and keys describe the standard file. Inspect the selected variant for the actual presence, units and coverage of RA, Dec, pixel scale, redshift and source IDs. Channel provenance and a fixed-gain familiar contact sheet support the RGB assumption. A mismatch stops the core path and calls for a documented pre-freeze conversion decision with an updated claim. [Zenodo v1 files and checksums](https://zenodo.org/records/10845026) · [Galaxy10 author schema](https://astronn.readthedocs.io/en/latest/galaxy10.html)
 
@@ -79,17 +188,17 @@ Read source arrays in bounded contiguous audit blocks and check targeted reads a
 
 Use `scripts/fetch_data.ps1 -OutputDir data/raw` as the proposed acquisition command. It downloads the pinned Zenodo file, checks size and MD5 before promotion, and returns the path of an existing verified copy on retry. Keeping this step outside the CLI makes offline reruns possible with a copied, verified input.
 
-### Resolve identities before assigning roles
+#### Resolve identities before assigning roles
 
 Implement `data/identity.py:nominate_pairs()` and `resolve_groups()`. Hash each sample ID from the lower-case release SHA-256, a literal colon, and the decimal HDF5 row. Hash validated contiguous pixel bytes separately. Use exact valid-array hashes and verified source IDs for strong identity evidence. Where coordinates are verified, use a spherical search with a 1 arcsecond initial review radius and test RA wraparound and polar geometry. Use a fixed 64-bit perceptual thumbnail hash at Hamming distance at most four for a visual screen when identity coverage warrants it. Pin grayscale conversion, resize, hash implementation and version. Keep a pair decision log so visual similarity and sky proximity lead to review, with merges based on verified identity or documented shared image content. Inspect multi-edge components for incorrect transitive grouping of adjacent galaxies. Record coordinate and source ID coverage, review decisions, inconclusive candidates, and exclusion reasons.
 
 Use the lexicographically smallest sample ID as the object ID and the lowest valid source row as representative in a consistent group. Quarantine conflicting labels and credible unresolved repeated views. Retain and disclose low-confidence nominations with their disposition. When metadata supports them, register a stricter grouping sensitivity if plausible unresolved repeats could affect enough queue slots to reach the five-point loss scale. This ties the extra work to the study’s practical tolerance. Keep real withheld images, labels and pair reviews in data custody. Model development receives familiar samples and audit feasibility counts.
 
-### Export deterministic familiar splits
+#### Export deterministic familiar splits
 
 Implement `data/split.py:allocate_strata()` and `write_role_views()`. Order canonical IDs, then shuffle each familiar class with `PCG64(SeedSequence([311, class_id]))`. Split 70/15/15 by largest remainder using integer quotas and ties in train, validation, test order. The custody view keeps familiar test and withheld allocations. The development view carries train and validation for classes 2–9. Reserve classes 0 and 1 for frozen evaluation. Verify disjoint objects and duplicate hashes across roles, every familiar class in each role, one canonical object per eligible group, and a full reconciliation of source rows. Object grouping before stratification preserves independent review slots and prevents repeated views leaking across roles.
 
-### Choose JPEG rates with familiar validation pixels
+#### Choose JPEG rates with familiar validation pixels
 
 Implement `codecs/pillow_codec.py:encode()` and `decode()`, `codecs/quality.py:compare_pixels()` and `codecs/pilot.py:select_recipes()`. Encode each condition directly from its canonical array. Preserve native shape and use PNG level 6, JPEG 4:4:4 (`subsampling=0`), `optimize=False`, `progressive=False` and explicit quality. Pin colour handling and Pillow, JPEG and PNG build versions. The fixed recipe controls isolate the effect of selecting different JPEG quality rates. Confirm effective sampling on saved JPEGs. Test a fresh RGB conversion after decode and equality by pixels for PNG. [Pillow JPEG options](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html#jpeg) · [Pillow sampling inspection](https://pillow.readthedocs.io/en/stable/reference/JpegPresets.html#subsampling)
 
@@ -108,9 +217,9 @@ $release = 'data/raw/Galaxy10_DECals_NoDuplicated.h5'
 **Gate (§§4–6, 9, 16).** Require the verified file, reconciled row and group counts, clean split checks, a familiar contact sheet, exact PNG arrays, and three valid, separated JPEG recipes. Measure current free disk, RAM and available accelerator memory for Phase 3. A schema or release problem returns to the audit. A recipe gap returns to the familiar validation sweep.
 
 
-## Phase 3. Model and detector pilot
+### Phase 3. Model and detector pilot
 
-### Train and validate a familiar classifier
+#### Train and validate a familiar classifier
 
 Implement `models/inputs.py:fit_normalisation()` and `to_tensor()`, `models/cnn.py:FamiliarCNN` and `models/train.py:train_seed()`. Accumulate original familiar train channel moments in float64, using population standard deviations on values scaled to [0,1]. Pin preprocessing to HWC uint8 → CHW float32 → divide by 255 → channel standardisation. A nonfinite or effectively constant channel returns to audit. Apply random exact 90-degree rotations during training. Use evaluation mode and an inference context for validation and scoring. A common, frozen transform gives compression one route into the model through the decoded pixel values.
 
@@ -118,7 +227,7 @@ Start with the brief’s four conv–batch norm–ReLU–pool blocks of widths 1
 
 Use training seeds 17, 43 and 101 with independent generators for data order and rotations. Record the seed mapping, elapsed training time, checkpoint epoch, fitting and validation digests, dependency and device fingerprint, and selected weights. Commit each validated epoch atomically with the optimizer, best weights, and random states. A retry with matching inputs can repeat a partial epoch from its last completed boundary. This limits work lost during multi-hour fits. Keep recovery state outside the final seed receipt until fitting and calibration succeed. Use deterministic evaluation settings on the declared target and repeat a fixed slice in separate invocations. Save the inference batch policy and backend settings. Treat a hardware or build change as a new execution provenance and verify numerical equivalence before interpreting a comparison across targets. [PyTorch reproducibility notes](https://docs.pytorch.org/docs/2.15/notes/randomness.html)
 
-### Prove the scorer and fixed threshold
+#### Prove the scorer and fixed threshold
 
 Implement `detection/bank.py:build_bank()`, `detection/knn.py:score()` and `detection/ranking.py:rank()` and `fit_threshold()`. From each seed’s original familiar train images, extract the pre-head vector and normalize as `z = h / max(norm(h), 1e-12)`. Persist contiguous features and ordered distinct object IDs, matching the training manifest exactly. Record near-zero norms and reject nonfinite vectors. Hash features, ID order, checkpoint and preprocessing together. Keeping each bank tied to its seed makes the score a comparison to a fixed reference under every encoding.
 
@@ -126,7 +235,7 @@ Start exact search at query chunks of 128 and bank chunks of 2,048. Evaluate all
 
 Fit one threshold per seed and deterministic scorer on original familiar validation scores. For n scores in ascending order take zero-based index `n − floor(0.05n) − 1` and alarm for `score > threshold`. Require at least 20 familiar validation examples for each core threshold and record the achieved rate. Test ties and values equal to the threshold. Fixed thresholds measure score calibration drift, while top-K queues measure relative rank. Validate both behaviours independently.
 
-### Rehearse the detector and confirm the compute budget
+#### Rehearse the detector and confirm the compute budget
 
 Implement `evaluation/rehearsal.py:build_proxy_pool()` and `run_rehearsal()`. Temporarily hold out familiar class 7 from proxy normalisation, fitting and bank construction. Split each of the other familiar validation classes deterministically in half for checkpoint selection and proxy queries. Use class 7 validation rows as proxy withheld candidates. Measure original ranking versus chance, paired codec coverage and threshold behaviour. The rehearsal tests whether the approach and data path can support a held-out morphology while keeping both final classes sealed. Train the final eight-class models from fresh initialization. For weak proxy results inspect orientation, class confusion, bank linkage and feature norms on development inputs. Record the diagnosis. If compute rules out the rehearsal, retain the synthetic analysis check and record the omitted evidence.
 
@@ -143,13 +252,13 @@ foreach ($seed in 17,43,101) {
 
 **Gate (§§7–8, 10, 14, 16).** Verify every intended seed’s majority comparison, class metrics, repeat inference, exact-search oracle, bank identities and calibration thresholds. Attach the proxy receipt or its omission and record the compute forecast. Repair invalid checkpoints or bindings on development data before freeze. A weak proxy result with valid controls is a limitation to document and carry into the original-queue diagnostic.
 
-## Phase 4. Release candidate and protocol freeze
+### Phase 4. Release candidate and protocol freeze
 
-### Test the production paths before freeze
+#### Test the production paths before freeze
 
 Complete the Phase 5 scoring and timing code and the Phase 6 evaluator and case-selection logic on synthetic and familiar-only inputs. Use a small development run with production schemas, recipe and model receipts, a representative batch size and a partial final batch. Rehearse the full label release and recovery sequence. Pin the validated source revision with the protocol. If a fitting or preprocessing code path changed during this work, rebuild the affected development artifacts before freezing. This keeps changes to evaluation logic dependent on fixture and rehearsal evidence. Figure layout and atlas styling can continue in Phase 6 under their own report revision, consuming the frozen result tables.
 
-### Assemble fixed pools in data custody
+#### Assemble fixed pools in data custody
 
 Implement `data/pools.py:build_pool()` and `export_scoring_view()`. Include every familiar test object. For integer target percentage p and n familiar objects, set `d = 100 - p` and compute `m = (2*n*p + d) // (2*d)` for exact round-half-up. Allocate `floor(m/2)` disturbed and `ceil(m/2)` merging. Shuffle each withheld class from sorted canonical IDs with `PCG64(SeedSequence([1205, class_id]))`, then take prefixes for 1%, 5% and 10%. Sort each final membership by opaque object ID, verify nesting for available pools, and record exact realized prevalence and subgroup counts. Nesting varies rarity while reusing familiar membership and the same hidden draws. The scenarios share objects and their results should be read as related comparisons.
 
@@ -157,7 +266,7 @@ The 5% pool must contain at least 100 eligible unique objects and both withheld 
 
 **Why give the scorer only the union?** The additions between nested pools identify withheld objects by construction. Export the ordered union as `scoring_union.parquet` with `object_id` and `sample_id` and an image-only ID-to-row lookup. Keep scenario membership in custody until score validation. Generate the fixed benchmark sample independently as a label-free input for the timing command. This narrows the brief’s per-pool scoring projection and leaves every planned queue reproducible from the same union scores.
 
-### Pin every decision that can affect the result
+#### Pin every decision that can affect the result
 
 Implement `protocol.py:freeze_protocol()` and `load_protocol()`. Verify the Phase 1–3 receipts. Serialize a canonical JSON payload with sorted keys, stable list order, finite numbers and portable artifact references. Hash it before adding `study_id` and keep volatile execution metadata in run receipts. Pin the release, audited identities and split, ordered pool memberships, scoring and custody file digests, resolved codec settings, model and bank digests, threshold values, software and source revision, evaluation rules, and benchmark and atlas parameters. Test that a change to a material input changes the digest and that moving an intact artifact tree preserves the study ID.
 
@@ -172,15 +281,15 @@ $protocol = (Get-Content "$study/index/freeze.json" -Raw | ConvertFrom-Json).pro
 
 **Gate (§§2, 5, 9–11, 16).** Verify the full dry run, protocol digest, approved checkpoints and recipes, ordered pool keys and denominators, and custody boundary. A primary pool, artifact integrity or model validity failure returns to its development stage. If the expected compute exceeds the available allocation, select the pre-freeze fallback in the decision table below and freeze it under its own study designation.
 
-## Phase 5. Paired scoring and systems measurement
+### Phase 5. Paired scoring and systems measurement
 
-### Encode once and score the frozen union
+#### Encode once and score the frozen union
 
 Use `codecs/run.py:encode_condition()` and `detection/inference.py:score_partition()`. Add an explicit `encode` stage because encoding and distortion depend on condition and object, while inference also depends on seed. Encode the frozen union once per condition and retain encoded blobs by default, their hashes, actual byte lengths and distortion metrics. For `original`, use supplied arrays and the declared raw payload length. The original and each reconstruction use independent codec paths from the same source. A disk-constrained run may regenerate eligible payloads from the pinned recipe and verify the payload digest before scoring. Benchmarking will time actual encode and decode through its own measured paths.
 
 Score `original` and `png` first on seed 17 to detect pipeline failures early. Validate each PNG score partition against that seed’s original as soon as both are available. Use the same ordered IDs, batch boundaries, normalisation and checkpoint per seed across conditions. Compute each seed and condition for the union once and later select pool membership before ranking. Persist one score row for every expected ID. A decode or nonfinite score produces a failed attempt and status details. A dependent core comparison remains incomplete until the partition passes. Retries verify matching committed receipts and recompute the affected partitions. Keep survivor-only diagnostics labelled exploratory with their own denominators.
 
-### Validate completeness and the lossless control
+#### Validate completeness and the lossless control
 
 Use `evaluation/validate.py:validate_score_matrix()`. Compare the full expected key set against scores and encodings, including sample IDs and checkpoint and bank linkage. Verify every PNG round trip is byte-exact at the pixel array level. Check independently computed original and PNG logits and features within `atol=1e-6` and `rtol=1e-5`. Require exact ranks, queue membership and alarm flags. The evaluator then verifies equal metrics. An exact pixel control distinguishes codec damage from implementation or numerical drift. Diagnose any mismatch with a same-device repeat and the first differing object and batch. Treat any required control mismatch as a validity failure.
 
@@ -200,7 +309,7 @@ foreach ($seed in $frozen.model.training_seeds) {
 & $pythonExe -m lossy_universe evaluate --protocol $protocol --check-only
 ~~~
 
-### Measure costs at matched workload boundaries
+#### Measure costs at matched workload boundaries
 
 Use `benchmark/timing.py:measure_stage()` and `run_profile()`, `benchmark/memory.py:capture_peaks()` and `benchmark/transfer.py:model_link()`. Freeze up to 256 candidates from the primary pool by seed 821, with the same stable order in all conditions. Use the seed 17 checkpoint and bank by default so timing comparisons share a model and reference set. Use a declared warm-up pass, then five repeats with cyclic condition rotation so each runs in each position. Start with one benchmark CPU thread and pin actual numerical library and Torch thread counts. Record hardware, device, clock and load conditions, batch sizes, sample count, build versions and cache state. Repeated passes and fixed objects let the timing differences be read at a common workload.
 
@@ -222,9 +331,9 @@ For each named serial profile use `T_modelled = T_local + 8B/(1e6*b)`, with seco
 **Gate (§§6, 8–9, 12, 16).** Require complete successful seed-by-condition partitions, independent PNG equivalence and per-object byte evidence. Verify timing sample and repeat counts, units, hardware and scope. If a whole timing profile fails, rerun it under a consistent target or mark it unavailable with its reason. A valid paired accuracy comparison can still be reported with the systems coverage gap explicit.
 
 
-## Phase 6. Evaluation and visual atlas
+### Phase 6. Evaluation and visual atlas
 
-### Evaluate the fixed queues and report exact counts
+#### Evaluate the fixed queues and report exact counts
 
 Use `evaluation/metrics.py:evaluate()`, `evaluation/chance.py:random_reference()` and `evaluation/diagnostics.py:compare_rankings()`. Verify the custody table digest and join one-to-one within each pool after Phase 5 validation. For each pool, seed, condition and scorer, form one mixed queue. At each K, report hidden hits over all withheld objects for recall and over K for precision. Report each withheld class’s hits and class denominator within the same queue. Use status and a null value for subgroup denominators of zero. Also report fixed-threshold familiar false positive rate and withheld true positive rate, familiar macro F1 and class recall, and top-K overlap plus counts of withheld objects retained, lost or gained and familiar promotions. A shared review queue represents competition among candidates. Fixed-threshold metrics expose calibration changes separately from that ordering.
 
@@ -232,7 +341,7 @@ For each JPEG on the primary pool compute `loss = mean_seed(Recall@50_original �
 
 Show the exact hypergeometric chance distribution for `K` draws from `N` objects with `M` withheld. Print expected hits `K*M/N`, expected recall `K/N`, expected precision `M/N`, discrete 2.5% and 97.5% hit quantiles, and attainable recall `min(K,M)/M`. Flag an original seed as weak when its hit count is at or below the upper chance quantile. Require a majority of original seeds above the upper quantile before describing compressed scores as preserving useful triage. This screen is descriptive on the constructed pool. Report excess over chance and the observed paired changes even when original performance is weak. [SciPy hypergeometric distribution](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.hypergeom.html)
 
-### Compute paired intervals at the true review cutoff
+#### Compute paired intervals at the true review cutoff
 
 Use `evaluation/bootstrap.py:paired_intervals()`. For each of 2,000 draws from seed 8401, resample object groups with replacement within each of the eight familiar and two withheld classes at their observed counts. Reuse the exact draw across encodings and model seeds. Rank occurrences by descending score and then ascending opaque object ID and occurrence number, take K, compute counts, and average changes over seeds within the draw. Use the same familiar draws for H2’s macro F1 by computing a weighted confusion matrix. Pin the percentile convention to linear 2.5th and 97.5th percentiles. Paired draws preserve which cutout is being compared, and reranking lets movement around the cutoff affect the interval.
 
@@ -240,7 +349,7 @@ Start with a literal rerank oracle in tests. For the production calculation, sor
 
 Report the interval as conditional on the sampled objects, fixed stratum sizes and fitted seeds, with the seed range alongside. Record N, M, integer hits, and the recall step of `1/M` for each seed. Express the five-point tolerance in comparable hit counts for the realized pool. Treat an upper endpoint strictly below 0.05 as meeting the tolerance and a lower endpoint strictly above 0.05 as exceeding it. Equality or overlap leaves the tolerance unresolved. Retain exact counts and actual savings for all outcomes. Review pointwise intervals in the context of the three planned rates and the fixed benchmark population.
 
-### Diagnose movements and package the evidence
+#### Diagnose movements and package the evidence
 
 For each recipe and seed compare per-object score, rank and membership movements. Store the original cutoff gap `s_K − s_(K+1)` when K is smaller than N, the tie count at the boundary, and the maximum absolute score shift `e`. A gap above `2e` guarantees equal membership under the same scoring rule. Check the kNN distance change against normalized embedding movement with a documented numeric tolerance for the fixed bank. Investigate violations as possible wiring or precision problems. Use rank and score traces to identify candidate competition when recall is stable and the IDs change.
 
@@ -258,7 +367,7 @@ $labels = (Get-Content "$study/index/freeze-custody.json" -Raw | ConvertFrom-Jso
 
 **Gate (§§11, 13, 16).** Verify the three primary JPEG rows, seed counts and denominators, paired interval calculations, PNG metric equivalence, chance and ceiling, coverage and timing status, figure source tables and reproducible case selection. An independent recomputation from the committed score tables should match the displayed primary row and one queue. Tables and figures remain available in a minimal report profile with the atlas switched off.
 
-## Phase 7. Reproduction and handoff
+### Phase 7. Reproduction and handoff
 
 Implement `reporting/reproduce.py:verify_case()` and document the workflow in `README.md`. Use a fresh project environment with the committed lock to run smoke. Use the verified release, frozen protocol, exact checkpoint, bank and software fingerprint to reproduce a preselected real card. Regenerate original pixels and encoded payload, compare digests, reconstruct the saved batch containing the example to rerun inference, and recover the displayed ranks from the committed pool score tables. Regenerate a primary table row from complete score partitions. If the Week 6 compute allocation permits, recompute the full original and selected JPEG partitions for that seed into a new output root and compare a whole queue. These checks cover regeneration of a data item, correctness of aggregation and, when run, full paired execution.
 
@@ -272,7 +381,7 @@ The case key comes from the atlas case index and binds the pool, object, seed, m
 
 Prepare the course submission with the release audit, scientific and systems methods, tested comparisons, primary and secondary results, protocol ID, limitations and reproduction instructions. Distinguish a complete benchmark with weak or inconclusive evidence from a blocked comparison with a missing validity artifact. If the detector failed development validity, report the measured codec and resource work and the documented bottleneck. A smaller frozen design discloses the exact reductions and supports the paired interpretation for its declared model and seeds. **Gate (§§14, 16–17).** A reader can verify one complete result from the machine-readable outputs, reproduce a real example with the pinned inputs, and run the smoke command locally without downloading Galaxy10.
 
-## Pilot decisions and fallbacks
+### Pilot decisions and fallbacks
 
 Use these defaults until Phase 2 or 3 provides the evidence in the third column. Record each chosen value and its reason in the resolved config and carry the selected inputs into the protocol.
 
@@ -294,7 +403,7 @@ If the original CNN fails the familiar majority gate, first verify the data and 
 & $pythonExe -m lossy_universe benchmark --config configs/development.yaml --split "$study/index/split.json" --profile codec
 ~~~
 
-## Extension entry criteria and evaluation
+### Extension entry criteria and evaluation
 
 Choose at most one extension after reproducing the required core results, except for the inexpensive shape-feature diagnostic during development. Each extension has a separate profile under `configs/extensions/`, its own run ID, and a link to the baseline protocol. Final-data-guided extensions are exploratory until tested on a fresh pool.
 
@@ -310,7 +419,7 @@ Choose at most one extension after reproducing the required core results, except
 | Calibrated FITS cutouts | Verified coordinates, calibrated units and an identified release for a bounded matched subset. | Add a FITS adapter with fixed band, scale, masks, aperture, sky treatment and numeric compression. Compare aperture flux residuals and use uncertainty only where verified noise metadata supports it. Record headers, units and invalid-value handling. [Legacy Surveys products](https://www.legacysurvey.org/dr8/description/#obtaining-images-and-raw-data) |
 | New held-out classes or survey field | Core reproduced and the new pool, label provenance and overlap policy can be declared in advance. | Add a separate split and transfer protocol. Repeat identity, pool and chance checks and document depth, survey and training differences. An artefact-rejection study requires labelled artefacts. |
 
-## Acceptance coverage
+### Acceptance coverage
 
 | Architecture check | Implementation evidence |
 | --- | --- |
