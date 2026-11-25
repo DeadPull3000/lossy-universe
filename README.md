@@ -398,3 +398,21 @@ $followupReview = 'artifacts/followup-review'
 ```
 
 The follow-up packager uses a committed source revision and the verified prior archive, with each historical evidence member copied byte for byte. Follow the recipient checks from the extracted follow-up ZIP. [Replay instructions](FOLLOWUP_REVIEW.md#reproduce-the-release)
+
+### Run the matched GZD-5 MSP transport comparison
+
+Use the frozen XPU environment, `$protocol` from the Galaxy10 freeze and the receipt paths from the prospective GZD-5 run. Set `$freshPolicy` to the committed passing JPEG 95 policy JSON. The benchmark opens a private IPv4 loopback connection for each pass. It reads the same 400 qualified objects through both encoders and runs the three frozen models at batch size 32. [Locked conditions and decision rule](configs/extensions/gzd5-msp-transport.yaml)
+
+```powershell
+& $pythonExe ./scripts/benchmark_gzd5_msp_transport.py --baseline $protocol --cohort $freshProtocol --scores $freshScoreIndex --verdict $freshVerdict --policy $freshPolicy --output artifacts/msp-systems
+```
+
+Set `$mspTiming` to the printed timing JSON and use the locked CPU environment to replay the recorded scores, queues, byte counts and paired timing decision. This check reads the verified follow-up archive as its source.
+
+```powershell
+$followupArchive = 'artifacts/course-handoff/Lossy_Universe_Followup_Submission.zip'
+& $cpuPython ./scripts/verify_gzd5_msp_transport.py --timing $mspTiming --archive $followupArchive --output artifacts/msp-systems/verification.json
+& $cpuPython ./scripts/package_gzd5_msp_systems.py --timing $mspTiming --proof artifacts/msp-systems/verification.json --output artifacts/course-handoff/Lossy_Universe_MSP_Systems_Supplement.zip
+```
+
+The independent replay checks staged timing, measured application bytes, saved prospective scores and exact top-50 membership and order. A full measurement rerun requires the frozen model and pixel artifacts. [MSP systems report](MSP_SYSTEMS_REPORT.md)

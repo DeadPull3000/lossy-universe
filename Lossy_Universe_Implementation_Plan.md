@@ -161,6 +161,8 @@ Each seed gets one warmup and four measured pairs, with balanced policy order wi
 
 Require exact request IDs, top-50 order and payload counts on every pass. Compare each received JPEG payload hash with its prospective record. Recheck PNG pixels and score parity against original; use the declared maximum per-object MSP deviation of 0.000001 with exact queue parity. Run validation outside the timed boundary when it is only an audit operation. Preserve the prospective and earlier kNN/refetch archives under their existing IDs.
 
+The matched MSP run passed the practical timing rule with a median within-pair gain of 11.32 s and wins in all 12 measured pairs. Independent replay matched all 12,000 scores and 30 ordered queues across measured and startup passes. The sender encode-on-request difference accounts for the largest measured stage contrast, with lower paced transfer and decoding time on JPEG 95. This closes the bounded systems question for this delivery mode. [MSP systems result](MSP_SYSTEMS_REPORT.md)
+
 ## Historical implementation plan
 
 The following sections preserve the original build sequence and pre-execution decision criteria. Planned interfaces, dates and pilot assumptions describe the original proposal. Use the README and receipts for the as-built interfaces and evidence.
