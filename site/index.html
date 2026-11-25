@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive research exhibit on galaxy image compression, 50-slot review queues, and the evidence behind the results.">
+  <meta name="theme-color" content="#f5eef8">
+  <title>Lossy Universe | The 50th Slot</title>
+  <link rel="icon" href="./assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="./assets/fonts/instrument-serif.css">
+  <link rel="stylesheet" href="./assets/fonts/instrument-sans.css">
+  <link rel="stylesheet" href="./assets/fonts/ibm-plex-mono.css">
+  <link rel="stylesheet" href="./css/site.css">
+  <script type="module" src="./js/exhibit.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to exhibit</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i></span>Lossy Universe</a>
+      <nav aria-label="Main navigation">
+        <a class="nav-current" href="#the-slot">The 50th Slot</a>
+        <a href="#results">Results</a>
+        <a class="nav-evidence" href="./evidence/">Evidence</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="wrap hero" id="the-slot" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker"><span aria-hidden="true" class="spark"></span>The 50th Slot</p>
+        <h1 id="hero-title">Lossy<br class="hero-break"> Universe</h1>
+        <p class="hero-question">Where does this galaxy go when you compress the image?</p>
+        <p class="hero-subtitle">One Galaxy10 candidate. Fifty review slots.</p>
+        <div class="segmented hero-controls" role="group" aria-label="Image encoding">
+          <button type="button" data-encoding="original" aria-pressed="true" disabled>Original RGB</button>
+          <button type="button" data-encoding="jpeg" aria-pressed="false" disabled>JPEG 15</button>
+        </div>
+        <div class="hero-readout" aria-label="Current ranking">
+          <div class="rank-field"><span class="micro">Candidate rank</span><strong id="hero-rank">47</strong></div>
+          <div class="readout-detail">
+            <span class="queue-state" id="hero-status"><span class="state-shape" aria-hidden="true"></span><span id="hero-status-text">In the review queue</span></span>
+            <span class="hits-line"><strong id="hero-hits">3</strong> withheld hits in the top 50</span>
+          </div>
+        </div>
+        <p class="readout-context">Galaxy10 · seed 17 · pooled kNN</p>
+        <a class="text-link inspect-link" href="#cutout"><span aria-hidden="true" class="pixel-icon"></span>Inspect the actual cutout</a>
+        <p class="sr-only" id="encoding-announcement" role="status"></p>
+        <p class="error" id="case-error" hidden>Interactive replay unavailable. Both measured states are in the table below.</p>
+      </div>
+      <figure class="instrument">
+        <div class="instrument-body">
+          <div class="instrument-caption"><span class="panel-light" aria-hidden="true"></span><span>Illustrated observatory</span><span class="instrument-tag">Galaxy10 replay</span></div>
+          <div class="observatory-view">
+            <img class="observatory" src="./assets/observatory.png" width="320" height="144" alt="" fetchpriority="high">
+            <span class="lens-glint" id="lens-glint" aria-hidden="true"></span>
+          </div>
+          <div class="instrument-tray">
+            <div class="tray-heading"><span>Review tray</span><span>01–50</span></div>
+            <div id="rank-tray" class="rank-tray" aria-hidden="true">
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot slot-selected" id="slot-47"><span id="catalogue-card" class="catalogue-card"></span></span>
+                <span class="slot"></span>
+                <span class="slot"></span>
+                <span class="slot" id="slot-50"></span>
+            </div>
+            <div class="cutoff-line"><span>Rank 50 · review cutoff</span></div>
+            <div class="beyond">
+              <span class="rank-gap"><span aria-hidden="true">╱╱</span> Ranks 51–359 omitted</span>
+              <span class="landing" id="slot-360"><span class="landing-target" aria-hidden="true"></span><span>Rank 360</span></span>
+            </div>
+          </div>
+        </div>
+        <figcaption class="instrument-foot"><span>Measured replay · one candidate</span><a href="./evidence/#case">Case evidence</a></figcaption>
+      </figure>
+      <details class="hero-fallback">
+        <summary>Measured states and queue table</summary>
+        <div class="table-box">
+          <table><caption>Galaxy10 · one candidate and the full queue hit count</caption>
+            <thead><tr><th scope="col">Encoding</th><th scope="col">Candidate rank</th><th scope="col">Withheld hits in 50</th></tr></thead>
+            <tbody><tr><th scope="row">Original RGB</th><td>47 · in</td><td>3</td></tr><tr><th scope="row">JPEG 15</th><td>360 · outside</td><td>5</td></tr></tbody>
+          </table>
+        </div>
+        <div id="case-queue-table"></div>
+        <p><a href="./data/galaxy10-queues.csv" download>Download both full review queues as CSV</a></p>
+      </details>
+    </section>
+
+    <section id="cutout" class="cutout-section">
+      <div class="wrap">
+        <div class="section-head split">
+          <div><p class="kicker"><span class="spark" aria-hidden="true"></span>Galaxy10 · case 21</p><h2>Inspect the<br> actual cutout</h2></div>
+          <p>Both panels use the same 256 × 256 crop and display stretch. The rank belongs to this galaxy. The hit count belongs to its full review queue.</p>
+        </div>
+        <div class="cutout-grid">
+          <figure><div class="cutout-frame"><img src="./assets/cutout/original.png" width="256" height="256" loading="lazy" alt="Original RGB cutout of the Galaxy10 candidate ranked 47"></div><figcaption><strong>Original RGB</strong><span>Rank 47</span></figcaption></figure>
+          <figure><div class="cutout-frame"><img src="./assets/cutout/reconstruction.png" width="256" height="256" loading="lazy" alt="Same candidate after JPEG 15 encoding and decoding, ranked 360"></div><figcaption><strong>JPEG 15 reconstruction</strong><span>Rank 360</span></figcaption></figure>
+          <figure><div class="cutout-frame"><img src="./assets/cutout/difference.png" width="256" height="256" loading="lazy" alt="Absolute difference in displayed red, green and blue pixel values"></div><figcaption><strong>Absolute RGB residual</strong><span>0–32 levels per channel</span></figcaption></figure>
+        </div>
+        <div class="cutout-tools">
+          <button type="button" id="zoom-toggle" class="outline-button" aria-pressed="false" disabled>Pixel zoom</button>
+          <a href="./evidence/#case">Verified case and asset manifest</a>
+          <span>Images <a href="https://www.legacysurvey.org/acknowledgment/">Legacy Surveys / D. Lang (Perimeter Institute)</a></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="wrap survival">
+      <div class="section-head split">
+        <div><p class="kicker"><span class="spark" aria-hidden="true"></span>GZD-5 · JPEG 95</p><h2>What survived</h2></div>
+        <p>Withheld means disturbed and merging morphologies held out of model fitting. The same 400 candidates entered all three MSP runs, with 20 withheld galaxies and 50 review slots.</p>
+      </div>
+      <div class="survival-grid">
+        <div class="retention-panel">
+          <p class="micro">Withheld hit occurrences retained</p>
+          <p class="retention-number"><strong>31</strong><span> / 31</span></p>
+          <p>14 disturbed · 17 merging</p>
+          <p class="small">A galaxy can count again across fitted seeds. The four replaced queue members were familiar galaxies.</p>
+          <a href="./data/gzd5-policy.json">JPEG 95 receipt</a>
+        </div>
+        <div class="membership-panel">
+          <div class="membership-top">
+            <h3>Compare the review trays</h3>
+            <div class="segmented seed-controls" role="group" aria-label="Model seed">
+              <button type="button" data-seed="17" aria-label="Seed 17" aria-pressed="true" disabled>17</button>
+              <button type="button" data-seed="43" aria-label="Seed 43" aria-pressed="false" disabled>43</button>
+              <button type="button" data-seed="101" aria-label="Seed 101" aria-pressed="false" disabled>101</button>
+            </div>
+          </div>
+          <p id="membership-summary" role="status">Seed 17 · 49 shared · 1 lost · 1 gained</p>
+          <div id="membership-trays" class="membership-trays"></div>
+          <label class="order-control"><input type="checkbox" id="rank-order" disabled> Show actual JPEG 95 rank order</label>
+          <p class="legend"><span class="legend-key familiar"></span> Familiar kept <span class="legend-key withheld"></span> Withheld kept <span class="legend-key changed"></span> Replacement</p>
+          <details class="sub-details"><summary>Ranks, object IDs and morphology</summary><div id="membership-table"></div></details>
+          <details class="sub-details"><summary>All seed outcomes</summary>
+            <div class="table-box"><table><thead><tr><th scope="col">Seed</th><th scope="col">Original hits</th><th scope="col">JPEG 95 hits</th><th scope="col">Overlap</th></tr></thead>
+              <tbody><tr><th scope="row">17</th><td>11</td><td>11</td><td>49 / 50</td></tr><tr><th scope="row">43</th><td>11</td><td>11</td><td>48 / 50</td></tr><tr><th scope="row">101</th><td>9</td><td>9</td><td>49 / 50</td></tr></tbody>
+            </table></div>
+            <p>The paired upper bound was 0.33 lost hits against a one-hit margin. Uniform selection expects 2.50 hits.</p>
+          </details>
+          <p class="error" id="membership-error" hidden>Interactive membership unavailable. All verified counts remain in the table.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="gate-section" id="gate">
+      <div class="wrap gate-layout">
+        <div class="gate-copy"><p class="kicker"><span class="spark" aria-hidden="true"></span>Fresh GZD-8 · original RGB</p><h2>Where it stopped</h2>
+          <p>MSP beat the shape baseline by 5.67 hits on average. All three original-image queues missed the eight-hit operating floor.</p>
+          <div class="closed-status" id="gate-status" data-status="not_run_utility_floor_missed">
+            <span class="shutter" aria-hidden="true"></span><div><strong>JPEG 95 · not run</strong><span>Utility floor missed</span></div>
+          </div>
+          <p class="small">400 fresh candidates · 20 withheld · 50 reviews. The familiar morphology mix differed from GZD-5.</p>
+          <a href="./data/gzd8-stop.json">Read the stop receipt</a>
+        </div>
+        <div class="gate-chart">
+          <p class="micro">Withheld hits in 50 reviews</p>
+          <div class="gate-plot" role="img" aria-label="Original RGB only. Seed 17 had six hits, seed 43 had seven and seed 101 had seven. The floor was eight.">
+            <div class="gate-threshold"><span>Floor 8</span></div>
+            <div class="gate-bar"><span>Seed 17</span><div style="--value:60%"><b>6</b></div></div>
+            <div class="gate-bar"><span>Seed 43</span><div style="--value:70%"><b>7</b></div></div>
+            <div class="gate-bar"><span>Seed 101</span><div style="--value:70%"><b>7</b></div></div>
+          </div>
+          <details class="sub-details"><summary>Decision data</summary>
+            <div class="table-box"><table><thead><tr><th scope="col">Seed</th><th scope="col">Original RGB</th><th scope="col">JPEG 95</th></tr></thead>
+              <tbody><tr><th scope="row">17</th><td>6</td><td>Not run</td></tr><tr><th scope="row">43</th><td>7</td><td>Not run</td></tr><tr><th scope="row">101</th><td>7</td><td>Not run</td></tr></tbody></table></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap cost" id="cost">
+      <div class="section-head split"><div><p class="kicker"><span class="spark" aria-hidden="true"></span>Matched workload · GZD-5</p><h2>What it cost</h2></div>
+        <p>Image size and time to a ranked queue answer different questions. Both comparisons used the same 400 qualified GZD-5 cutouts.</p></div>
+      <div class="cost-grid">
+        <article class="cost-panel"><h3>Encoded image payload</h3><p class="cost-number">64.42% <span>saved</span></p>
+          <dl class="cost-bars">
+            <div><dt>PNG</dt><dd><span class="bar" style="--length:100%"></span><strong>57,632,430 bytes</strong></dd></div>
+            <div><dt>JPEG 95</dt><dd><span class="bar gold" style="--length:35.58%"></span><strong>20,507,618 bytes</strong></dd></div>
+          </dl><p class="small">Encoded images only. Network requests and framing are counted in the timing receipt.</p>
+          <a href="./data/gzd5-policy.json">Payload and policy receipt</a>
+        </article>
+        <article class="cost-panel"><h3>Time to ranked queue</h3><p class="cost-number">11.32 s <span>paired gain</span></p>
+          <dl class="cost-bars">
+            <div><dt>PNG</dt><dd><span class="bar" style="--length:100%"></span><strong>16.853 s median</strong></dd></div>
+            <div><dt>JPEG 95</dt><dd><span class="bar mint" style="--length:33.09%"></span><strong>5.577 s median</strong></dd></div>
+          </dl>
+          <p class="small">JPEG 95 was faster in 12 of 12 pairs. Each pass ran on one host at 100 Mbps and 30 ms RTT with serial encoding on request.</p>
+          <details class="sub-details"><summary>All paired timing results</summary><div id="timing-plot"></div><p><a href="./data/msp-pairs.csv" download>Download timed pairs as CSV</a></p></details>
+        </article>
+      </div>
+      <details class="secondary"><summary>Exact search and the earlier refetch comparison</summary>
+        <div class="secondary-grid">
+          <div><h3>Prepared exact kNN</h3><p>All 36,855 scored rows matched the frozen results. On the 256-query batch-1 whole pass, median time fell from 11.10 to 5.11 s.</p><a href="./data/exact-search.json">Exact-search evidence</a></div>
+          <div><h3>Preview and PNG refetch</h3><p>The faster policy remained unresolved at 100 Mbps. The GZD-8 kNN loopback sample used 256 cutouts and six final review slots.</p><a href="./data/refetch-summary.json">Paired refetch evidence</a></div>
+        </div>
+      </details>
+    </section>
+    <section class="evidence-cta"><div class="wrap split"><div><p class="kicker"><span class="spark" aria-hidden="true"></span>Methods and downloads</p><h2>Trace the evidence</h2></div><div><p>Open the frozen reports, queue data and checksummed research packages.</p><a href="./evidence/" class="solid-link">Open the evidence index</a></div></div></section>
+  </main>
+  <footer class="site-footer"><div class="wrap"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i></span>Lossy Universe</a><span>Candidate triage · Machine Learning Systems</span></div></footer>
+</body>
+</html>

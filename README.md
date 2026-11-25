@@ -442,3 +442,15 @@ The score and verdict stages print the paths for `$replicationScores` and `$repl
 ```
 
 The archive includes the receipts, candidate-level evidence, and offline verification script. [Replication report](GZD8_REPLICATION_REPORT.md)
+
+## Preview the research exhibit
+
+The static exhibit replays the measured rank change, compares the archived GZD-5 review queues and times, and shows where the fresh GZD-8 JPEG test stopped. Run these commands from the repository root with the project Python environment. The export uses the four verified course-handoff ZIPs and the frozen Galaxy10 codec payload already produced by the research workflow.
+
+```powershell
+python scripts/export_site.py
+python scripts/check_site.py --package artifacts/course-handoff/Lossy_Universe_Website.zip
+python -m http.server 8000 --bind 127.0.0.1 --directory site
+```
+
+Open [the local exhibit](http://127.0.0.1:8000/) or its [evidence index](http://127.0.0.1:8000/evidence/). The portable ZIP includes the exhibit, reports, research archives and instructions for launching a copy. The pixel scene can be regenerated with `python scripts/draw_observatory.py`.

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Auditable Lossy Universe reports, measured queues, receipts, and checksummed archives.">
+  <meta name="theme-color" content="#f5eef8">
+  <title>Evidence | Lossy Universe</title>
+  <link rel="icon" href="../assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="../assets/fonts/instrument-serif.css">
+  <link rel="stylesheet" href="../assets/fonts/instrument-sans.css">
+  <link rel="stylesheet" href="../assets/fonts/ibm-plex-mono.css">
+  <link rel="stylesheet" href="../css/site.css">
+  <script type="module" src="../js/evidence.js"></script>
+</head>
+<body class="evidence-page">
+  <a class="skip" href="#main">Skip to evidence</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../"><span class="brand-mark" aria-hidden="true"><i></i></span>Lossy Universe</a>
+    <nav aria-label="Main navigation"><a href="../#the-slot">The 50th Slot</a><a href="../#results">Results</a><a class="nav-evidence nav-current" href="./" aria-current="page">Evidence</a></nav>
+  </div></header>
+  <main id="main" class="wrap">
+    <section class="page-hero" aria-labelledby="evidence-title">
+      <p class="kicker"><span class="spark" aria-hidden="true"></span>Research records</p>
+      <h1 id="evidence-title">Evidence index</h1>
+      <p>Follow the measured case, inspect the frozen queue records, or download the original research packages.</p>
+    </section>
+
+    <section class="evidence-block" aria-labelledby="release-title">
+      <h2 id="release-title">Verified releases</h2>
+      <p class="intro">Checksums identify the original ZIP bytes. The two larger downloads are served in parts and reassembled in your browser. Each release contains its own evidence index and replay instructions.</p>
+      <div id="release-grid" class="release-grid"></div>
+      <p id="release-error" class="error" hidden>Archive controls are unavailable. The release manifest and smaller evidence files remain linked below.</p>
+      <noscript><p>Download the two smaller packages directly. The release manifest lists the parts of the two larger packages.</p></noscript>
+      <ul class="evidence-list">
+        <li><a href="../data/releases.json">Release manifest and part locations</a></li>
+        <li><a href="../downloads/Lossy_Universe_MSP_Systems_Supplement.zip" download>MSP systems ZIP</a> · <a href="../downloads/Lossy_Universe_MSP_Systems_Supplement.zip.sha256" download>SHA-256</a></li>
+        <li><a href="../downloads/Lossy_Universe_GZD8_Replication.zip" download>Fresh GZD-8 replication ZIP</a> · <a href="../downloads/Lossy_Universe_GZD8_Replication.zip.sha256" download>SHA-256</a></li>
+      </ul>
+      <details><summary>Verify a downloaded ZIP</summary>
+        <p>Keep the ZIP and checksum sidecar together. Run the included verifier from a clean extraction using the locked project CPU environment.</p>
+        <pre class="evidence-code">python scripts/verify_course_evidence.py --archive PATH_TO_ZIP</pre>
+      </details>
+    </section>
+
+    <section class="evidence-block" id="case" aria-labelledby="case-title">
+      <h2 id="case-title">Galaxy10 · Atlas case 21</h2>
+      <p class="intro">Seed 17, pooled kNN, 50 review slots. The illustrated card represents one frozen object. The original queue contained three withheld hits and the JPEG 15 queue contained five. In the separate seed-101 comparison, the count was eight before and two after JPEG 15.</p>
+      <ul class="evidence-list">
+        <li><a href="../#cutout">Compare the paired cutouts</a></li>
+        <li><a href="../data/replay-receipt.json">Verified rank replay and object ID</a></li>
+        <li><a href="../data/galaxy10-queues.csv" download>Both ordered top-50 queues</a></li>
+        <li><a href="../data/cutout-manifest.json">Atlas member paths and image hashes</a></li>
+        <li><a href="../assets/cutout/original.png" download>Original RGB as archived PNG</a></li>
+        <li><a href="../assets/cutout/reconstruction.png" download>Archived JPEG 15 reconstruction as PNG</a></li>
+        <li><a href="../assets/cutout/measured-jpeg15.jpeg" download>Exact measured JPEG 15 bitstream</a></li>
+        <li><a href="../assets/cutout/difference.png" download>Fixed-scale RGB residual</a></li>
+      </ul>
+      <p class="small">The original ZIP contains the full Atlas with its other verified cases. The observatory art is an illustration.</p>
+    </section>
+
+    <section class="evidence-block" id="results" aria-labelledby="results-title">
+      <h2 id="results-title">Results by workload</h2>
+      <div class="table-box">
+        <table>
+          <thead><tr><th scope="col">Measure</th><th scope="col">Scope</th><th scope="col">Evidence</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">GZD-5 MSP utility and JPEG 95</th><td>400 candidates, 20 withheld, 50 reviews. MSP found 11, 11 and 9 hits. Its mean gain over shape was 6.33, with a one-sided 95% lower bound of 2.33 hits. JPEG 95 retained all 31 hit occurrences.</td><td><a href="../data/gzd5-utility.json">Utility</a> · <a href="../data/gzd5-policy.json">Policy</a> · <a href="../data/gzd5-queues.csv" download>Ranked queues</a> · <a href="../data/gzd5-hit-membership.csv" download>Membership</a></td></tr>
+            <tr><th scope="row">Fresh GZD-8 utility</th><td>400 fresh candidates, 20 withheld, 50 reviews. MSP found 6, 7 and 7 hits. Its mean gain over shape was 5.67, with a lower bound of 3.00. The JPEG branch closed at the eight-hit floor.</td><td><a href="../data/gzd8-utility.json">Utility</a> · <a href="../data/gzd8-stop.json">Stop</a></td></tr>
+            <tr><th scope="row">Earlier GZD-8 transfer</th><td>2,327 candidates, pooled kNN. Recall@50 fell from 5.75% to 1.15% at JPEG 15.</td><td><a href="../data/historical-transfer.json">Transfer receipt</a></td></tr>
+            <tr><th scope="row">Matched GZD-5 delivery</th><td>400 candidates, MSP, serial encode-on-request, 100 Mbps and 30 ms RTT on one host. Median paired gain was 11.32 s.</td><td><a href="../data/msp-delivery.json">Timing proof</a> · <a href="../data/msp-pairs.csv" download>Timed pairs</a></td></tr>
+            <tr><th scope="row">Prepared search and preview/refetch</th><td>Prepared exact kNN preserved 36,855 scored rows. The separate GZD-8 preview/refetch timing order remained unresolved at 100 Mbps.</td><td><a href="../data/exact-search.json">Search receipt</a> · <a href="../data/refetch-summary.json">Refetch summary</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="evidence-block" id="methods" aria-labelledby="methods-title">
+      <h2 id="methods-title">Methods and reports</h2>
+      <p class="intro">Original RGB means the supplied decoded cutout. Withheld hits are disturbed and merging galaxies within a review queue. A rank measures priority for human review. Astronomical discovery requires separate evidence.</p>
+      <ul class="evidence-list">
+        <li><a href="../reports/COURSE_REPORT.md" download>Course report</a></li>
+        <li><a href="../reports/FOLLOWUP_REVIEW.md" download>Follow-up review and replay guide</a></li>
+        <li><a href="../reports/MSP_SYSTEMS_REPORT.md" download>Matched MSP systems report</a></li>
+        <li><a href="../reports/GZD8_REPLICATION_REPORT.md" download>Fresh GZD-8 replication report</a></li>
+        <li><a href="../reports/LOSSY_UNIVERSE_WORK_LOG.md" download>Complete research work log</a></li>
+        <li><a href="../data/studies.json" download>Versioned measurements and scopes</a></li>
+      </ul>
+      <p>Cutout images <a href="https://www.legacysurvey.org/acknowledgment/">Legacy Surveys / D. Lang (Perimeter Institute)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Dataset and rendering references <a href="https://zenodo.org/records/10845026">Galaxy10 DECaLS</a>, <a href="https://www.legacysurvey.org/dr8/description/">Legacy Surveys DR8</a> and <a href="https://zenodo.org/records/8360385">Galaxy Zoo volunteer catalogue</a>.</p>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap"><a class="brand" href="../"><span class="brand-mark" aria-hidden="true"><i></i></span>Lossy Universe</a><span>Candidate triage · Machine Learning Systems</span></div></footer>
+</body>
+</html>

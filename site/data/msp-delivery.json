@@ -1,0 +1,197 @@
+{
+  "candidate_count": 400,
+  "config_fingerprint": "787f3840b042fd82cde35d93a205494e0af4987994ae664a33ff058c64f210a3",
+  "exact_queue_orders": 30,
+  "max_score_error": 0.0,
+  "measured_passes": 24,
+  "median_gain_including_setup_ns": 11316792200.0,
+  "score_rows_checked": 12000,
+  "source_archive_sha256": "cdbe60031e87e7726652032ad51ae76021353f5ff25c54d713d665b658ff61c9",
+  "startup_passes": 6,
+  "study_id": "963a21033bf1a752864ccec14a9505ad5ae98c20b9be3ed2cbb73faa8872aebf",
+  "summary": {
+    "condition_medians_ns": {
+      "jpeg_mild": {
+        "connection_setup_ns": 2401150.0,
+        "decode_ns": 991279150.0,
+        "infer_ns": 2112296000.0,
+        "msp_ns": 2913900.0,
+        "rank_ns": 540150.0,
+        "request_to_last_byte_ns": 2490862150.0,
+        "sender_paced_write_ns": 1641969800.0,
+        "sender_read_encode_ns": 814670200.0,
+        "whole_ns": 5576597250.0
+      },
+      "png": {
+        "connection_setup_ns": 2911500.0,
+        "decode_ns": 1942297050.0,
+        "infer_ns": 2115195100.0,
+        "msp_ns": 3112450.0,
+        "rank_ns": 602550.0,
+        "request_to_last_byte_ns": 12815161700.0,
+        "sender_paced_write_ns": 4614345100.0,
+        "sender_read_encode_ns": 8170045900.0,
+        "whole_ns": 16852695100.0
+      }
+    },
+    "faster_jpeg_pairs": 12,
+    "max_gain_ns": 11626115100,
+    "measured_passes": 24,
+    "median_gain_ns": 11315775800.0,
+    "min_gain_ns": 11078298700,
+    "pairs": [
+      {
+        "gain_ns": 11351754500,
+        "jpeg_mild": 5496255100,
+        "order": [
+          "jpeg_mild",
+          "png"
+        ],
+        "pair": 1,
+        "png": 16848009600,
+        "seed": 17
+      },
+      {
+        "gain_ns": 11342742300,
+        "jpeg_mild": 5495418700,
+        "order": [
+          "png",
+          "jpeg_mild"
+        ],
+        "pair": 2,
+        "png": 16838161000,
+        "seed": 17
+      },
+      {
+        "gain_ns": 11078298700,
+        "jpeg_mild": 5515773700,
+        "order": [
+          "jpeg_mild",
+          "png"
+        ],
+        "pair": 3,
+        "png": 16594072400,
+        "seed": 17
+      },
+      {
+        "gain_ns": 11266847400,
+        "jpeg_mild": 5517526900,
+        "order": [
+          "png",
+          "jpeg_mild"
+        ],
+        "pair": 4,
+        "png": 16784374300,
+        "seed": 17
+      },
+      {
+        "gain_ns": 11177952200,
+        "jpeg_mild": 5729559000,
+        "order": [
+          "png",
+          "jpeg_mild"
+        ],
+        "pair": 1,
+        "png": 16907511200,
+        "seed": 43
+      },
+      {
+        "gain_ns": 11626115100,
+        "jpeg_mild": 5852295900,
+        "order": [
+          "jpeg_mild",
+          "png"
+        ],
+        "pair": 2,
+        "png": 17478411000,
+        "seed": 43
+      },
+      {
+        "gain_ns": 11402040400,
+        "jpeg_mild": 5773203700,
+        "order": [
+          "png",
+          "jpeg_mild"
+        ],
+        "pair": 3,
+        "png": 17175244100,
+        "seed": 43
+      },
+      {
+        "gain_ns": 11228418300,
+        "jpeg_mild": 5542821400,
+        "order": [
+          "jpeg_mild",
+          "png"
+        ],
+        "pair": 4,
+        "png": 16771239700,
+        "seed": 43
+      },
+      {
+        "gain_ns": 11472899200,
+        "jpeg_mild": 5584623200,
+        "order": [
+          "jpeg_mild",
+          "png"
+        ],
+        "pair": 1,
+        "png": 17057522400,
+        "seed": 101
+      },
+      {
+        "gain_ns": 11537862400,
+        "jpeg_mild": 5847380200,
+        "order": [
+          "png",
+          "jpeg_mild"
+        ],
+        "pair": 2,
+        "png": 17385242600,
+        "seed": 101
+      },
+      {
+        "gain_ns": 11109819200,
+        "jpeg_mild": 5694451000,
+        "order": [
+          "jpeg_mild",
+          "png"
+        ],
+        "pair": 3,
+        "png": 16804270200,
+        "seed": 101
+      },
+      {
+        "gain_ns": 11288809300,
+        "jpeg_mild": 5568571300,
+        "order": [
+          "png",
+          "jpeg_mild"
+        ],
+        "pair": 4,
+        "png": 16857380600,
+        "seed": 101
+      }
+    ],
+    "per_seed": {
+      "101": {
+        "max_gain_ns": 11537862400,
+        "median_gain_ns": 11380854250.0,
+        "min_gain_ns": 11109819200
+      },
+      "17": {
+        "max_gain_ns": 11351754500,
+        "median_gain_ns": 11304794850.0,
+        "min_gain_ns": 11078298700
+      },
+      "43": {
+        "max_gain_ns": 11626115100,
+        "median_gain_ns": 11315229350.0,
+        "min_gain_ns": 11177952200
+      }
+    },
+    "practical_advantage": true
+  },
+  "timing_run_id": "2da3adf975316d2f6379481c9bb1f4e34a0cda8eaa5defba920903cdaabe9641",
+  "timing_sha256": "80a9921845bbfbec5977f929df31322846019eac475b88be40efde08451c585b"
+}
