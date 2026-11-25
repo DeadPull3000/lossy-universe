@@ -298,3 +298,18 @@ Pass `--preview-transport` with the TCP timing JSON alongside its matching `--pr
 Pass `--streamed-preview` with the matched serial and streaming JSON to include the comparison with its `--preview-transport` evidence.
 
 Pass `--matched-bank-assessment` with the JPEG-matched bank assessment JSON alongside `--volunteer-transfer` to include the ranking and alarm results, their paired object scores and the assessment receipt.
+
+### Reproduce the revised evidence
+
+Use the CPU environment and the original workspace receipts for the cohort, queue and figure stages. The cohort stage rechecks the pinned vote catalogue, recorded image decisions and frozen pixel digests. It publishes terminal decisions and the selected prefix at the final per-class quotas. Display brightness uses the frozen cohort's image-only median. Both the size and brightness strata are fixed independently of the scores.
+
+~~~powershell
+$pixelStage = (Get-ChildItem "$followup/gzd8-evaluation/pixels" -Recurse -Filter run_manifest.json).Directory.FullName
+& $cpuPython ./scripts/audit_transfer_cohort.py --study $study --catalog "$followup/gz_desi_gzd8_volunteer_core_catalog.parquet" --audit "$followup/gzd8-rules/catalog_audit.json" --pilot "$followup/gzd8-cutout-pilot/cutout_pilot.json" --plan "$followup/gzd8-pool-plan/pool_plan.json" --protocol $externalProtocol --pixels $pixelStage --output artifacts/revision
+& $cpuPython ./scripts/audit_saved_queues.py --study $study --external-results $externalResults --cohort $cohortStage --output artifacts/revision
+& $cpuPython ./scripts/plot_revision_evidence.py --queue-audit $queueAuditStage --cohort $cohortStage --streaming $streaming --previews $previewPolicy --output artifacts/revision
+~~~
+
+Set `$cohortStage` and `$queueAuditStage` to the directories containing the JSON paths printed by the first and second commands. Use the streamed-preview JSON for `$streaming`. The saved-score audit checks the full Galaxy10 ranks and flags against the frozen artifacts, replays the original pooled-kNN intervals, and verifies external top-50 memberships and loss intervals. It exports paired draws, morphology and image-proxy strata, and near-cutoff deletion diagnostics.
+
+Use `--revision-evidence COHORT QUEUES FIGURES` to pass the three verified stage directories to the packager together with the frozen transfer, preview and streaming receipts. Pass `--systems-pilots artifacts/exact-search/benchmark.json artifacts/npu-pilot/benchmark.json` to include the comparison runs. Use `artifacts/course-handoff/Lossy_Universe_Revised_Submission.zip` for the revised output. Keep the generated digest sidecar with it. [Archive verification and replay](DEMO.md#verify-and-inspect-the-archive)

@@ -1,6 +1,6 @@
 # Galaxy10 image compression and review queue performance
 
-JPEG quality 15 reduced the mean payload from 143.9 kB with PNG to 4.0 kB. On the primary Galaxy10 review queue, mean Recall@50 fell from 4.02% to 2.87%. The paired 95% interval for the loss was −2.01 to 4.02 percentage points, below the prespecified five-point threshold. The original detector exceeded the study’s random-review threshold for only one of three fitting seeds, so the result says little about how a stronger detector would tolerate compression.
+On Galaxy10, the original pooled detector averaged **4.67 withheld galaxies per 50 reviews**, versus **2.49** expected from uniform review. Only one of three fitted seeds exceeded the frozen random reference range. On the separately assembled GZD-8 cohort, JPEG 15 reduced mean Recall@50 from **5.75% to 1.15%** while saving **97.47%** of PNG payload. Exact CPU search was the strongest measured systems optimization. It roughly halved the batch-1 whole pass and preserved the saved search and ranking results. A practical screening policy still needs useful original-image retrieval on fresh objects and a prospective compression comparison.
 
 ## Data and controlled comparison
 
@@ -12,21 +12,33 @@ The validation-only size sweep selected three JPEG qualities, 95, 55 and 15, wit
 
 ## Retrieval and classification
 
-The primary pool contained 2,327 candidates, including 116 withheld objects, with a budget of 50 reviews. Recall@50 divides the withheld hits in those 50 reviews by 116. Random review expects 2.49 hits, equivalent to 2.15% recall, with a 97.5th percentile of six hits. The original detector surfaced 3, 3 and 8 withheld objects in seed order. Any detector can recover at most 50 of the 116 withheld objects at this budget, for a recall ceiling of 43.10%.
+The frozen primary pool contained 2,327 candidates, including 116 withheld objects, with a budget of 50 reviews. Recall divides the hits by 116, and precision divides them by 50. The exact hypergeometric central 95% random reference is **0 to 6** hits. The frozen screen requires exceeding that range, meaning at least seven hits here. A one-sided 5% test instead requires at least six hits. The exact tail probabilities are 0.0356 at six and 0.0107 at seven. The fixed budget caps recall at 43.10%.
 
-| Encoding | Mean payload (kB) | Savings vs. PNG | Hits for seeds 17, 43, 101 | Mean Recall@50 | Recall loss (pp) | Paired 95% interval (pp) |
-| --- | ---: | ---: | --- | ---: | ---: | ---: |
-| Original RGB | 196.6 | — | 3, 3, 8 | 4.02% | — | — |
-| PNG | 143.9 | — | 3, 3, 8 | 4.02% | 0.00 | — |
-| JPEG 95 | 56.2 | 61.0% | 3, 3, 8 | 4.02% | 0.00 | −0.86 to 0.57 |
-| JPEG 55 | 13.6 | 90.6% | 3, 3, 4 | 2.87% | 1.15 | −0.57 to 2.87 |
-| JPEG 15 | 4.0 | 97.2% | 5, 3, 2 | 2.87% | 1.15 | −2.01 to 4.02 |
+| Pooled kNN condition | Mean payload (kB) | Savings vs. PNG | Hits for seeds 17, 43, 101 | Mean hits | Mean precision | Mean recall | Recall loss and paired 95% interval (pp) |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: |
+| Uniform review expectation | — | — | — | 2.49 | 4.98% | 2.15% | — |
+| Original RGB | 196.6 | — | 3, 3, 8 | 4.67 | 9.33% | 4.02% | — |
+| PNG | 143.9 | — | 3, 3, 8 | 4.67 | 9.33% | 4.02% | 0.00 |
+| JPEG 95 | 56.2 | 61.0% | 3, 3, 8 | 4.67 | 9.33% | 4.02% | 0.00 (−0.86 to 0.57) |
+| JPEG 55 | 13.6 | 90.6% | 3, 3, 4 | 3.33 | 6.67% | 2.87% | 1.15 (−0.57 to 2.87) |
+| JPEG 15 | 4.0 | 97.2% | 5, 3, 2 | 3.33 | 6.67% | 2.87% | 1.15 (−2.01 to 4.02) |
 
 Positive loss means original recall exceeded encoded recall. Each interval uses 2,000 paired, class-stratified object resamples and a fresh top-50 cutoff in each draw. They are pointwise intervals conditional on these objects, class counts and fitted seeds. Payload size uses decimal kB and actual encoded bytes, with raw RGB counted as three bytes per pixel.
 
-H1 specified a loss of at least five percentage points at JPEG 15. Its estimated loss was 1.15 points and its interval’s upper endpoint was 4.02 points. The aggregate meets the stated tolerance for this pool. Seed 101 alone lost six hits, equivalent to 5.17 points, while seed 17 gained two. Alongside the weak baseline, this variation limits a preservation claim.
+H1 specified a loss of at least five percentage points at JPEG 15. The estimated loss was 1.15 points and the interval’s upper endpoint was 4.02 points, below the historical margin. Five points represent 5.8 withheld objects, more than the baseline averaged in one queue. Losing every baseline hit would be a 4.02-point loss at the point-estimate level. The original queue averaged 45.33 familiar slots and missed its usefulness screen. At JPEG 15 seed 101 went from eight hits to two, while seed 17 gained two. Omitting seed 101 in a sensitivity check changes the mean loss to −0.86 points. The primary estimate retains all three seeds.
 
-H2 asks whether the absolute seed-mean recall change exceeds the absolute seed-mean familiar macro F1 change. At JPEG 15 the familiar macro F1 fell by 12.26 points. The H2 statistic was −11.11 points, with a 95% interval from −13.31 to −7.76. The JPEG 95 and 55 intervals spanned zero. These are descriptive comparisons across rates.
+H2 asks whether the absolute seed-mean recall change exceeds the absolute seed-mean familiar macro F1 change at any tested setting. Original familiar macro F1 was **74.59%**. It was **74.55%**, **73.03%** and **62.33%** for JPEG 95, 55 and 15. Both scorers use the same CNN predictions for macro F1. Pooled kNN and maximum-softmax probability (MSP) original recall were 4.02% and 6.03%, respectively.
+
+| Scorer | Encoding | Recall loss and paired 95% interval (pp) | Macro F1 loss (pp) | H2 statistic and paired 95% interval (pp) |
+| --- | --- | ---: | ---: | ---: |
+| Pooled kNN | JPEG 95 | 0.00 (−0.86 to 0.57) | 0.05 | −0.05 (−0.40 to 0.77) |
+| Pooled kNN | JPEG 55 | 1.15 (−0.57 to 2.87) | 1.56 | −0.41 (−2.02 to 1.51) |
+| Pooled kNN | JPEG 15 | 1.15 (−2.01 to 4.02) | 12.26 | −11.11 (−13.31 to −7.76) |
+| MSP | JPEG 95 | −0.29 (−1.15 to 0.57) | 0.05 | 0.24 (−0.34 to 1.06) |
+| MSP | JPEG 55 | −0.57 (−3.45 to 2.30) | 1.56 | −0.99 (−2.09 to 2.28) |
+| MSP | JPEG 15 | 1.72 (−1.72 to 5.75) | 12.26 | −10.54 (−13.05 to −6.09) |
+
+The pointwise kNN intervals at JPEG 95 and 55 include zero. The JPEG 15 interval is negative, reflecting a larger macro F1 change at that rate. The across-rate evidence is descriptive, and the MSP intervals extend the saved-score audit. The export includes all 306 study, pool, scorer, condition and budget queue rows, exact tails and population counts, turnover IDs, and the draw-level contrasts and cutoff sensitivities. [Evidence and replay guide](DEMO.md)
 
 ### Exploratory JPEG 15 queue replay
 
@@ -44,14 +56,24 @@ These substitutions use evaluation labels to diagnose rank competition on an alr
 
 ## Independent GZD-8 transfer study
 
-The external study used a separately frozen pool of 2,327 GZD-8 galaxies, including 58 disturbed and 58 merging objects. The author-derived metadata screen excluded positions matching the Galaxy10 release and the 20 cutout pilot objects. Full image qualification reassigned some familiar quotas before scoring. The external design retained nonuniform small sources, and 524 of the final cutouts met the historical Galaxy10 size threshold. The catalogue and size distribution define a separate transfer population. [External study methods](README.md#qualify-and-freeze-external-images)
+The external study used a separately frozen pool of 2,327 GZD-8 galaxies, including 58 disturbed and 58 merging objects. The label rules used vote fractions and counts from the pinned GZD-8 volunteer core catalogue (Zenodo record 8360385). The one-arcsecond metadata screen excluded positions matching the Galaxy10 release and neighbouring catalogue objects. The 20 pilot objects were excluded by identity. The reconciled ledger identifies the fields, label rules, image dispositions and per-class counts. [External study methods](README.md#qualify-and-freeze-external-images)
+
+The input was a DR8 `grz` JPEG preview sampled at 0.262 arcsec per pixel. Qualification kept nonuniform small sources and used center crop or bicubic resize to produce 256 × 256 model inputs. The historical size flag measures more than 3,000 foreground pixels on a smoothed, thresholded native display image. Only 524 of the final cutouts (22.5%) met it. Size and display brightness diagnostics use the existing full queues and retain subgroup denominators. Label selection, source-size mix and image sampling can all affect transfer, and the two populations share related survey provenance.
+
+| Class group | Eligible before pilot exclusion | Initially planned | Recorded image decisions | Qualified | Frozen | Above historical size in frozen pool |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Familiar | 5,115 | 2,211 | 2,435 | 2,212 | 2,211 | 495 |
+| Disturbed | 237 | 58 | 59 | 58 | 58 | 17 |
+| Merging | 424 | 58 | 64 | 58 | 58 | 12 |
+
+The ledger records 2,558 terminal image decisions and 230 rejections, all for strong CCD edges. The acquisition database tracks completed dispositions and omits transient retries. One qualified familiar image remained outside the frozen quotas. The archive includes the ten-class ledger with the selected and reserve IDs and JPEG and pixel digests. [Course archive evidence guide](DEMO.md#verify-and-inspect-the-archive)
 
 Both scorers used the same three Galaxy10 CNNs. The candidate used the smallest class-specific tenth-neighbour distance after scaling each class’s distance by its 95th percentile on familiar Galaxy10 validation. An independent recount verified every top-50 identity and hit count in the 12 external queues.
 
-| Detector | Original Recall@50 | JPEG 15 Recall@50 | JPEG loss in percentage points | Paired 95% interval for loss |
-| --- | ---: | ---: | ---: | ---: |
-| Pooled kNN | 5.75% | 1.15% | 4.60 | 1.44 to 7.76 |
-| Class-normalized kNN | 6.03% | 0.86% | 5.17 | 2.30 to 8.33 |
+| Detector | Original hits by seed | JPEG 15 hits by seed | Original Recall@50 | JPEG 15 Recall@50 | JPEG loss in percentage points | Paired 95% interval for loss |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Pooled kNN | 7, 5, 8 | 0, 2, 2 | 5.75% | 1.15% | 4.60 | 1.44 to 7.76 |
+| Class-normalized kNN | 7, 5, 9 | 0, 2, 1 | 6.03% | 0.86% | 5.17 | 2.30 to 8.33 |
 
 On original images, the class-normalized candidate gained 0.29 percentage points over pooled kNN, with a paired 95% interval from −1.44 to 2.30. Both methods exceeded the chance threshold of six hits in two of three original-image seeds. The candidate failed the prespecified improvement gate because the gain interval spanned zero.
 
@@ -146,3 +168,5 @@ Use the atlas for the achieved rate curves, paired intervals, rank movements and
 Atlas case 21 reproduced the JPEG 15 payload digest and the score of a seed 17 example that fell from rank 47 to 360. Its receipt verifies the displayed ranks and the three-seed recall contrast. A separate recount directly sorted the stored scores and matched every rank in the 15 primary-pool queues, including exact original and PNG queue parity.
 
 A local rerun from the frozen checkpoint regenerated both seed 17 score partitions over all 2,457 union objects per encoding. The original and JPEG 15 score tables and embedding arrays matched their published files byte for byte. The primary top-50 queue again contained three and five withheld objects, respectively. The rerun used the verified original arrays and committed JPEG payloads. The course archive includes the full-pair verification receipt.
+
+The revised archive indexes every packaged member by SHA-256 and ties each primary claim to a data file and selector. The training, freeze, scoring and evaluation timeline records the stage IDs, UTC times, runtime and output digests. A clean extraction can replay the historical queue from packaged ranks after installing dependencies. Compare scores under a separate, declared numeric tolerance across runtime builds and check IDs, ranks and flags for exact semantic agreement. The byte-exact claim above is scoped to the pinned source and runtime. [Archive verification and offline replay](DEMO.md#verify-and-inspect-the-archive)

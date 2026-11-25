@@ -18,6 +18,8 @@ import pyarrow.parquet as pq
 from lossy_universe.artifacts import digest, fingerprint, read_json, verify
 from lossy_universe.config import CONDITIONS
 
+from verify_course_evidence import INDEX, member_digests, verify_members
+
 
 def stage_files(root, label, filenames=None):
     ref = read_json(root / "index" / f"{label}.json")
@@ -141,8 +143,118 @@ class AtlasLinks(HTMLParser):
                 self.anchors.add(unquote(url.fragment))
 
 
+def historical_timeline(root, study_id, protocol):
+    labels = ["audit", "split", "pilot-codec", *(f"train-{s}" for s in protocol["config"]["seeds"]), "freeze"]
+    scores = [f"score-{study_id}-{c}-{s}" for c in CONDITIONS for s in protocol["config"]["seeds"]]
+    pinned = {"audit": protocol["audit"], "split": protocol["split"], "pilot-codec": protocol["codec_pilot"]}
+    pinned.update({f"train-{seed}": ref for seed, ref in protocol["models"].items()})
+    stages = {}
+    for label in labels + scores + [f"{name}-{study_id}" for name in ("evaluate", "benchmark", "report")]:
+        stage_files(root, label, ())
+        ref = read_json(root / "index" / f"{label}.json")
+        if label in pinned and ref != pinned[label]:
+            raise ValueError(f"Local {label} index differs from the frozen reference")
+        receipt = read_json(root / ref["directory"] / "run_manifest.json")
+        stages[label] = {key: receipt[key] for key in (
+            "run_id", "started", "ended", "source_sha256", "environment", "outputs",
+        )} | {"run_manifest_sha256": ref["manifest_sha256"]}
+    if (any(stages[label]["ended"] > stages["freeze"]["started"] for label in labels[:-1])
+        or any(stages[label]["started"] < stages["freeze"]["ended"] for label in scores)
+        or any(stages[label]["ended"] > stages[f"evaluate-{study_id}"]["started"] for label in scores)):
+        raise ValueError("Historical fitting, freeze, scoring and evaluation chronology does not reconcile")
+    audit = stage_files(root, "audit", ("data_manifest.json",))["data_manifest.json"]
+    source = read_json(audit)
+    if source["row_count"] != sum(source["counts"].values()):
+        raise ValueError("Source row dispositions do not reconcile")
+    return {"study_id": study_id, "reported_core_revision": "5914c19", "original_handoff_revision": "a655eb8",
+            "source": {name: source[name] for name in ("source_name", "sha256", "md5", "row_count", "counts",
+                                                      "class_counts", "unresolved_pairs")},
+            "stages": stages}
+
+
+def revision_directories(paths, baseline, external_results, streamed, previews):
+    cohort, audit, figures = paths
+    receipts = {name: verify(path) for name, path in zip(("cohort", "queue-audit", "figures"), paths, strict=True)}
+    report = read_json(audit / "queue_audit.json")
+    provenance = read_json(cohort / "cohort_provenance.json")
+    inputs = receipts["figures"]["inputs"]
+    transfer = read_json(external_results)
+    if (report["baseline_study_id"] != read_json(baseline)["study_id"]
+        or report["external_study_id"] != transfer["study_id"]
+        or provenance["external_study_id"] != transfer["study_id"]
+        or report["source_digests"]["core_protocol"] != digest(baseline)
+        or report["source_digests"]["external"]["report"] != digest(external_results)
+        or report["source_digests"]["external"]["cohort_manifest"] != digest(cohort / "run_manifest.json")
+        or any(inputs[field] != digest(path / "run_manifest.json") for field, path in (
+            ("cohort", cohort), ("queue_audit", audit), ("streaming", streamed.parent), ("previews", previews.parent)
+        ))):
+        raise ValueError("Revised evidence does not belong to the archived studies and timing receipts")
+    return [(Path("evidence/revision") / name / output, path / output)
+            for name, path in zip(receipts, paths, strict=True) for output in (*receipts[name]["outputs"], "run_manifest.json")]
+
+
+def evidence_index(bundle, revision, study_id, external_id, figures, revised):
+    claims = [
+        {"claim": "Galaxy10 primary queue table", "members": ["atlas/summary.json", "evidence/evaluation/ranks.parquet",
+                                                            "evidence/evaluation/metrics.parquet"],
+         "selector": {"pool": "p05", "method": "knn", "k": 50}, "reproduction": "See DEMO.md"},
+        {"claim": "Seed 17 JPEG 15 rank loss", "members": ["atlas/case_index.json", "evidence/jpeg_quality_15_replay.json",
+                                                           "atlas/index.html"],
+         "selector": {"seed": 17, "condition": "jpeg_strong", "case_index": 21}},
+    ]
+    for figure in figures:
+        claims.append({"claim": f"Atlas {figure}", "members": [f"atlas/{figure}.png", f"evidence/figures/{figure}.csv"],
+                       "selector": {"atlas_caption_source": f"evidence/figures/{figure}.csv"}})
+    if external_id:
+        members = [
+            "evidence/external-transfer/external_protocol.json", "evidence/external-transfer/external_transfer.json",
+            "evidence/external-transfer/independent_recount.json",
+        ]
+        members.extend(f"evidence/external-transfer/{name}" for name in ("freeze_manifest.json", "evaluation_manifest.json")
+                       if f"evidence/external-transfer/{name}" in bundle.namelist())
+        claims.append({"claim": "External JPEG 15 transfer", "members": members,
+                       "selector": {"method": "knn", "condition": "jpeg_strong", "k": 50}})
+    if revised:
+        for name, sources in read_json(revised / "figure_sources.json").items():
+            claims.append({"claim": name, "members": [f"evidence/revision/figures/{name}", *(
+                posixpath.normpath(f"evidence/revision/{path}") for path in sources
+            )]})
+        claims.append({"claim": "Across-rate historical and exploratory hypothesis table",
+                       "members": ["evidence/revision/queue-audit/queue_audit.json",
+                                   "evidence/revision/queue-audit/bootstrap.parquet"],
+                       "selector": {"pool": "p05", "k": 50, "sign": "original minus encoded"}})
+        claims.append({"claim": "GZD-8 cohort membership and historical size",
+                       "members": ["evidence/revision/cohort/cohort_provenance.json",
+                                   "evidence/revision/cohort/cohort_ledger.parquet"],
+                       "selector": {"frozen": True}})
+        cases = json.loads(bundle.read("atlas/case_index.json"))
+        selected = [next(row for row in cases if (row["seed"], row["condition"], row["case"])
+                         == (seed, "jpeg_strong", role)) for seed, role in (
+            (17, "stable"), (17, "lost withheld"), (17, "promoted familiar"),
+            (43, "lost withheld"), (43, "gained withheld at equal yield"),
+        )]
+        claims.append({"claim": "Atlas examples with fixed display and residual scales",
+                       "members": ["atlas/case_index.json", "evidence/revision/queue-audit/members.parquet", *(
+                           f'atlas/{row["path"]}-{kind}.png' for row in selected
+                           for kind in ("original", "reconstruction", "difference")
+                       )],
+                       "selector": {"rule": "first eligible card for each frozen seed and role in the atlas index",
+                                    "residual_scale_rgb_levels": [0, 32], "cases": selected}})
+    if "evidence/systems/exact_search.json" in bundle.namelist():
+        claims.append({"claim": "Exact search and accelerator timing", "members": [
+            "evidence/systems/exact_search.json", "evidence/systems/npu.json",
+        ]})
+    return {"schema": 1, "archive_revision": revision, "baseline_study_id": study_id,
+            "external_study_id": external_id, "historical_run_timeline": "evidence/historical/timeline.json",
+            "digest_verification": "python scripts/verify_course_evidence.py --archive PATH_TO_ZIP",
+            "offline_replay": "python scripts/replay_queue.py --ranks evidence/evaluation/ranks.parquet "
+                              "--summary atlas/summary.json --output artifacts/demo-replay",
+            "claims": claims, "members_sha256": member_digests(bundle)}
+
+
 def package(root, replay, recount, output, full_pair=None, volunteer_transfer=None, preview_policy=None,
-            preview_timing=None, preview_transport=None, streamed_preview=None, matched_bank_assessment=None):
+            preview_timing=None, preview_transport=None, streamed_preview=None, matched_bank_assessment=None,
+            revision_evidence=None, systems_pilots=None):
     p = stage_files(root, "freeze", ("protocol.json",))["protocol.json"]
     protocol = read_json(p)
     study_id = protocol.pop("study_id")
@@ -225,9 +337,27 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
             or receipt["inputs"]["external_results"] != digest(volunteer_transfer[1])
             or receipt["outputs"]["matched_bank_assessment.json"] != digest(matched_bank_assessment)):
             raise ValueError("Package the matched bank assessment with both frozen studies")
+    revised = []
+    if revision_evidence is not None:
+        if volunteer_transfer is None or streamed_preview is None or preview_policy is None:
+            raise ValueError("Revised evidence requires the external, preview and streaming receipts")
+        revised = revision_directories(revision_evidence, p, volunteer_transfer[1], streamed_preview, preview_policy)
+    if systems_pilots is not None and any(read_json(path)["study_id"] != study_id for path in systems_pilots):
+        raise ValueError("Systems pilot does not match the frozen study")
+    timeline = historical_timeline(root, study_id, protocol)
     figures = figure_sources(summary, protocol["config"], evaluation["ranks.parquet"], encodings)
     html = link_atlas(atlas["index.html"].read_text(encoding="utf-8"), figures, case_data)
-    source = subprocess.run(["git", "archive", "--format=zip", "HEAD"], check=True, capture_output=True).stdout
+    if revision_evidence is not None:
+        position = html.index("</nav>")
+        html = html[:position] + (
+            '<p><a href="../evidence/index.json">Evidence index</a> · '
+            '<a href="../evidence/revision/figures/review_yield.png">Per-seed review yield</a> · '
+            '<a href="../evidence/revision/figures/withheld_turnover.png">Withheld membership changes</a> · '
+            '<a href="../evidence/revision/figures/cohort_rate.png">Cohort size and paired loss</a> · '
+            '<a href="../evidence/revision/figures/transport_variability.png">Paired transport runs</a></p>'
+        ) + html[position:]
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    source = subprocess.check_output(["git", "archive", "--format=zip", revision])
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name(f".{output.name}.{uuid4().hex}.tmp")
     try:
@@ -237,7 +367,10 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
                     bundle.writestr(name, tracked.read(name))
             bundle.writestr("PACKAGE.md", "# Lossy Universe course submission\n\n"
                             "Extract the archive and start with the [demo walkthrough](DEMO.md). "
-                            "The [course report](COURSE_REPORT.md) describes the full study.\n")
+                            "The [course report](COURSE_REPORT.md) describes the full study. "
+                            "The [evidence index](evidence/index.json) links claims to archived files.\n")
+            bundle.writestr("evidence/historical/timeline.json", json.dumps(timeline, indent=2, sort_keys=True))
+            bundle.write(p, "evidence/historical/frozen_protocol.json")
             for name, path in atlas.items():
                 if name != "index.html":
                     bundle.write(path, f"atlas/{name}")
@@ -255,6 +388,12 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
                 for name, path in zip(("external_protocol.json", "external_transfer.json", "independent_recount.json"),
                                       volunteer_transfer, strict=True):
                     bundle.write(path, f"evidence/external-transfer/{name}")
+                for name, evidence in zip(("freeze_manifest", "evaluation_manifest"), volunteer_transfer[:2], strict=True):
+                    path = evidence.parent / "run_manifest.json"
+                    if path.is_file():
+                        if verify(evidence.parent)["outputs"].get(evidence.name) != digest(evidence):
+                            raise ValueError(f"Invalid external receipt for {evidence}")
+                        bundle.write(path, f"evidence/external-transfer/{name}.json")
             if preview_policy is not None:
                 for name in ("preview_policy.json", "rates_by_seed.parquet", "policies_by_seed.parquet",
                              "external_rate_policy.png"):
@@ -273,15 +412,33 @@ def package(root, replay, recount, output, full_pair=None, volunteer_transfer=No
             bundle.write(members_csv, "evidence/queue-replay/queue_membership.csv")
             for name, path in pilot.items():
                 bundle.write(path, f"evidence/development/{name}")
+            for name, path in revised:
+                bundle.write(path, name.as_posix())
+            if systems_pilots is not None:
+                for name, path in zip(("exact_search", "npu"), systems_pilots, strict=True):
+                    bundle.write(path, f"evidence/systems/{name}.json")
+        with ZipFile(temporary, "a", ZIP_DEFLATED, compresslevel=3) as bundle:
+            index = evidence_index(bundle, revision, study_id, transfer["study_id"] if volunteer_transfer else None,
+                                   figures, revision_evidence[2] if revision_evidence else None)
+            bundle.writestr(INDEX, json.dumps(index, indent=2, sort_keys=True))
         with ZipFile(temporary) as bundle:
             links = AtlasLinks()
             links.feed(bundle.read("atlas/index.html").decode("utf-8"))
-            if bundle.testzip() is not None or not links.paths <= set(bundle.namelist()) or not links.anchors <= links.ids:
+            verify_members(bundle)
+            if not links.paths <= set(bundle.namelist()) or not links.anchors <= links.ids:
                 raise ValueError("Invalid archive contents or atlas links")
             required = {"DEMO.md", "COURSE_REPORT.md", "uv.lock", "scripts/replay_queue.py"}
             if not required <= set(bundle.namelist()):
                 raise ValueError("Commit the handoff source and demo guide before packaging")
-        temporary.replace(output)
+        archive_sha256 = digest(temporary)
+        sidecar = output.with_suffix(output.suffix + ".sha256")
+        temporary_sidecar = temporary.with_suffix(".sha256")
+        try:
+            temporary_sidecar.write_text(f"{archive_sha256}  {output.name}\n", encoding="ascii")
+            temporary.replace(output)
+            temporary_sidecar.replace(sidecar)
+        finally:
+            temporary_sidecar.unlink(missing_ok=True)
     finally:
         temporary.unlink(missing_ok=True)
     print(f"{output.resolve()} ({len(links.paths)} verified local atlas links)")
@@ -300,10 +457,12 @@ def main():
     parser.add_argument("--preview-transport", type=Path)
     parser.add_argument("--streamed-preview", type=Path)
     parser.add_argument("--matched-bank-assessment", type=Path)
+    parser.add_argument("--revision-evidence", type=Path, nargs=3, metavar=("COHORT", "QUEUES", "FIGURES"))
+    parser.add_argument("--systems-pilots", type=Path, nargs=2, metavar=("EXACT_SEARCH", "NPU"))
     args = parser.parse_args()
     package(args.study.resolve(), args.queue_replay, args.recount, args.output, args.full_pair, args.volunteer_transfer,
             args.preview_policy, args.preview_timing, args.preview_transport, args.streamed_preview,
-            args.matched_bank_assessment)
+            args.matched_bank_assessment, args.revision_evidence, args.systems_pilots)
 
 
 if __name__ == "__main__":

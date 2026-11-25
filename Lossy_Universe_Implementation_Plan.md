@@ -4,7 +4,7 @@
 
 ## Current scope and decision
 
-The frozen Galaxy10 benchmark, GZD-8 transfer comparison, and systems pilots are complete. This revision uses the supplied `Lossy_Universe_Critical_Review_and_Revision_Plan.md` and checks its open questions against the local source and receipts. The next submission work is to make the evidence traceable and state the detector's limits. Further compression-policy research depends on a useful original-image detector on fresh objects. [Project handoff](PROJECT_HANDOFF.md) · [Course report](COURSE_REPORT.md) · [Existing course archive](artifacts/course-handoff/Lossy_Universe_Course_Submission.zip)
+The frozen Galaxy10 benchmark, GZD-8 transfer comparison, and systems pilots are complete. This revision uses the supplied `Lossy_Universe_Critical_Review_and_Revision_Plan.md` and checks its open questions against the local source and receipts. Further compression-policy research depends on a useful original-image detector on fresh objects. [Project handoff](PROJECT_HANDOFF.md) · [Course report](COURSE_REPORT.md) · [Historical course archive](artifacts/course-handoff/Lossy_Universe_Course_Submission.zip)
 
 Keep the original protocol and all historical results under their existing IDs. Put new reports or experiments in separate, receipt-backed stages that name the exact source runs and the analysis revision. Any work selected with knowledge of the Galaxy10 and GZD-8 evaluation results is exploratory on those pools. The order below governs upcoming work. The historical plan at the end records the original design and rationale.
 
@@ -35,6 +35,8 @@ Rates in this plan use percentage points for differences. Historical recall loss
 | R8. Deployment timing | P2 · R6 plus a named systems or deployment question | Paired online execution traces and workload-specific latency conclusions |
 
 R1 through R3 are the course-submission priority. R4 and R6 can proceed on existing inputs. A miss at R5 is a reportable outcome and stops the prospective compression-policy claim. Preserve the frozen experiments and report the measured systems gains in either case.
+
+R1 through R3 produced a revised report, a reconciled GZD-8 ledger, 306 audited queue rows, and source-linked figures. The archive includes the evidence index, timeline and offline replay. [Revised evidence instructions](README.md#reproduce-the-revised-evidence) · [Archive verification](DEMO.md#verify-and-inspect-the-archive)
 
 ### R1. Correct the claims and make the evidence reachable
 

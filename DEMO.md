@@ -2,10 +2,33 @@
 
 Extract the course archive and open [the atlas](atlas/index.html) in a browser. The [course report](COURSE_REPORT.md) gives the study design, full results and limitations. The figure source tables are available as CSVs below each chart.
 
-1. Start with **Recall versus payload**. The experiment applied JPEG to Galaxy10 display cutouts and reused the same fitted detector for all encodings. JPEG 15 reduced bytes by 97.2% relative to PNG. Mean Recall@50 went from 4.02% to 2.87%. The original detector exceeded the random-review threshold in one of three seeds, which limits the preservation claim.
+1. Start with [per-seed review yield](evidence/revision/figures/review_yield.png). The pooled detector averaged 4.67 withheld hits in 50 original-image reviews on Galaxy10, compared with 2.49 for uniform review. Only one of three fitted seeds exceeded the frozen chance range. JPEG 15 reduced GZD-8 recall from 5.75% to 1.15% and saved 97.47% of PNG payload.
 2. Open the [replayed JPEG 15 case](atlas/index.html#jpeg-15-replayed-case). The same withheld galaxy fell from rank 47 to 360 in seed 17, crossing the review cutoff at rank 50. The [case receipt](evidence/jpeg_quality_15_replay.json) verifies the encoded payload, scores and ranks.
 3. Show the exploratory four-way replay. Seed 43 found three withheld galaxies both before and after compression, and all three were replaced. The familiar-only substitution yielded zero hits and the withheld-only substitution yielded nine. These group substitutions use known labels to diagnose why the ranking moved. [Replay results](evidence/queue-replay/queue_replay.json) · [Queue membership](evidence/queue-replay/queue_membership.csv)
-4. Finish with the transfer figure. The workstation timings use the same 256 candidates at each rate. The bandwidth axis models serial transfer by adding payload transmission time to measured local time.
+4. Finish with [paired TCP timings](evidence/revision/figures/transport_variability.png) and the [exact-search receipt](evidence/systems/exact_search.json). The TCP timing workload uses 256 cutouts. The atlas bandwidth figure instead models serial transmission by adding payload transfer time to local time.
+
+## Verify and inspect the archive
+
+Keep the revised ZIP and its `.zip.sha256` sidecar together. From the checkout, verify the outer digest and every indexed member.
+
+~~~powershell
+& ./.venv/Scripts/python.exe ./scripts/verify_course_evidence.py --archive artifacts/course-handoff/Lossy_Universe_Revised_Submission.zip
+~~~
+
+After extraction, the [evidence index](evidence/index.json) lists the source revision, study IDs, paths and SHA-256 digests. Use the Galaxy10 primary queue selector in that index to trace a report row to the ranks and metrics tables. The [recall and payload CSV](evidence/figures/recall_vs_bytes.csv) is linked from the first atlas caption. The [run timeline](evidence/historical/timeline.json) distinguishes the frozen execution and handoff revisions and identifies the exact dependencies and ordering of fitting, freezing and scoring.
+
+| Revised evidence | Source data |
+| --- | --- |
+| [Per-seed review yield](evidence/revision/figures/review_yield.png) | [Queue audit](evidence/revision/queue-audit/queues.parquet) |
+| [Withheld membership changes](evidence/revision/figures/withheld_turnover.png) | [Retained, lost and gained objects](evidence/revision/queue-audit/members.parquet) |
+| [Cohort size and rate–loss comparisons](evidence/revision/figures/cohort_rate.png) | [Cohort ledger](evidence/revision/cohort/cohort_ledger.parquet) · [Paired contrasts](evidence/revision/queue-audit/queue_audit.json) · [Preview policies](evidence/preview-policy/preview_policy.json) |
+| [Paired transport runs](evidence/revision/figures/transport_variability.png) | [All streamed and serial repeats](evidence/preview-policy/streamed_preview.json) |
+
+From the extracted directory, use the installed locked CPU environment to run a clean synthetic smoke.
+
+~~~powershell
+& ./.venv/Scripts/python.exe -m lossy_universe smoke --config configs/smoke.yaml --output-root artifacts/clean-smoke
+~~~
 
 ## Replay the queue from the course archive
 
@@ -16,4 +39,4 @@ $pythonExe = Join-Path $PWD '.venv/Scripts/python.exe'
 & $pythonExe ./scripts/replay_queue.py --ranks evidence/evaluation/ranks.parquet --summary atlas/summary.json --output artifacts/demo-replay
 ~~~
 
-The new result matches the bundled replay JSON and queue membership CSV when run with the locked dependency versions. Full real-image inference uses the original workstation’s frozen artifact tree and release. [Original-study instructions](README.md#inspect-the-completed-study)
+The new result matches the bundled replay JSON and queue membership CSV when run with the locked dependency versions. Check the two file digests against the receipt and [evidence index](evidence/index.json). Full real-image inference uses the original workstation’s frozen artifact tree and release. [Original-study instructions](README.md#inspect-the-completed-study)
