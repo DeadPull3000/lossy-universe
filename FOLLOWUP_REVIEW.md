@@ -50,7 +50,7 @@ The GZD-5 plan initially required 520 objects and 26 positives. At 180 terminal 
 | Evaluator commits the original-image gate after opening custody | 17:47:30 |
 | JPEG policy decision | 17:56:40 |
 
-The stages carry UTC timestamps in their manifests. The acquisition journals carry a run ID and terminal image dispositions without per-request clock times. The adjacent committed stages and journal digests establish their order relative to scoring. Catalogue labels were available for sampling. The inference projection supplied IDs and pixels, and the evaluator opened custody after original score commitment. [Chronology and content hashes](evidence/followup/tables/prospective_chronology.json)
+The stages carry UTC timestamps in their manifests. The acquisition journals carry a run ID and terminal image dispositions without per-request clock times. The adjacent committed stages and journal digests establish their order relative to scoring. Catalogue labels were available for sampling. The inference projection supplied IDs and pixels, and the evaluator opened custody after original score commitment. The replay hashes both the parsed designs in canonical JSON and the YAML with normalized line endings, so Git checkout settings leave those fingerprints stable. [Chronology and content hashes](evidence/followup/tables/prospective_chronology.json)
 
 | Selection and provenance | GZD-8 | GZD-5 |
 | --- | --- | --- |

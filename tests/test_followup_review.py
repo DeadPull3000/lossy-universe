@@ -5,7 +5,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from audit_followup_review import nearest_budget, queue_membership
+from audit_followup_review import design_hashes, nearest_budget, queue_membership
 
 
 def test_identical_queues_and_boundary_ties():
@@ -38,3 +38,13 @@ def test_nearest_budget_is_deterministic_at_match_and_halfway():
     assert nearest_budget(50, 2327, 400) == 9
     assert nearest_budget(50, 400, 2327) == 291
     assert nearest_budget(1, 2, 5) == 3
+
+
+def test_config_hashes_survive_windows_line_endings(tmp_path):
+    linux, windows = tmp_path / "linux.yaml", tmp_path / "windows.yaml"
+    linux.write_bytes(b"review_budget: 50\nscorer: msp\n")
+    windows.write_bytes(b"review_budget: 50\r\nscorer: msp\r\n")
+    design = {"review_budget": 50, "scorer": "msp"}
+    assert design_hashes(linux, design) == design_hashes(windows, design)
+    with pytest.raises(ValueError, match="Archived configuration"):
+        design_hashes(windows, design | {"review_budget": 40})

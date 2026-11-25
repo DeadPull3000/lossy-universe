@@ -6,6 +6,7 @@ from contextlib import closing
 import csv
 from datetime import datetime
 from fractions import Fraction
+from hashlib import sha256
 import json
 from pathlib import Path
 import sqlite3
@@ -80,6 +81,14 @@ def read_journal(path):
         return key[0], {key: json.loads(row) for key, row in db.execute("SELECT id, result FROM images")}
 
 
+def design_hashes(path, expected):
+    text = path.read_text(encoding="utf-8")
+    design = yaml.safe_load(text)
+    require(design == expected, f"Archived configuration differs from {path.name}")
+    return dict(lf_normalized_yaml_sha256=sha256(text.encode("utf-8")).hexdigest(),
+                canonical_design_sha256=fingerprint(design))
+
+
 def chronology(root, extra, configs):
     initial = extra / "initial"
     amendment, cohort, verdict, policy = (root / name for name in ("plan", "cohort", "prospective", "policy"))
@@ -93,13 +102,10 @@ def chronology(root, extra, configs):
         (initial, "r5-prospective-gzd5.yaml", "initial plan", old_plan),
         (amendment, "r5-prospective-gzd5-amended.yaml", "image-only amendment", plan),
     ):
-        config_path = configs / config
-        require(yaml.safe_load(config_path.read_text(encoding="utf-8")) == report["inputs"]["design"],
-                f"Archived configuration differs from {name}")
+        designs[config] = design_hashes(configs / config, report["inputs"]["design"])
         signed = receipt(folder, ("pool_plan.json", "acquisition_order.parquet"))
         require(signed["inputs"] == report["inputs"] and fingerprint(signed["inputs"]) == report["plan_id"],
                 f"Plan identity differs for {name}")
-        designs[config] = digest(config_path)
         stages.append(event(name, signed))
     require(history["initial_plan_sha256"] == digest(initial / "pool_plan.json")
             and history["qualification_db_sha256"] == digest(extra / "initial_qualification.sqlite"),
@@ -165,7 +171,7 @@ def chronology(root, extra, configs):
                     for item in jpeg_events), "Prospective decision chronology is out of order")
     return dict(
         events=stages + jpeg_events + [event("JPEG policy decision committed", policy_receipt)],
-        configuration_sha256=designs, frozen_inference_sha256=lock["inference_sha256"],
+        configuration_hashes=designs, frozen_inference_sha256=lock["inference_sha256"],
         frozen_custody_sha256=lock["custody_sha256"],
         qualification_journals={
             "initial": {"run_id": old_id, "terminal": len(old_rows), "sha256": history["qualification_db_sha256"],
