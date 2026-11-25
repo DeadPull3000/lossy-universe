@@ -258,6 +258,16 @@ Set `$previewTiming` to the JSON path printed by the local timing command. The o
 
 Refetch was faster than JPEG 95 at 25 and 100 Mbps, and slower at 1,000 Mbps. Across the four links and four policies, the observed medians exceeded the additive prediction by 0.51 to 1.78 s. The matched receipt verifies all 48 measured queues and their request, framing and encoded-image byte counts. [Measured transfer results](COURSE_REPORT.md#controlled-tcp-transfer)
 
+### Stream the two shortlisted transport policies
+
+Compare JPEG 95 and JPEG 55 with PNG refetch in both whole-response and streaming modes. The matched run uses the previous TCP receipt’s sample, link profiles, connection scope and repeat counts. Serial and streamed passes rotate through the same timing slots. Streaming overlaps encoding of the next batch with paced transmission and reads the next batch during receiver inference. Each worker looks ahead by at most one batch of 32 cutouts. A response pays its configured RTT once, and refetch still waits for preview ranking before sending its second request.
+
+~~~powershell
+& $pythonExe ./scripts/benchmark_streamed_preview.py --baseline $protocol --transfer $externalResults --local-timing $previewTiming --transport $previewTransport --output "$followup/gzd8-streamed-preview"
+~~~
+
+Set `$previewTransport` to the JSON path printed by the original TCP run. Both modes must match the historical final queue, request count, image payload and framing bytes. Time the complete pass for the comparison because individual stage intervals overlap in streaming mode.
+
 ## Course handoff package
 
 From the source repository, package the committed study after generating the queue replay and independent recount. The archive includes the [demo walkthrough](DEMO.md) and source tables for all five atlas charts. The packaging command verifies the frozen stage digests and the atlas links.

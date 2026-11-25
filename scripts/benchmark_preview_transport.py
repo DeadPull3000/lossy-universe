@@ -118,7 +118,8 @@ def receive_scored(peer, indices, recipe_name, keys, run, scorer, search, mbps, 
     return scores
 
 
-def network_pass(run, scorer, search, images, ids, keys, sample, recipe, fetch, budget, link):
+def network_pass(run, scorer, search, images, ids, keys, sample, recipe, fetch, budget, link, *,
+                 serve_response=serve, receive_response=receive_scored):
     # This listener accepts one private, in-process client. Connection setup is outside the timing window.
     lookup = {keys[i]: int(i) for i in sample}
     mbps, rtt_ms = link["mbps"], link["rtt_ms"]
@@ -130,12 +131,13 @@ def network_pass(run, scorer, search, images, ids, keys, sample, recipe, fetch, 
         for peer in (client, sender):
             peer.settimeout(90)
             peer.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        serving = worker.submit(serve, sender, 2 if fetch else 1, lookup, images, run.recipes, mbps, rtt_ms / 2e3)
+        serving = worker.submit(serve_response, sender, 2 if fetch else 1, lookup, images, run.recipes, mbps,
+                                rtt_ms / 2e3)
         accounting = dict.fromkeys(("requests", "request_bytes", "response_framing_bytes", "payload_bytes",
                                    "request_to_last_byte_ns", "decode_infer_score_ns", "rank_ns"), 0)
 
         def order(indices, condition):
-            scores = receive_scored(client, indices, condition, keys, run, scorer, search, mbps, accounting)
+            scores = receive_response(client, indices, condition, keys, run, scorer, search, mbps, accounting)
             start = perf_counter_ns()
             ranked = indices[rank(scores, [ids[i] for i in indices])]
             accounting["rank_ns"] += perf_counter_ns() - start

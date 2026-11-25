@@ -46,3 +46,28 @@ def test_wire_pacing_tracks_cumulative_application_bytes(monkeypatch):
     monkeypatch.setattr(transport, "sleep", advance)
     transport.send_paced(Recorder(), b"0123456789", mbps=2)
     assert sent == [(16000, b"0123"), (32000, b"4567"), (40000, b"89")]
+
+
+def test_streaming_preserves_group_order_and_only_looks_one_ahead(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from benchmark_streamed_preview import one_ahead
+
+    submitted = []
+
+    class Completed:
+        def __init__(self, value):
+            self.value = value
+
+        def result(self):
+            return self.value
+
+    class Executor:
+        def submit(self, work, group):
+            submitted.append(group)
+            return Completed(work(group))
+
+    stream = one_ahead(Executor(), [4, 8, 12], lambda group: group + 1)
+    assert not submitted
+    assert next(stream) == 5 and submitted == [4, 8]
+    assert next(stream) == 9 and submitted == [4, 8, 12]
+    assert list(stream) == [13] and submitted == [4, 8, 12]
