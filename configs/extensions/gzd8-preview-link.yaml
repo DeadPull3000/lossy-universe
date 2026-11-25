@@ -1,0 +1,7 @@
+repeats: 3
+warmup_passes: 1
+links:
+  - {mbps: 25, rtt_ms: 30}
+  - {mbps: 100, rtt_ms: 30}
+  - {mbps: 1000, rtt_ms: 30}
+  - {mbps: 1000, rtt_ms: 150}
