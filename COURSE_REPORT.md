@@ -57,6 +57,27 @@ On original images, the class-normalized candidate gained 0.29 percentage points
 
 JPEG 15 reduced payload bytes by 97.47% versus PNG and reduced recall for both methods. Both loss intervals span five points. All six compressed queues fell below the chance threshold and retrieved only merging objects among their withheld hits. At the original familiar-validation thresholds, the pooled familiar alarm rate rose from 20.59% to 59.58% on the external pool. All 2,327 PNG pixel controls passed.
 
+### Exploratory JPEG-matched reference banks
+
+To measure how much reference-bank mismatch contributed to JPEG 15 retrieval loss, we re-embedded the same 10,318 familiar training objects after applying the same JPEG 15 recipe as the queries. The original CNN weights, reference IDs, pooled tenth-neighbour score, compressed queries and 50-review budget stayed fixed. The original-RGB queries with the original bank provide a reference for any remaining loss. We also recalibrated each bank on the same 2,212 JPEG 15 familiar validation objects to separate changes in alarms from changes in queue ranking.
+
+| Pool | RGB with original bank | JPEG 15 with original bank | JPEG 15 with matched bank | Matching gain with paired 95% interval (pp) |
+| --- | ---: | ---: | ---: | ---: |
+| Galaxy10 primary | 4.02% | 2.87% | 4.31% | +1.44 (−0.86 to +4.31) |
+| GZD-8 external | 5.75% | 1.15% | 2.59% | +1.44 (−0.86 to +3.45) |
+
+The matched Galaxy10 queues retrieved 2, 6 and 7 withheld objects in seed order, and the matched GZD-8 queues retrieved 1, 4 and 4. The matched external queues contained 0, 1 and 2 disturbed hits in seed order. Their unmatched JPEG counterparts contained none. No matched external queue exceeded the six-hit random-review threshold. The external point estimate still trailed the RGB result by 3.16 points, with a paired 95% interval from 0.00 to 6.61 points. Both matching-gain intervals include zero. The 2,000 class-stratified draws pair the comparisons within each pool and condition on the three seeds and previously evaluated objects.
+
+The next table applies thresholds to the JPEG 15 scores. Each recalibrated cutoff flagged 110 of 2,212 familiar validation images. Recall@50 uses a fixed queue size and is independent of these cutoffs.
+
+| Bank and cutoff | Galaxy10 familiar alarm rate | Galaxy10 withheld alarm rate | GZD-8 familiar alarm rate | GZD-8 withheld alarm rate |
+| --- | ---: | ---: | ---: | ---: |
+| Original bank, original cutoff | 9.94% | 15.23% | 59.58% | 59.77% |
+| Original bank, JPEG validation cutoff | 5.01% | 6.03% | 48.98% | 49.43% |
+| Matched bank, JPEG validation cutoff | 6.11% | 16.67% | 27.17% | 35.63% |
+
+On GZD-8, matching plus recalibration lowered familiar alarms while also lowering withheld alarms. The external familiar alarm rate remained well above the 5% validation target after both changes. An independent recount reproduced all 18 queue hit counts, the alarm totals and the paired intervals from the archived object scores. [Matched-bank reproduction](README.md#match-the-reference-bank-to-jpeg-15)
+
 ### Exploratory rate and lossless-refetch results
 
 The same pool was scored at JPEG 95 and 55 after the JPEG 15 comparison. JPEG 95 retained every withheld object in the original pooled-kNN top-50 queues for all three seeds, using 34.99% of the PNG payload. JPEG 55 alone used 8.19% of the PNG payload. Its pooled-kNN loss interval stayed below five points, and none of the three JPEG 55 queues cleared the six-hit chance threshold.

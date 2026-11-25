@@ -228,6 +228,17 @@ The scorer reads the external inference manifest and verifies each source JPEG a
 
 The completed external comparison found insufficient evidence of a class-normalization improvement. JPEG 15 reduced the two detectors’ mean recalls by 4.60 and 5.17 percentage points. The archived protocol, results and independent recount are in `evidence/external-transfer/`. [External transfer results](COURSE_REPORT.md#independent-gzd-8-transfer-study)
 
+### Match the reference bank to JPEG 15
+
+Re-encode the same 10,318 familiar Galaxy10 training cutouts at the frozen JPEG 15 setting and embed them with each frozen CNN. Hold the query images fixed while swapping reference banks so the change in top-50 retrieval can be attributed to the bank within this comparison. Separately use the 2,212 familiar Galaxy10 validation cutouts, encoded the same way, to set a cutoff for each bank under the original 5% validation alarm rule. This measures how much recalibration changes familiar and withheld alarms for each bank.
+
+~~~powershell
+& $pythonExe ./scripts/score_matched_bank.py --baseline $protocol --external-results $externalResults --output "$followup/jpeg15-matched-bank"
+& $cpuPython ./scripts/analyze_matched_bank.py --baseline $protocol --external $externalProtocol --external-results $externalResults --matched $matchedIndex --output "$followup/jpeg15-matched-assessment"
+~~~
+
+Set `$externalResults` to the JSON printed by the external evaluator and `$matchedIndex` to the JSON printed by the matched-bank scorer. Scoring requires the locked XPU interpreter. The assessment uses the CPU interpreter and opens frozen evaluation labels only after scoring, then verifies the historical pooled-kNN scores and queues. The stratified bootstrap pairs the three rankings and all seeds within each pool. These comparisons use already evaluated pools and are exploratory. [Matched reference bank results](COURSE_REPORT.md#exploratory-jpeg-matched-reference-banks)
+
 ### Test JPEG rates and a lossless refetch policy
 
 This exploratory extension adds the frozen JPEG 95 and JPEG 55 recipes to the same GZD-8 pool. It reuses the original and JPEG 15 scores. The two-pass replay scores all JPEG previews, fetches PNGs at shortlist sizes of 100, 200 and 400, and reranks only the fetched objects by their original-image scores. The worked policy is pooled kNN with JPEG 55 previews and 200 fetches. This moderate-rate example and shortlist grid were recorded before scoring the two additional rates.
@@ -285,3 +296,5 @@ Pass `--preview-policy` and optionally `--preview-timing` with their JSON paths 
 Pass `--preview-transport` with the TCP timing JSON alongside its matching `--preview-timing` receipt to include the controlled link measurements.
 
 Pass `--streamed-preview` with the matched serial and streaming JSON to include the comparison with its `--preview-transport` evidence.
+
+Pass `--matched-bank-assessment` with the JPEG-matched bank assessment JSON alongside `--volunteer-transfer` to include the ranking and alarm results, their paired object scores and the assessment receipt.
