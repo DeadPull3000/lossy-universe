@@ -1,10 +1,68 @@
-"""Draw the exhibit's original 320 × 144 pixel observatory sprite."""
+"""Draw the exhibit's original pixel observatory and chapter illustrations."""
 
 import argparse
 from pathlib import Path
 from random import Random
 
 from PIL import Image, ImageDraw
+
+YELLOW = "#ffdf7d"
+MAUVE = "#bb79ba"
+LILAC = "#e7b6dc"
+SHADOW = "#553463"
+
+
+def draw_chapters(directory):
+    def canvas():
+        image = Image.new("RGBA", (64, 44))
+        d = ImageDraw.Draw(image)
+        d.polygon([(4, 14), (11, 14), (11, 8), (21, 8), (21, 5), (45, 5), (45, 9),
+                   (53, 9), (53, 15), (60, 15), (60, 32), (53, 32), (53, 38), (44, 38),
+                   (44, 41), (18, 41), (18, 37), (10, 37), (10, 32), (4, 32)], fill="#2e2041")
+        for x, y, color in ((12, 17, MAUVE), (21, 11, LILAC), (48, 12, YELLOW),
+                            (51, 33, LILAC), (14, 32, YELLOW), (43, 35, MAUVE), (29, 35, LILAC)):
+            d.point((x, y), fill=color)
+        return image, d
+
+    image, d = canvas()
+    for arm in (
+        [(32, 22), (26, 22), (26, 18), (32, 14), (41, 14), (49, 18), (53, 23)],
+        [(32, 22), (39, 22), (39, 27), (33, 31), (24, 31), (16, 27), (12, 22)],
+        [(31, 24), (35, 26), (42, 24), (46, 21), (47, 17)],
+    ):
+        d.line(arm, fill=SHADOW, width=5)
+        d.line(arm, fill=MAUVE, width=2)
+    d.line([(28, 18), (34, 16), (41, 16), (46, 18)], fill=LILAC)
+    d.line([(19, 27), (25, 29), (32, 29), (37, 26)], fill=LILAC)
+    d.rectangle((30, 20, 35, 24), fill=YELLOW)
+    d.rectangle((32, 21, 34, 23), fill="#fff5ca")
+    image.save(directory / "pixel-galaxy.png", optimize=True)
+
+    image, d = canvas()
+    d.line([(14, 28), (14, 22), (18, 18), (23, 17), (30, 20), (36, 25),
+            (44, 27), (49, 24), (52, 19)], fill=MAUVE, width=2)
+    d.line([(19, 33), (24, 35), (36, 34), (45, 31)], fill=SHADOW)
+    d.polygon([(36, 9), (46, 13), (44, 18), (41, 18), (37, 23), (30, 23),
+               (30, 18), (35, 15)], fill=YELLOW)
+    d.line([(37, 11), (43, 14), (39, 17)], fill="#fff5ca", width=2)
+    d.rectangle((29, 22, 33, 27), fill=LILAC)
+    d.rectangle((25, 26, 38, 29), fill=MAUVE)
+    d.rectangle((28, 28, 35, 29), fill=YELLOW)
+    d.line([(51, 16), (56, 16)], fill=YELLOW)
+    d.line([(53, 14), (53, 19)], fill=YELLOW)
+    image.save(directory / "pixel-relay.png", optimize=True)
+
+    image, d = canvas()
+    d.rectangle((17, 23, 45, 34), fill=SHADOW)
+    d.polygon([(20, 17), (27, 17), (27, 13), (40, 13), (40, 16), (44, 16),
+               (44, 30), (20, 30)], fill=MAUVE)
+    d.polygon([(24, 12), (39, 12), (39, 15), (43, 15), (43, 26), (24, 26)], fill=YELLOW)
+    d.rectangle((28, 16, 37, 17), fill=SHADOW)
+    d.rectangle((28, 20, 34, 21), fill=MAUVE)
+    d.polygon([(16, 23), (21, 23), (24, 27), (48, 27), (46, 34), (18, 34)], fill=LILAC)
+    d.rectangle((22, 30, 42, 31), fill=MAUVE)
+    d.rectangle((31, 29, 37, 32), fill=YELLOW)
+    image.save(directory / "pixel-archive.png", optimize=True)
 
 
 def draw(path):
@@ -21,6 +79,17 @@ def draw(path):
                         (88, 16, "#fbccb0"), (250, 70, "#baa3d6"), (277, 47, "#e4bdd0"), (22, 55, "#b993c7")):
         line((x-1, y, x+1, y), fill=color)
         line((x, y-1, x, y+1), fill=color)
+
+    # A quiet star cluster and diagonal dust bands behind the observatory.
+    for x, y, length in ((104, 13, 22), (130, 17, 31), (144, 21, 40), (163, 25, 38),
+                         (186, 29, 26), (193, 33, 37), (219, 37, 20)):
+        line((x, y, x + length, y), fill=SHADOW)
+        for star in range(x + 4, x + length, 9):
+            d.point((star, y), fill=MAUVE)
+    for x, y, size in ((31, 18, 2), (123, 18, 1), (153, 12, 3), (193, 24, 2), (237, 24, 1), (296, 17, 2)):
+        line((x-size, y, x+size, y), fill=YELLOW)
+        line((x, y-size, x, y+size), fill=YELLOW)
+        d.point((x, y), fill="#fff5ca")
 
     # Stepped moon, with a shaded edge and small, intentionally hard-edged craters.
     d.ellipse((48, 21, 90, 63), fill="#a85a6c")
@@ -103,6 +172,10 @@ def draw(path):
         rect((x,92,x+7,98),fill="#472a45")
         rect((x+1,93,x+5,96),fill="#f1ac86")
         d.point((x+3,94),fill="#ffdc9d")
+    for x in (151, 196):
+        rect((x, 114, x + 2, 120), fill=SHADOW)
+        rect((x-1, 113, x+3, 116), fill=MAUVE)
+        rect((x, 113, x+2, 115), fill=YELLOW)
 
     # Telescope: tapered pixel outline, mint barrel collar, tripod, and a visible focal glint.
     line((239,71,228,113),fill="#100f23",width=5)
@@ -146,6 +219,7 @@ def draw(path):
     icon.rectangle((10, 5, 13, 18), fill="#ffda9e")
     icon.rectangle((5, 10, 18, 13), fill="#ffda9e")
     favicon.save(path.with_name("favicon.png"), optimize=True)
+    draw_chapters(path.parent)
 
 
 if __name__ == "__main__":

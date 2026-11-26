@@ -44,11 +44,13 @@ function caseReplay(data) {
   const inside = select("#slot-47");
   const outside = select(".landing-target");
   const fallback = select(".hero-fallback");
+  const cutoff = select(".cutoff-line");
   const place = {original: inside, jpeg: outside};
   const names = {original: "Original RGB", jpeg: "JPEG 15"};
   let active = "original";
   let transfer = null;
   let flash = null;
+  let cutoffCue = null;
   if (data.review_slots !== 50 || data.states.original.rank !== 47 || data.states.jpeg.rank !== 360
       || data.states.original.hits !== 3 || data.states.jpeg.hits !== 5 || !data.objects?.length) {
     throw new Error("Case replay differs from the verified archive");
@@ -56,8 +58,10 @@ function caseReplay(data) {
   function stopMotion() {
     transfer?.cancel();
     flash?.cancel();
+    cutoffCue?.cancel();
     transfer = null;
     flash = null;
+    cutoffCue = null;
   }
   function renderQueue() {
     if (!fallback.open) return;
@@ -92,6 +96,8 @@ function caseReplay(data) {
       ], {duration: 460, easing: "steps(10, end)"});
       flash = select("#lens-glint").animate([{opacity: 0}, {opacity: 1, offset: .23}, {opacity: 0}],
         {duration: 285, easing: "steps(4, end)"});
+      cutoffCue = cutoff.animate([{filter: "none"}, {filter: "drop-shadow(0 0 4px #a8f0c1)", offset: .52}, {filter: "none"}],
+        {duration: 460, easing: "steps(5, end)"});
     }
     select("#encoding-announcement").textContent =
       names[next] + ". Rank " + state.rank + ". " + status + ". " + state.hits + " withheld hits in 50 reviews.";
@@ -110,6 +116,7 @@ function renderMembership(data) {
   const buttons = all("[data-seed]");
   const details = select("#membership-table").closest("details");
   const orderToggle = select("#rank-order");
+  const trays = select("#membership-trays");
   let active = data.seeds[0];
   function mini(label, hits, rows) {
     const box = make("div");
@@ -126,7 +133,7 @@ function renderMembership(data) {
     box.append(legend, grid);
     return box;
   }
-  function show() {
+  function show(animateChanges = false) {
     const rows = data.rows.filter((row) => row.seed === active.seed);
     const original = rows.filter((row) => row.condition === "original");
     const jpeg = rows.filter((row) => row.condition === "jpeg_mild");
@@ -135,7 +142,8 @@ function renderMembership(data) {
     const gained = jpeg.filter((row) => row.status === "gained");
     let replacement = 0;
     const aligned = original.map((row) => jpegById.get(row.object_id) ?? gained[replacement++]);
-    select("#membership-trays").replaceChildren(mini("Original RGB", active.original_hits, original),
+    trays.classList.toggle("tray-updated", animateChanges);
+    trays.replaceChildren(mini("Original RGB", active.original_hits, original),
       mini(orderToggle.checked ? "JPEG 95 · ranked" : "JPEG 95 · aligned", active.jpeg_hits, orderToggle.checked ? jpeg : aligned));
     select("#membership-summary").textContent =
       "Seed " + active.seed + " · " + active.overlap + " shared · " + active.lost + " lost · " + active.gained + " gained";
@@ -149,14 +157,16 @@ function renderMembership(data) {
     }
   }
   show();
-  details.addEventListener("toggle", show);
+  details.addEventListener("toggle", () => show());
   orderToggle.disabled = false;
-  orderToggle.addEventListener("change", show);
+  orderToggle.addEventListener("change", () => show(true));
   for (const button of buttons) {
     button.disabled = false;
     button.addEventListener("click", () => {
-      active = data.seeds.find((row) => row.seed === Number(button.dataset.seed));
-      show();
+      const next = Number(button.dataset.seed);
+      if (active.seed === next) return;
+      active = data.seeds.find((row) => row.seed === next);
+      show(true);
     });
   }
 }
@@ -210,3 +220,12 @@ const observer = new IntersectionObserver((entries) => {
   }).catch(() => { select("#membership-error").hidden = false; });
 }, {rootMargin: "280px"});
 observer.observe(select("#results"));
+
+const chapterMotion = new IntersectionObserver((entries, viewport) => {
+  for (const {isIntersecting, target} of entries) {
+    if (!isIntersecting) continue;
+    target.classList.add("arrived");
+    viewport.unobserve(target);
+  }
+}, {threshold: .18});
+all("[data-pixel-arrival], [data-draw-bars]").forEach((element) => chapterMotion.observe(element));

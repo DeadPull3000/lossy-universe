@@ -135,7 +135,10 @@
       <div class="wrap">
         <div class="section-head split">
           <div><p class="kicker"><span class="spark" aria-hidden="true"></span>Galaxy10 · case 21</p><h2>Inspect the<br> actual cutout</h2></div>
-          <p>Both panels use the same 256 × 256 crop and display stretch. The rank belongs to this galaxy. The hit count belongs to its full review queue.</p>
+          <div class="chapter-note">
+            <img class="chapter-art" src="./assets/pixel-galaxy.png" width="64" height="44" loading="lazy" alt="" data-pixel-arrival>
+            <p>Both panels use the same 256 × 256 crop and display stretch. The rank belongs to this galaxy. The hit count belongs to its full review queue.</p>
+          </div>
         </div>
         <div class="cutout-grid">
           <figure><div class="cutout-frame"><img src="./assets/cutout/original.png" width="256" height="256" loading="lazy" alt="Original RGB cutout of the Galaxy10 candidate ranked 47"></div><figcaption><strong>Original RGB</strong><span>Rank 47</span></figcaption></figure>
@@ -200,7 +203,7 @@
         </div>
         <div class="gate-chart">
           <p class="micro">Withheld hits in 50 reviews</p>
-          <div class="gate-plot" role="img" aria-label="Original RGB only. Seed 17 had six hits, seed 43 had seven and seed 101 had seven. The floor was eight.">
+          <div class="gate-plot" data-draw-bars role="img" aria-label="Original RGB only. Seed 17 had six hits, seed 43 had seven and seed 101 had seven. The floor was eight.">
             <div class="gate-threshold"><span>Floor 8</span></div>
             <div class="gate-bar"><span>Seed 17</span><div style="--value:60%"><b>6</b></div></div>
             <div class="gate-bar"><span>Seed 43</span><div style="--value:70%"><b>7</b></div></div>
@@ -216,8 +219,12 @@
 
     <section class="wrap cost" id="cost">
       <div class="section-head split"><div><p class="kicker"><span class="spark" aria-hidden="true"></span>Matched workload · GZD-5</p><h2>What it cost</h2></div>
-        <p>Image size and time to a ranked queue answer different questions. Both comparisons used the same 400 qualified GZD-5 cutouts.</p></div>
-      <div class="cost-grid">
+        <div class="chapter-note">
+          <img class="chapter-art" src="./assets/pixel-relay.png" width="64" height="44" loading="lazy" alt="" data-pixel-arrival>
+          <p>Image size and time to a ranked queue answer different questions. Both comparisons used the same 400 qualified GZD-5 cutouts.</p>
+        </div>
+      </div>
+      <div class="cost-grid" data-draw-bars>
         <article class="cost-panel"><h3>Encoded image payload</h3><p class="cost-number">64.42% <span>saved</span></p>
           <dl class="cost-bars">
             <div><dt>PNG</dt><dd><span class="bar" style="--length:100%"></span><strong>57,632,430 bytes</strong></dd></div>
@@ -241,7 +248,15 @@
         </div>
       </details>
     </section>
-    <section class="evidence-cta"><div class="wrap split"><div><p class="kicker"><span class="spark" aria-hidden="true"></span>Methods and downloads</p><h2>Trace the evidence</h2></div><div><p>Open the frozen reports, queue data and checksummed research packages.</p><a href="./evidence/" class="solid-link">Open the evidence index</a></div></div></section>
+    <section class="evidence-cta">
+      <div class="wrap split">
+        <div><p class="kicker"><span class="spark" aria-hidden="true"></span>Methods and downloads</p><h2>Trace the evidence</h2></div>
+        <div class="chapter-note">
+          <img class="chapter-art" src="./assets/pixel-archive.png" width="64" height="44" loading="lazy" alt="" data-pixel-arrival>
+          <div><p>Open the frozen reports, queue data and checksummed research packages.</p><a href="./evidence/" class="solid-link">Open the evidence index</a></div>
+        </div>
+      </div>
+    </section>
   </main>
   <footer class="site-footer"><div class="wrap"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i></span>Lossy Universe</a><span>Candidate triage · Machine Learning Systems</span></div></footer>
 </body>
