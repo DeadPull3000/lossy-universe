@@ -1,0 +1,592 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx,xcolor}
+\usepackage[bookmarksnumbered,hidelinks]{hyperref}
+\definecolor{plum}{HTML}{261833}
+\definecolor{mauve}{HTML}{61446B}
+\hypersetup{colorlinks=true,linkcolor=plum,citecolor=mauve,urlcolor=mauve,
+  pdftitle={Lossy Universe: The 50th Slot},pdfauthor={Vaishnavi Jha}}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{1}
+\newcommand{\knn}{\ensuremath{k}\kern-.04em NN}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\pp}{\ensuremath{\,\mathrm{pp}}}
+\newcommand{\file}[1]{\nolinkurl{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\makeatletter
+\newcommand{\compactcontents}{%
+  \begingroup\small
+  \renewcommand*{\l@section}{\@dottedtocline{1}{0em}{2em}}%
+  \tableofcontents
+  \endgroup}
+\newenvironment{fixedtable}
+  {\par\noindent\begin{minipage}{\linewidth}\def\@captype{table}}
+  {\end{minipage}\par}
+\makeatother
+\title{\textcolor{plum}{\bfseries Lossy Universe}\\[3pt]
+  \large The 50th Slot: Galaxy Review Queues Under Image Compression}
+\author{Vaishnavi Jha\\Machine Learning Systems final project}
+\date{1 December 2026\\\small Frozen research snapshot \texttt{6c655e9}}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+I studied what happens to a fixed human-review queue when an image classifier receives compressed galaxy cutouts. I held disturbed and merging morphologies out of model fitting, then measured which of those objects made the first 50 review slots. In the frozen Galaxy10 benchmark, the pooled nearest-neighbour detector averaged 4.67 withheld hits on original RGB images against 2.49 expected under uniform review. One seed cleared the locked random reference range. In an earlier 2,327-object GZD-8 transfer pool, JPEG quality 15 reduced pooled-\knn{} Recall@50 from 5.75\% to 1.15\%. I then gated compression testing on original-image screening utility. On 400 prospective GZD-5 candidates, maximum-softmax unfamiliarity (MSP) passed the gate. JPEG quality 95 retained all 31 original withheld hit occurrences across the three fitted queues and used 64.42\% fewer encoded image bytes than PNG. On that same MSP workload, JPEG 95 reached the ranked queue 11.32 seconds sooner at the median within pair on a paced, serial, single-host TCP path. On a fresh GZD-8 cohort of 400 objects, MSP found 6, 7 and 7 hits, below the eight-hit floor. The preregistered rule closed the JPEG branch before compressed scoring. I also verified an exact-search optimization on 36,855 frozen score rows and kept a separate preview/refetch timing comparison unresolved. The measured benefits have specific queue, corpus, codec and execution boundaries.
+\end{abstract}
+\compactcontents
+\clearpage
+
+\section{Question and scope}
+
+In one Galaxy10 run, a withheld galaxy was ranked 47th on original RGB and 360th after JPEG 15. The reviewer would have seen it in the first case. On the same seed, the queue gained two withheld hits overall. I started with that discrepancy because it is the practical problem: a summary metric and the fate of an individual candidate can move in opposite directions. Both are measurable, and both matter when a person has 50 images to open.
+
+Here, a withheld candidate has a disturbed or merging morphology that I deliberately excluded from familiar-class fitting. The labels come from galaxy morphology catalogues. A high unfamiliarity score moves a cutout earlier in a review queue. Confirming an astronomical discovery would require additional evidence, including follow-up observations or expert interpretation. The evidence here covers display RGB, a fixed set of withheld morphologies and the conditions described in each experiment.
+
+I ask three questions. First, how much does encoding change the first \(K\) objects and the number of withheld objects within them? Second, can mild compression preserve a queue after the uncompressed detector has shown enough utility to justify spending review time on it? Third, what changes in bytes, latency and memory when that codec runs through the actual processing path?
+
+The two learned scores follow familiar baselines for out-of-distribution detection \cite{msp,sun}. I evaluate them at the point where a reviewer stops reading. A fixed queue makes the cost in human slots explicit and gives every encoding the same review budget. The Galaxy Zoo data make the withheld labels auditable, and the source images from Legacy Surveys give the external cohorts a documented image recipe \cite{walmsley5,walmsley8,dey}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The four evaluation pools. Counts are candidates, withheld objects and review slots. The development rehearsal is reported separately.}
+\begin{tabularx}{\linewidth}{@{}lrlY@{}}
+\toprule
+Pool & Counts & Main score & Comparison \\
+\midrule
+Galaxy10 primary & \(2327/116/50\) & Pooled \knn & Paired RGB, PNG and JPEG rates within fitted seed \\
+Earlier GZD-8 & \(2327/116/50\) & Pooled \knn & Transfer and exploratory rate, bank and refetch studies \\
+Prospective GZD-5 & \(400/20/50\) & MSP & Original utility followed by a gated JPEG 95 policy and matched delivery \\
+Fresh GZD-8 & \(400/20/50\) & MSP & Original-only replication after the utility gate closed \\
+\bottomrule
+\end{tabularx}
+\label{tab:pools}
+\end{table}
+
+\section{Data, controls and implementation}
+
+\subsection{Galaxy10 and the original scoring freeze}
+
+I pinned the \file{Galaxy10_DECals_NoDuplicated.h5} release, checked its published MD5, and audited the schema and object identities \cite{galaxy10,core}. The audit yielded 17,675 canonical \(256\times256\times3\) RGB cutouts with zero unresolved positional pairs at the one-arcsecond review radius. I grouped identical arrays, kept split roles at object level and prepared a byte-preserving RGB memory map. The primary pool contained 116 withheld objects among 2,327 candidates. Secondary pools targeted 1\%, 5\% and 10\% prevalence, and queue sizes of 25, 50 and 100 supported sensitivity checks. Their scoring union contained 2,457 objects.
+
+I fitted a compact eight-class CNN on familiar original RGB images. Each block used a padded \(3\times3\) convolution, batch normalization, ReLU and \(2\times2\) max pooling. The four widths were 16, 32, 64 and 128. Global average pooling fed a 128-dimensional linear embedding and an eight-class linear head. I used AdamW with learning rate \(10^{-3}\), weight decay \(10^{-2}\) and batch size 32. For input channel \(j\), normalization was \((x_j/255-\mu_j)/\sigma_j\), with \(\mu_j,\sigma_j\) fitted on familiar training pixels only.
+
+The fits used Intel Arc through PyTorch XPU at seeds \(17,43,101\). Familiar-validation checkpoint selection chose epochs \(39,29,32\), yielding validation macro F1 of \(79.79\%,74.03\%,78.97\%\), respectively. Those checkpoint figures describe the selection split. The familiar macro F1 in the rate study uses the separate frozen evaluation. The project restored optimizer and random state at epoch boundaries and recorded complete model, bank and input digests before evaluation \cite{core,log}.
+
+I selected the JPEG rates \(95,55,15\) on familiar validation images with 4:4:4 chroma sampling. JPEG's implementation quality setting is a recipe input. The measured rate is the resulting byte count. I held model weights, banks, candidates and scoring rules fixed within each paired comparison. Original RGB refers to the supplied decoded cutout. Independently encoded PNG provides the pixel-exact lossless control. The study checked all 15 seed-by-condition score partitions and 12 embedding movement comparisons. PNG reproduced the original pixels, ranks and alarm flags before the withheld labels entered evaluation \cite{jpeg,png,core}.
+
+The JPEG encoder quantizes block transform coefficients. For coefficient \(D_{uv}\) and positive quantization step \(Q_{uv}\), the usual description is \(a_{uv}=\operatorname{round}(D_{uv}/Q_{uv})\), with reconstructed coefficient \(Q_{uv}a_{uv}\). The implementation used baseline sequential JPEG with optimization disabled and PNG compression level six. The pilot searched the declared quality grid and chose the middle recipe closest in median bytes to the geometric mean of the endpoint rates, subject to minimum adjacent rate separation. I measured fidelity over all display samples,
+\[
+ \operatorname{MSE}=\frac{1}{3HW}\sum_{p,j}(x_{pj}-\hat x_{pj})^2,\qquad
+ \operatorname{PSNR}=10\log_{10}\frac{255^2}{\operatorname{MSE}}
+ \quad(\operatorname{MSE}>0).
+\]
+For an exact match the record sets the equality flag and leaves PSNR null. RGB SSIM uses uniform \(7\times7\) windows, data range 255 and sample covariance. The local statistic uses means \(\mu\), variances \(\sigma^2\) and covariance \(\sigma_{x\hat x}\):
+\[
+ \operatorname{SSIM}(x,\hat x)=
+ \frac{(2\mu_x\mu_{\hat x}+C_1)(2\sigma_{x\hat x}+C_2)}
+ {(\mu_x^2+\mu_{\hat x}^2+C_1)(\sigma_x^2+\sigma_{\hat x}^2+C_2)},
+ \quad C_1=(0.01\cdot255)^2,\quad C_2=(0.03\cdot255)^2 .
+\]
+The implementation aggregates local values across the image and RGB channels. These metrics describe the decoded image. The ranking analysis measures the detector's response separately \cite{ssim,core}.
+
+The production path was staged so a failed download, audit, training run or score pass could be retried against the same inputs. It used content-addressed receipts and staged publication. An image-only inference view supplied IDs and pixels, and the evaluator joined labels after the relevant score commitments. I first exercised the pipeline on an offline synthetic HDF5 fixture and checked ranking and metrics against a hand-worked six-object example \cite{log}.
+
+\subsection{External cohorts and qualification}
+
+The wider Galaxy Zoo releases carry volunteer responses and, in separate products, automated morphology predictions. I used the direct volunteer tables \cite{gz5,gz8,walmsley5,walmsley8}. I mapped votes to ten morphology classes with unique masks and minimum votes in the relevant branches. The common withheld rules used a merger fraction above 0.7 for merging, and a major-disturbance fraction above 0.5 or a minor-disturbance fraction above 0.7, with merger fraction below 0.2, for disturbed. The qualification ledger records candidate roles, reserves, exclusions and individual image decisions \cite{followup,replication}.
+
+I drew colour cutouts from the Legacy Surveys DR8 \texttt{grz} JPEG endpoint \cite{dey,dr8}. The colour JPEG received from DR8 was decoded before producing the reference RGB array. The recipe requests a catalogue-centred 512-pixel frame at 0.262 arcsec per native pixel. The implementation centre-cropped or bicubically resized to \(256\times256\), with resize triggered above 17,500 smoothed foreground pixels. Qualification required nonuniform pixels and screened strong CCD edges with a vertical Sobel rule. The historical size flag uses a separate threshold of 3,000 foreground pixels after smoothing and Otsu thresholding. It is a display-image feature. Measuring angular extent would require its own procedure.
+
+\begin{table}[htbp]
+\centering\small
+\caption{External acquisition counts and image-size flags. Decisions and rejections are from quota-driven terminal acquisition records.}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Pool & Decisions & CCD-edge rejects & Qualified & Selected & Size flag \\
+\midrule
+Earlier GZD-8 & 2,558 & 230 & 2,328 & 2,327 & 524 \\
+Prospective GZD-5 & 732 & 326 & 406 & 400 & 18 \\
+Fresh GZD-8 & 441 & 41 & 400 & 400 & 65 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The earlier GZD-8 pool contained 58 disturbed and 58 merging objects and excluded the 20 image-pilot IDs. Cross-catalogue position checks screened the Galaxy10 release and neighbouring candidates. The GZD-5 plan first targeted 520 candidates and 26 withheld. At 180 terminal decisions, the round-smooth stratum could supply at most 106 qualified images against its quota of 108. I amended the design during image qualification, before original scoring, to \(400/20/50\). The amendment retained ten objects in each withheld class and the 50-slot operating rules. It permitted deterministic familiar quota reallocation after qualification exhaustion and required at least four objects in each familiar stratum. The archived chronology links the amendment to the acquisition journal, cohort freeze, inference input, three score commitments and evaluator opening \cite{followup}.
+
+For the fresh replication, the GZD-5 reserve held 124 untouched eligible records. The GZD-8 core reserve lacked four familiar strata, so I used the companion extended volunteer table. The final pool contained 364 core and 36 extended objects. I fixed the same utility and JPEG gates, screened prior object positions, source hashes and pixel hashes, and relaxed familiar stratum minima in the preregistration to accommodate the available supply. The smallest realized familiar stratum contained three objects. The final set maintained ten disturbed and ten merging objects and passed all 400 PNG pixel checks \cite{replication}.
+
+\section{Scores, queues and decision rules}
+
+\subsection{Classification and unfamiliarity}
+
+Let \(x_i^{(c)}\) be the decoded input for object \(i\) under condition \(c\), \(z_s(x)\) the logits and \(e_s(x)\) the embedding for fitted seed \(s\). Familiar-class fitting uses cross-entropy. With \(m=8\) classes and logits \(z_j\),
+\begin{align}
+ p_j(x)&=\frac{\exp(z_j-\max_\ell z_\ell)}
+                    {\sum_{\ell=1}^{m}\exp(z_\ell-\max_a z_a)},&
+ \mathcal L_{\mathrm{CE}}&=-\frac{1}{n}\sum_{i=1}^{n}\log p_{y_i}(x_i),\\
+ u_{\mathrm{MSP}}(x)&=1-\max_j p_j(x),&
+ \tilde e(x)&=\frac{e(x)}{\max(\|e(x)\|_2,10^{-12})}.
+\end{align}
+MSP assigns higher review priority to lower maximum familiar-class probability \cite{msp}. For pooled \knn, I take the tenth distance in the sorted familiar training bank \(\mathcal B_s\), following the distance-based unfamiliarity approach in \cite{sun}:
+\begin{align}
+ u_{\mathrm{pool}}(x)&=d_{(10)}(\tilde e_s(x),\mathcal B_s),\\
+ u_{\mathrm{class}}(x)&=\min_j
+ \frac{d_{(10)}(\tilde e_s(x),\mathcal B_{s,j})}{q_{0.95,s,j}} .
+\end{align}
+Here \(d_{(10)}\) uses Euclidean distance and \(q_{0.95,s,j}\) is the familiar-validation 95th percentile for the class-specific distance. The class-normalized score was a transfer comparator. The prospective primary score was MSP from the frozen familiar classifiers.
+
+With a fixed bank, each reference distance changes by at most the query embedding displacement by the reverse triangle inequality. The tenth order statistic inherits the same bound:
+\[
+ \left|u_{\rm pool}(x^{(c)})-u_{\rm pool}(x^{(0)})\right|
+  \le \left\|\tilde e_s(x^{(c)})-\tilde e_s(x^{(0)})\right\|_2 .
+\]
+I verified this numerical invariant across the frozen conditions. The bound limits score movement for one object. Queue order can still change when nearby scores are separated by small margins.
+
+I used a shape baseline to ask whether the CNN was adding something beyond a small set of interpretable display-image features \cite{shape,core}. After subtracting the median luminance in the \(0.39W\)--\(0.47W\) annulus and clipping negatives, let \(I_p\) denote aperture luminance at pixel \(p\), with aperture radius \(0.375W\) for image width \(W\). Let \(r_f\) enclose fraction \(f\) of the aperture flux and \(I_{\rho(p)}\) denote the \(180^\circ\) rotated value. Then
+\[
+ C=5\log_{10}\frac{r_{0.8}}{r_{0.2}},\qquad
+ A=\frac{\sum_p |I_p-I_{\rho(p)}|}{2\sum_p I_p}.
+\]
+The shape score is the tenth-neighbour distance on standardized \((C,A)\) using familiar training statistics. The development size control uses \(\log(1+n_{\mathrm{bright}})\), where \(n_{\mathrm{bright}}\) counts aperture pixels exceeding the larger of three annulus MAD-based noise scales and one display step. The shape protocol excludes zero measurable aperture flux.
+
+\subsection{Rank, membership and chance}
+
+I sort by descending unfamiliarity and break score ties by ascending frozen object ID. With \(N\) candidates, \(M\) withheld objects, class indicator \(y_i\in\{0,1\}\), and queue \(Q_{s,c}(K)\),
+\begin{align}
+ H_{s,c}(K)&=\sum_{i\in Q_{s,c}(K)}y_i,&
+ \mathrm{Precision@}K&=\frac{H_{s,c}(K)}{K},&
+ \mathrm{Recall@}K&=\frac{H_{s,c}(K)}{M},\\
+ \mathrm{Recall}_{\max}@K&=\frac{\min(K,M)}M,&
+ O_s(K)&=\left|Q_{s,0}(K)\cap Q_{s,c}(K)\right|.
+\end{align}
+I also intersect the queues with the set of withheld IDs. Retained, lost and gained IDs come from intersections and set differences. A hit occurrence is a pair \((s,i)\). An object can occur in multiple fitted queues on the same pool. For familiar evaluation I use
+\[
+ F_{1,j}=\frac{2\,\mathrm{TP}_j}{2\,\mathrm{TP}_j+\mathrm{FP}_j+\mathrm{FN}_j},
+ \qquad F_{1,\mathrm{macro}}=\frac1m\sum_{j=1}^{m} F_{1,j}.
+\]
+An alarm takes a different decision rule. If \(v_{(j)}\) is the \(j\)-th ascending familiar-validation score from \(n\) rows, the code uses \(\tau=v_{(n-\lfloor n/20\rfloor)}\) and flags \(u>\tau\). Ties can lower the flagged share. Alarm volume varies by workload and threshold.
+
+Uniform review without replacement gives an exact reference:
+\[
+ \Pr(H=h)=\frac{\binom Mh\binom{N-M}{K-h}}{\binom NK},\qquad
+ \E[H]=K\frac MN,\qquad
+ p_{\ge h}=\sum_{j=h}^{\min(K,M)}\Pr(H=j).
+\]
+For \(2327/116/50\), the expectation is 2.49 and the central 95\% reference covers 0--6 hits. The historical rule exceeded the central interval at seven hits, whereas the separate one-sided \(5\%\) test reaches significance at six, with tail probabilities 0.0356 at six and 0.0107 at seven. For \(400/20/50\), the uniform expectation is 2.50, the central interval is again 0--6, and \(\Pr(H\ge8)\) is about 0.134\%. The prospective eight-hit rule is an operating requirement.
+
+\subsection{Paired effects and prospective gates}
+
+I define positive recall loss as \(L_{s,c}=\mathrm{Recall}_{s,0}-\mathrm{Recall}_{s,c}\). The historical H1 margin was \(5\pp\) at JPEG 15. H2 compares the absolute changes in seed-mean recall and familiar macro F1,
+\[
+ D_c=|\overline{\mathrm{Recall}}_0-\overline{\mathrm{Recall}}_c|
+      -|\overline{F}_{1,0}-\overline{F}_{1,c}| .
+\]
+Historical intervals use 2,000 paired class-stratified object draws. Each draw shares objects and multiplicities across conditions and scorers, and reconstructs the top-\(K\) cutoff. The prospective designs use 4,000 paired draws with declared class totals. Percentile bounds describe uncertainty conditional on the selected cohorts and fitted models. Each cohort provides one shared set of evaluation objects for the three fits.
+
+Let \(q_\alpha\) denote the empirical quantile over paired draws and bars denote seed means. For the prospective designs, the gate can be written
+\begin{align}
+ G_{\rm RGB}
+  &=\ind\!\left\{\sum_s\ind[H_{s,\rm RGB}^{\rm MSP}\ge8]\ge2\right\}
+    \ind\!\left\{q_{.05}(\overline H_{\rm RGB}^{\rm MSP}
+                       -\overline H_{\rm RGB}^{\rm shape})>0\right\},\\
+ G_{\rm JPEG}
+  &=\ind\!\left\{\sum_s\ind[H_{s,\rm J95}^{\rm MSP}\ge8]\ge2\right\}
+    \ind\!\left\{q_{.95}(\overline H_{\rm RGB}^{\rm MSP}
+                       -\overline H_{\rm J95}^{\rm MSP})\le1\right\}.
+\end{align}
+I evaluate \(G_{\rm JPEG}\) only when \(G_{\rm RGB}=1\). One hit is five recall percentage points at \(M=20\). I keep a closed branch as an unavailable codec result with a documented reason.
+
+\section{Historical results and diagnostic work}
+
+\subsection{The Galaxy10 rate sweep}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Frozen Galaxy10 pooled-\knn{} rate sweep. Payloads are mean decimal kB per image. Positive loss means original recall was higher.}
+\begin{tabular}{@{}lrrlrrl@{}}
+\toprule
+Condition & kB & Saved vs PNG & Hits by seed & Mean hits & Recall & Loss \& 95\% interval, pp \\
+\midrule
+Uniform & -- & -- & -- & 2.49 & 2.15\% & -- \\
+Original RGB & 196.6 & -- & \(3,3,8\) & 4.67 & 4.02\% & Reference \\
+PNG & 143.9 & -- & \(3,3,8\) & 4.67 & 4.02\% & \(0.00\) \\
+JPEG 95 & 56.2 & 61.0\% & \(3,3,8\) & 4.67 & 4.02\% & \(0.00~[-0.86,0.57]\) \\
+JPEG 55 & 13.6 & 90.6\% & \(3,3,4\) & 3.33 & 2.87\% & \(1.15~[-0.57,2.87]\) \\
+JPEG 15 & 4.0 & 97.2\% & \(5,3,2\) & 3.33 & 2.87\% & \(1.15~[-2.01,4.02]\) \\
+\bottomrule
+\end{tabular}
+\label{tab:historical}
+\end{table}
+
+The strongest compression gave a \(1.15\pp\) pooled-\knn{} loss, with a \(4.02\pp\) upper interval endpoint. I kept the original five-point H1 margin in the record. It amounted to 5.8 withheld objects, while the original detector averaged only 4.67 hits. Losing the entire average original yield would therefore amount to \(4.02\pp\) at the point estimate. Passing under that margin gives little information about whether a queue is worth reviewing. The original usefulness screen cleared the locked random range in one seed. Omitting seed 101 would reverse the mean loss estimate to \(-0.86\pp\). The reported estimate includes all three fits \cite{core}.
+
+Original familiar macro F1 was 74.59\%, falling to 74.55\%, 73.03\% and 62.33\% at JPEG 95, 55 and 15. In the H2 contrasts, four of the six pointwise intervals included zero. At JPEG 15 both intervals fell below zero, where familiar macro F1 changed more than withheld recall. The full H2 contrasts are in Appendix~\ref{app:h2}. These comparisons use paired seeds and objects and remain pointwise across the rate and scorer grid.
+
+\IfFileExists{site/assets/cutout/original.png}{%
+\begin{figure}[htbp]
+\centering
+\begin{tabular}{@{}ccc@{}}
+\includegraphics[width=.29\linewidth]{site/assets/cutout/original.png}&
+\includegraphics[width=.29\linewidth]{site/assets/cutout/reconstruction.png}&
+\includegraphics[width=.29\linewidth]{site/assets/cutout/difference.png}\\
+\small Original RGB & \small JPEG 15 reconstruction & \small Absolute RGB residual
+\end{tabular}
+\caption{Atlas case 21, seed 17. Original rank 47, JPEG 15 rank 360. The residual averages absolute differences across the three displayed RGB channels and clips the visual scale at 32 levels. Images: Legacy Surveys / D. Lang (Perimeter Institute).}
+\end{figure}
+}{}
+
+\begin{quote}\small
+\begin{verbatim}
+    review tray ... [46] [47*] [48] [49] [50]  | cutoff
+                           JPEG 15
+    review tray ... [46] [47 ] [48] [49] [50]  | ... [360*]
+\end{verbatim}
+\end{quote}
+
+The star denotes the same withheld candidate in both views. The archived JPEG 15 payload is 3,448 bytes. I replayed its digest and score, independently sorted all 15 primary-pool queues, and regenerated the complete original/JPEG 15 seed-17 score and embedding partitions over the union. Both regeneration outputs matched the frozen bytes on the pinned runtime. Replaying the same result across hardware requires a declared numeric tolerance and a separate rank agreement check \cite{core,log}.
+
+\subsection{Why counts and identities can disagree}
+
+For the four-way replay, \(\mathcal R_{ab}\) denotes Recall@50 after using original scores for a group at bit 0 and JPEG 15 scores at bit 1. The first bit applies to familiar objects and the second to withheld objects. I rerank the entire pool for every combination.
+\[
+ \mathcal R_{11}-\mathcal R_{00}
+  =(\mathcal R_{10}-\mathcal R_{00})+(\mathcal R_{01}-\mathcal R_{00})
+   +(\mathcal R_{11}-\mathcal R_{10}-\mathcal R_{01}+\mathcal R_{00}).
+\]
+The familiar-score substitution contributed \(-2.87\pp\) (paired 95\% interval \([-4.89,-0.86]\)). The withheld-score substitution contributed \(+2.59\pp\) (\([-0.57,5.17]\)), and the interaction was \(-0.86\pp\) (\([-2.87,1.72]\)). The unrounded components sum to the overall \(-1.15\pp\) change. Seed 43 kept three hits in the original and fully compressed queues while replacing all three original withheld IDs. Only five of its 50 queue members stayed. The label-conditioned score substitutions diagnose rank competition retrospectively \cite{core}.
+
+\subsection{Earlier GZD-8 transfer}
+
+JPEG 15 used 2.53\% of the PNG payload on the independently assembled \(2327/116/50\) GZD-8 pool. The observed pooled-\knn{} recall fell by \(4.60\pp\), with interval \([1.44,7.76]\). The class-normalized comparator's original gain over pooled \knn{} was \(0.29\pp\), with interval \([-1.44,2.30]\), and it missed its improvement gate. All six JPEG 15 queues across the two detectors were below the chance threshold. Their withheld hits were all merging galaxies. With the original familiar-validation alarm thresholds, the pooled familiar alarm rate rose from 20.59\% to 59.58\%. All 2,327 PNG pixel controls passed \cite{core}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Earlier GZD-8 transfer. Original and JPEG 15 hit triplets follow seed order 17, 43, 101.}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Score & RGB hits & J15 hits & RGB recall & J15 recall & Loss, pp \\
+\midrule
+Pooled \knn & \(7,5,8\) & \(0,2,2\) & 5.75\% & 1.15\% & \(4.60~[1.44,7.76]\) \\
+Class-normalized \knn & \(7,5,9\) & \(0,2,1\) & 6.03\% & 0.86\% & \(5.17~[2.30,8.33]\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Re-embedding the same 10,318 familiar training objects at JPEG 15 raised pooled external recall from 1.15\% to 2.59\% on the same JPEG queries. The \(+1.44\pp\) gain interval was \([-0.86,3.45]\). On Galaxy10 it raised 2.87\% to 4.31\%, with gain interval \([-0.86,4.31]\pp\). Both estimates leave uncertainty about recovery. I then crossed bank encoding with validation encoding on the same 2,212 validation IDs. Each of the 12 cutoffs flagged 110 familiar validation rows. On the external JPEG query pool, average alert volume ranged from 60.67 to 1,386.67 across the four cells, so even the lowest exceeded 50 slots. Appendix~\ref{app:cal} gives alert yield and precision. Recalibrating thresholds leaves the score ranking fixed.
+
+For two-pass delivery, let \(P_M\) be the \(M\)-object preview shortlist, \(M\ge K\). Fetch PNG for \(i\in P_M\) and form the final queue from their lossless scores. The best attainable withheld count given that shortlist is \(\min(K,\sum_{i\in P_M}y_i)\), and payload is
+\[
+ B_{\rm preview+fetch}=\sum_{i=1}^{N}b_{i,\rm preview}
+                         +\sum_{i\in P_M}b_{i,\rm PNG}.
+\]
+On the earlier GZD-8 pool, JPEG 95 retained the original pooled-\knn{} withheld members and used 34.99\% of PNG bytes. JPEG 55 alone gave 4.02\% recall at 8.19\% of PNG bytes. JPEG 55 followed by 200 PNG fetches gave 5.46\% recall at 16.56\% of bytes, with \(+1.44\pp\) gain over preview alone and interval \([-0.86,4.02]\pp\). Equal-byte random fetch averaged 3.74\% recall. JPEG 15 followed by 400 fetches reached 2.30\% recall. These rate and shortlist results were exploratory on the opened pool \cite{core}.
+
+\section{Prospective utility, JPEG preservation and fresh replication}
+
+\subsection{Development rehearsal}
+
+Before requesting another compression comparison I rehearsed the original-image utility test. I held out loose unbarred spirals as a proxy and fitted three seven-class models using 1,120 familiar training and 625 separate validation images, capped at six epochs. At 50 reviews in the 5\% proxy pool, MSP found \(2,6,6\) hits, pooled \knn{} found \(4,6,3\), shape found one per seed, and size found zero. The paired lower endpoints for MSP and pooled-\knn{} gains versus shape were 0.00 and \(-0.33\) hits, respectively. The rehearsal established that the pipeline could run a shape-controlled comparison. It left the usefulness question open for a newly qualified cohort \cite{core}.
+
+\subsection{The two prospective original-image gates}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Original-image outcomes at 50 slots. Both pools have 400 objects and 20 withheld. Uniform expectation is 2.50 hits, with 5.00\% precision and 12.50\% recall.}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Pool & Method & Hits by seed & Mean hits & Mean precision & Mean recall \\
+\midrule
+GZD-5 & Shape \knn & \(4,4,4\) & 4.00 & 8.00\% & 20.00\% \\
+ & Pooled CNN \knn & \(9,11,7\) & 9.00 & 18.00\% & 45.00\% \\
+ & MSP & \(11,11,9\) & 10.33 & 20.67\% & 51.67\% \\
+\addlinespace
+Fresh GZD-8 & Shape \knn & \(1,1,1\) & 1.00 & 2.00\% & 5.00\% \\
+ & Pooled CNN \knn & \(7,9,9\) & 8.33 & 16.67\% & 41.67\% \\
+ & MSP & \(6,7,7\) & 6.67 & 13.33\% & 33.33\% \\
+\bottomrule
+\end{tabular}
+\label{tab:prospective}
+\end{table}
+
+GZD-5 MSP passed both original gates, with gain \(6.33\) hits over shape and one-sided 95\% lower bound \(2.33\). Fresh GZD-8 MSP gained \(5.67\) hits over shape with lower bound \(3.00\). Its three original queues each fell short of the eight-hit floor. Two exceeded the central chance range, an informative comparison with a separate rule. The preregistered MSP gate closed JPEG 95 scoring, leaving zero compressed partitions and a null compressed outcome. The pooled CNN \knn{} comparator reached eight hits twice on fresh GZD-8. Replacing the primary with that comparator after evaluation would change the tested decision. A new primary comparison needs a new pool and a preregistered rule \cite{followup,replication}.
+
+\subsection{Verified GZD-5 preservation}
+
+\begin{table}[htbp]
+\centering\small
+\caption{GZD-5 MSP retention from original RGB to JPEG 95. The full-queue overlap denominator is 50 in each row.}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Seed & RGB hits & JPEG hits & Disturbed kept & Merging kept & Queue overlap \\
+\midrule
+17 & 11 & 11 & 5 & 6 & 49 \\
+43 & 11 & 11 & 6 & 5 & 48 \\
+101 & 9 & 9 & 3 & 6 & 49 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The full-precision join retained 31 of 31 original hit occurrences, comprising 14 disturbed and 17 merging occurrences. All four one-for-one replacements across the three queues involved familiar objects. The mean observed loss was zero, and the paired one-sided upper bound was 0.33 hits against the one-hit ceiling. All three compressed queues reached the operating floor. The study compared every one of the 400 PNG and 400 JPEG payload records and both conditions across three seeds, for 2,400 score rows \cite{followup}.
+
+\subsection{Comparing cohorts at comparable review fractions}
+
+At 50 reviews, the large pools review 2.15\% of candidates and cap recall at 43.10\%. The 400-object cohorts review 12.50\% and can in principle reach 100\% recall. I re-ranked the existing original scores at the nearest integer budget for each review fraction. At nine GZD-5 slots, the pooled-\knn{} and MSP triplets were \(3,4,3\) and \(4,3,2\). At 291 slots, the Galaxy10 triplets were \(37,36,34\) for pooled \knn{} and \(21,24,30\) for MSP. Earlier GZD-8 pooled \knn{} had \(24,30,31\), and the archive lacked an MSP arm. On GZD-5 at 50 slots, the retrospective MSP advantage over pooled \knn{} was \(1.33\) hits with interval \([-1.67,4.00]\). I retain the prospectively tested MSP-versus-shape contrast as the utility result. Matching review fractions makes the denominators easier to read while the underlying object mixtures and acquisition still differ \cite{followup}.
+
+\section{Systems evidence}
+
+\subsection{Bytes and timing boundaries}
+
+For codec \(c\), I count the actual encoded bytes \(b_{i,c}\). With \(F_c\) request and response framing bytes, the application totals and nominal serial transfer estimates are
+\[
+ B_c=\sum_i b_{i,c},\quad
+ S_c=1-\frac{B_c}{B_{\rm PNG}},\quad
+ B^{\rm app}_c=B_c+F_c,\quad
+ T_{\rm wire}^{\rm ideal}=\frac{8 B^{\rm app}_c}{R_{\rm bit/s}} .
+\]
+Raw 8-bit RGB counts as \(256\cdot256\cdot3=196{,}608\) bytes per cutout. The early local model added ideal payload transfer time to measured local work. In a serial link model, one can add a request-latency term for each request. The timed loopback runs use observed request-to-ranking time. Their stages can overlap and their separately aggregated medians cannot be added to recover the whole-pass median.
+
+The Galaxy10 local benchmark used 256 candidates and one frozen model. Immediate serial medians for raw RGB, PNG, JPEG 55 and JPEG 15 were 15.05, 21.48, 16.28 and 16.53 s. Batched medians were 2.67, 9.24, 2.98 and 3.05 s. At 10 Mbps the simple immediate-serial model gave 55.32, 50.90, 19.03 and 17.33 s. The measured peak tensor allocations were approximately 9.6 MB serial and 294.1 MB batched, including the resident model. Process peak RSS, 1.56 GB, describes the lifetime of that benchmark process \cite{core}.
+
+\subsection{Prepared exact search}
+
+For query and bank tiles I compute squared distances in float64,
+\[
+ d^2(q,b)=\max\{0,\|q\|_2^2+\|b\|_2^2-2q^\mathsf{T}b\}.
+\]
+The prepared bank stores normalized arrays, squared norms and ID order. I keep the best \(k\) candidates per merged tile and resolve boundary ties by ID. The independent full-sort oracle checks duplicates, ties, near ties and short tiles. Across 36,855 frozen scored rows, the prepared path preserved distances, neighbour IDs, ranks and alarms. The engineering win belongs to the \knn{} workflow. The MSP timing arm reads logits directly \cite{core,followup}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Median seconds on 256 Galaxy10 queries, seed 17, fixed 10,318-row bank and four numerical threads. Each lane had its own clock.}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Lane & Batch & Full sort & Prepared exact \\
+\midrule
+Saved embeddings & 1 & 14.68 & 2.43 \\
+Saved embeddings & 32 & 1.39 & 0.46 \\
+Native RGB through CNN and queue & 1 & 11.10 & 5.11 \\
+Native RGB through CNN and queue & 32 & 3.83 & 2.56 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Preparation took 32.26 ms and stored 10.73 MB of arrays. At batch 32 the full sort reached 14.47 MB in traced Python and registered NumPy allocations. The prepared path used 2.77 MB additional to its resident arrays, for about 13.50 MB on that accounting basis. Native BLAS workspace was outside the trace. The measured full-pass batch-1 speed ratio was \(11.10/5.11\approx2.17\).
+
+\subsection{Earlier preview plus lossless refetch delivery}
+
+On a 256-image GZD-8 timing sample I compared JPEG 95 with JPEG 55 plus 22 PNG refetches and six final review slots, using pooled \knn. Early paced tests showed different policy orderings at 25 and 1,000 Mbps. Streaming prepared the next sender batch while writing and allowed a receive batch of look-ahead. The follow-up paired eight runs per mode at 100 Mbps and 30 ms RTT. At that setting, the median within-pair JPEG 95 minus refetch difference was \(+0.35\) s in serial mode (range \([-1.50,3.99]\)) and \(-0.15\) s in streamed mode (range \([-4.10,2.00]\)). Standalone medians were 7.05 vs 6.82 s serial and 7.05 vs 6.74 s streamed. These ordering signals and the variability leave the faster policy unresolved. Application bytes were 12,771,475 for JPEG 95 and 6,103,923 for refetch. The request trace rebuilds the shortlist and verifies that its ranking completed before the second request \cite{core,followup}.
+
+\subsection{Matched GZD-5 MSP delivery}
+
+I timed the fixed cohort of 400 cutouts in canonical request order for the same three frozen MSP models, batch 32 and paced IPv4 loopback at 100 Mbps and 30 ms RTT. Every pass encodes from its RGB source on request, then sends the complete serial framed response. The receiver decodes, preprocesses, runs the CNN and ranks directly from MSP. The clock starts at request and ends at the ranked queue. Connection setup, checkpoint setup and audit-only hashing are outside that clock. The experiment alternated policy order within each seed, using one startup pair and four measured pairs per fit, with an unmanaged OS file cache. The locked decision required at least a 0.50 s median paired gain and JPEG faster in at least nine of the 12 measured pairs \cite{systems}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Matched GZD-5 delivery. Each latency entry is its own median. Counts are bytes per request/response.}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Measure & PNG & JPEG 95 \\
+\midrule
+Encoded image payload & 57,632,430 & 20,507,618 \\
+Request and response framing & 14,403 & 14,403 \\
+Application bytes & 57,646,833 & 20,522,021 \\
+Request through ranked queue (s) & 16.853 & 5.577 \\
+Request through last byte (s) & 12.815 & 2.491 \\
+Sender read, encode and framing (s) & 8.170 & 0.815 \\
+Sender paced write (s) & 4.614 & 1.642 \\
+Receiver decoding (s) & 1.942 & 0.991 \\
+Preprocessing, CNN and logits transfer (s) & 2.115 & 2.112 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With \(g_{s,r}=T_{\rm PNG,s,r}-T_{\rm J95,s,r}\), the median of the 12 paired gains was \(11.32\) s, with observed range 11.08--11.63 s and all 12 gains positive. JPEG 95 saved \(37{,}124{,}812\) image bytes, or \(64.42\%\). The nominal serialization difference from application bytes alone was 2.97 s. Sender read and encode gave the largest observed stage contrast. Peak allocated XPU tensor memory was 294.09 MB in both arms including the resident model, and process peak RSS was 1.61 GB over the run. The replay matched all 12,000 scores and all 30 ordered queues including startup, with per-seed withheld counts \(11,11,9\) in both arms. The timing represents one host and the serial on-demand workload. Network congestion, pre-encoded storage and remote service concurrency would each change the path.
+
+\section{What I would carry forward}
+
+I would start with the budget and a minimum useful yield. A score can agree with a compressed version while both queues give a reviewer too few relevant objects. GZD-5 provided a tested case where utility, membership preservation and delivery savings all held. Fresh GZD-8 provided a tested case where the same original utility rule stopped the codec comparison. These outcomes belong together. The second sets a boundary on how much I can carry from the first.
+
+The principal scientific limitation is the label and population definition. Disturbed and merging are known categories withheld for evaluation. Volunteer vote masks, image qualification, relative class proportions, correlated survey provenance and varying cutout appearance all affect how far the comparison travels. Image-size flags are descriptive. The two prospective pools differ in familiar allocation and size mix even with matched prevalence and review fraction. I cannot isolate the cause of the yield gap from those cohorts. I would also keep the 0--6 chance range, the one-sided chance test and the eight-hit gate distinct in future reporting.
+
+The inferential limitation is that the paired bootstrap resamples objects within known class totals. It quantifies variation in the evaluated set under the recorded fits. New observing fields, model refits, label adjudication, varying prevalence and repeated use of the same candidates introduce additional uncertainty. The engineering limitation is that paced loopback controls important inputs while leaving remote-host behavior, background traffic, storage placement and concurrency unmeasured. Replay and release digests verify the reported evidence within these stated boundaries.
+
+\section{Proposed extensions}
+
+\paragraph{Fresh transfer and an operational score.}
+I would register the next field and volunteer catalogue before seeing scores, reserve enough objects in each stratum, and declare what happens when image qualification exhausts a quota. I would lock both an absolute review budget and a planned fractional sensitivity grid. The primary decision would remain an original-image utility gate with class-level yield. A separately declared pooled-\knn{} arm could test the fresh GZD-8 comparator signal on uninspected targets. New categories, artefact rejection and astronomical candidates would need separate label protocols and review procedures. If fields become the independent units, I would report field-level variation and use a cluster-aware design in addition to object pairing.
+
+\paragraph{Compression adaptation at matched measured rates.}
+I would select one moderate setting on familiar validation, then factor the training input, query encoding and neighbour-bank encoding. Refitting uses matched data roles and seed schedules. Threshold calibration receives its own held-out validation set. I would compare ranking recovery, alarm burden, memory and training cost. A WebP comparison can then use overlapping achieved bytes and a fixed colour path. I would report any remaining byte mismatch.
+
+\paragraph{Shortlists and measured delivery.}
+I would select a shortlist size on development images, then compare all-PNG, preview-only, JPEG 95, two-pass refetch and equal-byte random refetch on one locked queue. I would record shortlist withheld coverage, exact selected IDs, bytes, the latency of each request and the paired request-to-queue distribution. After establishing a concrete deployment target, I would cross serial on-demand, pre-encoded and streamed paths on two hosts with fixed transport settings and declared cache states. I would report median and tail latency, encode service time, request count, concurrency and memory. The earlier loopback refetch result gives a reason to measure those quantities together.
+
+\paragraph{Hardware and exactness.}
+I would first profile the optimized target path. NPU inference could justify a pilot if CNN time is material after CPU search and I/O optimization. The completed CNN fits used Intel Arc XPU. A future NPU inference comparison should record operator coverage, fallback, compilation time separately from steady-state time, device transfer, memory, and rank and alarm parity. Approximate search would need an explicit queue-membership agreement target and speed benefit over the prepared exact implementation. MSP remains a useful comparison when removing reference-bank search changes the workload.
+
+\paragraph{Image mechanisms and calibrated measurement.}
+For a specific faint-structure hypothesis, I would inject features of known location, width and contrast into familiar development backgrounds with paired background-only controls, repeated backgrounds and fixed masks. I would measure regional residuals and score or rank changes. A FITS study would use a separate protocol with matched band, pixel scale, calibrated units, sky treatment, masks, uncertainty and verified headers \cite{dr8}. For aperture \(\mathcal A\), weights \(w_p\), image \(I\) and sky estimate \(s\), a proposed observable is
+\[
+ F=\sum_{p\in\mathcal A}w_p(I_p-s),\qquad
+ \Delta F=F_{\rm codec}-F_{\rm reference},\qquad
+ \delta_F=\Delta F/F_{\rm reference}.
+\]
+I would report the fractional quantity only for adequately measured nonzero reference flux and propagate error with the available noise covariance and sky uncertainty. This would answer a separate photometric question from the display-cutout queue.
+
+\section{Conclusion}
+
+JPEG quality 15 moved individual ranks and substantially lowered pooled-\knn{} recall in the earlier GZD-8 transfer workload. Mild JPEG worked on the qualified GZD-5 MSP queue: 31 hit occurrences retained, 64.42\% fewer image bytes and an 11.32 s median paired gain on the measured delivery path. The fresh GZD-8 run missed its original-image operating floor and stopped before JPEG scoring. My practical conclusion is to establish that the intended queue yields enough useful candidates, check who survives compression, and time the complete system that will actually deliver the queue.
+
+\clearpage
+\appendix
+\section{Historical H2 contrasts}
+\label{app:h2}
+\begin{table}[htbp]\centering\small
+\caption{Pointwise paired 95\% intervals, in percentage points, from the frozen Galaxy10 analysis.}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Scorer & Codec & Recall loss & Macro F1 loss & H2 contrast \\
+\midrule
+Pooled \knn & JPEG 95 & \(0.00~[-0.86,0.57]\) & 0.05 & \(-0.05~[-0.40,0.77]\) \\
+Pooled \knn & JPEG 55 & \(1.15~[-0.57,2.87]\) & 1.56 & \(-0.41~[-2.02,1.51]\) \\
+Pooled \knn & JPEG 15 & \(1.15~[-2.01,4.02]\) & 12.26 & \(-11.11~[-13.31,-7.76]\) \\
+MSP & JPEG 95 & \(-0.29~[-1.15,0.57]\) & 0.05 & \(0.24~[-0.34,1.06]\) \\
+MSP & JPEG 55 & \(-0.57~[-3.45,2.30]\) & 1.56 & \(-0.99~[-2.09,2.28]\) \\
+MSP & JPEG 15 & \(1.72~[-1.72,5.75]\) & 12.26 & \(-10.54~[-13.05,-6.09]\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Earlier transfer alarm calibration}
+\label{app:cal}
+\begin{table}[htbp]\centering\small
+\caption{GZD-8 JPEG 15 query alarms. Pooled precision sums hits and alarms before division. Mean precision averages the three ratios.}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Bank & Validation & Mean alarms & Mean withheld & Pooled precision & Mean precision \\
+\midrule
+RGB & RGB & 1,386.67 & 69.33 & 5.00\% & 5.03\% \\
+RGB & JPEG 15 & 1,140.33 & 57.33 & 5.03\% & 5.06\% \\
+JPEG 15 & RGB & 60.67 & 2.33 & 3.85\% & 2.96\% \\
+JPEG 15 & JPEG 15 & 642.00 & 41.33 & 6.44\% & 6.37\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exploratory score substitution by fitted seed}
+\begin{table}[htbp]\centering\small
+\caption{Galaxy10 pooled-\knn{} withheld hits for the four score mixtures at 50 slots. The bits apply to familiar and withheld scores in that order.}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Seed & Original (00) & Familiar JPEG (10) & Withheld JPEG (01) & Both JPEG (11) \\
+\midrule
+17 & 3 & 3 & 5 & 5 \\
+43 & 3 & 0 & 9 & 3 \\
+101 & 8 & 1 & 9 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{fixedtable}
+\section{The twelve measured delivery pairs}
+\centering\small
+\caption{Request to ranked queue in seconds. The CSV preserves source precision. The gain column is computed before rounding.}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Seed & Pair & PNG & JPEG 95 & PNG minus JPEG \\
+\midrule
+17 & 1 & 16.848 & 5.496 & 11.352 \\
+17 & 2 & 16.838 & 5.495 & 11.343 \\
+17 & 3 & 16.594 & 5.516 & 11.078 \\
+17 & 4 & 16.784 & 5.518 & 11.267 \\
+43 & 1 & 16.908 & 5.730 & 11.178 \\
+43 & 2 & 17.478 & 5.852 & 11.626 \\
+43 & 3 & 17.175 & 5.773 & 11.402 \\
+43 & 4 & 16.771 & 5.543 & 11.228 \\
+101 & 1 & 17.058 & 5.585 & 11.473 \\
+101 & 2 & 17.385 & 5.847 & 11.538 \\
+101 & 3 & 16.804 & 5.694 & 11.110 \\
+101 & 4 & 16.857 & 5.569 & 11.289 \\
+\bottomrule
+\end{tabular}
+\end{fixedtable}
+
+\section{Reproduction and checksums}
+
+The repository contains the source, locked configurations, timing CSV, data extracts and release manifests \cite{repo}. The release ZIPs and checksum sidecars are available via the research handoff or the exhibit's Evidence page. The \texttt{site/data/releases.json} manifest records full source revisions and release hashes. Check the ZIP sidecar before extracting, then use the locked CPU environment for offline replays. The archived PNG/JPEG source images and the frozen XPU pipeline support the separately scoped real-image rerun. The release run used Windows with CPython 3.11.15 and PyTorch 2.15.0+XPU for the historical model pipeline. The consolidated research record reports 55 passing project tests \cite{log}.
+
+\begin{table}[htbp]\centering\small
+\caption{Four release archives and their frozen source revisions. Prefix each suffix with \texttt{Lossy\_Universe\_}.}
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+ZIP suffix & Revision & Offline evidence \\
+\midrule
+\file{Final_Submission.zip} & \texttt{2183bda} & Frozen atlas, ranks, transfer, gates and verification \\
+\file{Followup_Submission.zip} & \texttt{8ed7dd8} & Exact membership, score chronology and matched budgets \\
+\file{MSP_Systems_Supplement.zip} & \texttt{b54e2a2} & Raw times and independent matched-delivery recount \\
+\file{GZD8_Replication.zip} & \texttt{6c655e9} & Fresh ranks, source allocation and closed JPEG branch \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{description}
+\item[Original] \nolinkurl{313a6a076598bfa8311a754c4584aa9e179ffc6acbd48a697c97a643d5b8f228}
+\item[Follow-up] \nolinkurl{cdbe60031e87e7726652032ad51ae76021353f5ff25c54d713d665b658ff61c9}
+\item[Systems] \nolinkurl{ae83c41471b57f3af0a92cc2890419c2f5d4f75c01545a33caa53100ed3b73c8}
+\item[Replication] \nolinkurl{98888b4af0f80de567bbbcdd72e34a9a7122ef1395595ea23e3569d5c2d0baeb}
+\end{description}
+
+\begin{description}
+\item[Galaxy10 source MD5] \mbox{}\\
+  \nolinkurl{a920094d5e470e3705f4691c0d6dff54}
+\item[Galaxy10 audited SHA-256] \mbox{}\\
+  \nolinkurl{a75906f8e3eae0150e3c9de48c7dd74faae3a823130e0030d27d6866a8ffbed4}
+\item[Atlas case 21 measured JPEG SHA-256] \mbox{}\\
+  \nolinkurl{266a30a0673844eaeff0e8ee970a9cd218635d444cb54c8a02159865fa7be3ee}
+\end{description}
+
+\subsection{Offline commands}
+
+From an extracted release, use its own instructions and environment. Replace archive path placeholders with the relevant ZIPs. The matched systems verifier also uses the follow-up ZIP as its input evidence source.
+\begin{verbatim}
+uv sync --locked --extra cpu --python 3.11
+uv run --no-sync python scripts/verify_course_evidence.py --archive ZIP
+uv run --no-sync python scripts/verify_research_completion.py
+uv run --no-sync python scripts/audit_followup_review.py --output REPLAY
+
+uv run --no-sync python scripts/verify_gzd5_msp_transport.py
+    --timing evidence/msp-transport/msp_transport.json
+    --archive FOLLOWUP_ZIP --output SYSTEMS_RECOUNT_JSON
+
+uv run --no-sync python scripts/verify_gzd8_replication.py
+    --output REPLICATION_RECOUNT_JSON
+\end{verbatim}
+Enter each long verifier command as a single line in a shell. The core verifier, follow-up verifier, systems verifier and replication verifier belong to their corresponding extracts. Inspect the verification receipts and trace the published numbers through the evidence index. For the figure in this report, compile from the repository root to include the verified atlas images. The source compiles as a single file outside the checkout and omits the optional figure there.
+
+\begin{thebibliography}{99}
+\small
+\raggedright
+\bibitem{galaxy10} W. H. Leung and J. Bovy. \emph{Galaxy10 DECaLS}, version 1. Zenodo, 2024. \url{https://doi.org/10.5281/zenodo.10845026}.
+\bibitem{dey} A. Dey et al. Overview of the DESI Legacy Imaging Surveys. \emph{The Astronomical Journal}, 157(5):168, 2019. \url{https://doi.org/10.3847/1538-3881/ab089d}.
+\bibitem{dr8} DESI Legacy Imaging Surveys. \emph{Data Release 8 description and image access}. \url{https://www.legacysurvey.org/dr8/description/}. Image credits at \url{https://www.legacysurvey.org/acknowledgment/}.
+\bibitem{gz5} M. Walmsley et al. \emph{Galaxy Zoo DECaLS: Detailed Visual Morphology Measurements from Volunteers and Deep Learning for 314,000 Galaxies}. Data release version 0.0.2, including the GZD-5 volunteer table. Zenodo, 2021. \url{https://doi.org/10.5281/zenodo.4573248}.
+\bibitem{walmsley5} M. Walmsley et al. Galaxy Zoo DECaLS: Detailed visual morphology measurements from volunteers and deep learning for 314,000 galaxies. \emph{Monthly Notices of the Royal Astronomical Society}, 509(3):3966--3988, 2022. \url{https://doi.org/10.1093/mnras/stab2093}.
+\bibitem{gz8} M. Walmsley et al. \emph{Galaxy Zoo DESI: Detailed Morphology Classifications for 8.7M Galaxies in the DESI Legacy Imaging Surveys}. Data release version 1.0.1, including the GZD-8 core and extended volunteer tables. Zenodo, 2023. \url{https://doi.org/10.5281/zenodo.8360385}.
+\bibitem{walmsley8} M. Walmsley et al. Galaxy Zoo DESI: Detailed morphology measurements for 8.7M galaxies in the DESI Legacy Imaging Surveys. \emph{Monthly Notices of the Royal Astronomical Society}, 526(3):4768--4786, 2023. \url{https://doi.org/10.1093/mnras/stad2919}.
+\bibitem{msp} D. Hendrycks and K. Gimpel. A baseline for detecting misclassified and out-of-distribution examples in neural networks. \emph{ICLR}, 2017. \url{https://arxiv.org/abs/1610.02136}.
+\bibitem{sun} Y. Sun, Y. Ming, X. Zhu and Y. Li. Out-of-distribution detection with deep nearest neighbors. \emph{Proceedings of ICML}, PMLR 162:20827--20840, 2022. \url{https://proceedings.mlr.press/v162/sun22d.html}.
+\bibitem{shape} C. J. Conselice. The relationship between stellar light distributions of galaxies and their formation histories. \emph{Astrophysical Journal Supplement Series}, 147:1--28, 2003. \url{https://doi.org/10.1086/375001}.
+\bibitem{jpeg} ITU-T. \emph{Digital compression and coding of continuous-tone still images: Requirements and guidelines}. Recommendation T.81, 1992. \url{https://www.itu.int/rec/T-REC-T.81-199209-I/en}.
+\bibitem{png} W3C. \emph{Portable Network Graphics (PNG) Specification}, second edition, 2003. \url{https://www.w3.org/TR/2003/REC-PNG-20031110/}.
+\bibitem{ssim} Z. Wang, A. C. Bovik, H. R. Sheikh and E. P. Simoncelli. Image quality assessment: From error visibility to structural similarity. \emph{IEEE Transactions on Image Processing}, 13(4):600--612, 2004. \url{https://doi.org/10.1109/TIP.2003.819861}.
+\bibitem{repo} V. Jha. \emph{Lossy Universe source repository and evidence manifests}, 2026. \url{https://github.com/DeadPull3000/lossy-universe}.
+\bibitem{core} V. Jha. \emph{Galaxy10 image compression and review queue performance}. Lossy Universe course report and frozen evidence records, 2026. \href{https://github.com/DeadPull3000/lossy-universe/blob/fc9cac9/COURSE_REPORT.md}{Course report}.
+\bibitem{followup} V. Jha. \emph{Lossy Universe follow-up and submission guide}. Membership, provenance and systems audit, 2026. \href{https://github.com/DeadPull3000/lossy-universe/blob/8ed7dd8/FOLLOWUP_REVIEW.md}{Follow-up report}.
+\bibitem{systems} V. Jha. \emph{GZD-5 MSP delivery timing}. Controlled workstation comparison, 2026. \href{https://github.com/DeadPull3000/lossy-universe/blob/b54e2a2/MSP_SYSTEMS_REPORT.md}{Systems report}.
+\bibitem{replication} V. Jha. \emph{Fresh GZD-8 replication of the MSP review workflow}, 2026. \href{https://github.com/DeadPull3000/lossy-universe/blob/6c655e9/GZD8_REPLICATION_REPORT.md}{Replication report}.
+\bibitem{log} V. Jha. \emph{Lossy Universe research and implementation record}, 2026. \href{https://github.com/DeadPull3000/lossy-universe/blob/fc9cac9/LOSSY_UNIVERSE_WORK_LOG.md}{Research work log}.
+\end{thebibliography}
+\end{document}
